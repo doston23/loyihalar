@@ -1,0 +1,13 @@
+<!DOCTYPE html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1080" height="1920"></canvas><script>
+// "Pechka hisobi": nafas bug'i, harorat va xarajat belgisi, yozuv
+const W=1080,H=1920,x=c.getContext('2d');let sd=9;const R=(a=0,b=1)=>{sd=(sd*16807)%2147483647;return a+(b-a)*sd/2147483647},cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ss=(a,b,v)=>{v=cl((v-a)/(b-a));return v*v*(3-2*v)};let P;
+const load=s=>new Promise((o,e)=>{const i=new Image;i.onload=()=>o(i);i.onerror=e;i.src=s});window.init=async m=>{P=[];for(const s of m)P.push(await load(s));await document.fonts.load('800 60px Inter')};
+const soft=(X,Y,r,a)=>{const g=x.createRadialGradient(X,Y,0,X,Y,r);g.addColorStop(0,`rgba(235,243,255,${a})`);g.addColorStop(1,'rgba(235,243,255,0)');x.fillStyle=g;x.fillRect(X-r,Y-r,r*2,r*2)};
+const pill=(X,Y,w,f)=>{x.save();x.translate(X,Y);x.beginPath();x.roundRect(0,0,w,124,34);x.fillStyle='rgba(12,20,36,.74)';x.fill();x.lineWidth=2.5;x.strokeStyle='rgba(255,255,255,.22)';x.stroke();f();x.restore()};
+window.frame=async t=>{x.globalAlpha=1;const z=1+.03*t/4;x.save();x.translate(540,1000);x.scale(z,z);x.translate(-540+Math.sin(t*46)*1.2,-1000);x.drawImage(P[0],-4,-4,W+8,H+8);
+ const k=(t%1.7)/1.7;for(let i=0;i<9;i++){const q=cl(k*1.3-i*.035);if(q>0&&q<1)soft(560+40*q+i*7*q,820+26*q-30*q*q+Math.sin(i*2.4)*22*q,20+100*q,.20*(1-q))}x.restore();
+ let v=x.createLinearGradient(0,0,0,700);v.addColorStop(0,'rgba(10,22,46,.5)');v.addColorStop(1,'rgba(10,22,46,0)');x.fillStyle=v;x.fillRect(0,0,W,700);v=x.createLinearGradient(0,1280,0,H);v.addColorStop(0,'rgba(8,16,34,0)');v.addColorStop(.35,'rgba(8,16,34,.62)');v.addColorStop(1,'rgba(8,16,34,.8)');x.fillStyle=v;x.fillRect(0,1280,W,H-1280);
+ pill(84,280,330,()=>{x.fillStyle='#fff';x.beginPath();x.roundRect(44,22,26,64,13);x.fill();x.beginPath();x.arc(57,86,22,0,7);x.fill();x.fillStyle='#4aa8ff';x.beginPath();x.arc(57,86,14,0,7);x.fill();x.fillRect(52,64,10,20);x.font='800 66px Inter';x.fillStyle='#8fd0ff';x.fillText('+4°C',104,86)});
+ pill(438,280,558,()=>{for(let i=0;i<3;i++){x.beginPath();x.ellipse(66,88-i*20,30,13,0,0,7);x.fillStyle='#ffb23e';x.fill();x.lineWidth=3;x.strokeStyle='#8a5608';x.stroke()}x.font='600 34px Inter';x.fillStyle='rgba(255,255,255,.72)';x.fillText('Xarajat',122,50);x.font='800 48px Inter';x.fillStyle='#fff';x.fillText('0 so‘m',122,102)});
+ const T=(s,y,a,col)=>{const o=ss(a,a+.35,t);x.save();x.globalAlpha=o;x.translate(0,(1-o)*36);x.font='800 92px Inter';x.fillStyle=col;x.shadowColor='rgba(0,8,26,.5)';x.shadowBlur=24;x.fillText(s,84,y);x.restore()};T('Obyektingiz',1460,.5,'#fff');T('sovuqmi?',1564,.8,'#ffb23e');return c.toDataURL('image/jpeg',.95).split(',')[1]}
+</script>
