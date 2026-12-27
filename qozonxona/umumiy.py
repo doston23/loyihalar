@@ -244,3 +244,38 @@ def kunduz(SDX=.80,SDY=-.60):
     K(tc.outputs['Generated'],mp.inputs[0]);K(mp.outputs[0],nz.inputs['Vector']);K(nz.outputs[0],mr.inputs[0]);K(mr.outputs[0],mx.inputs[0]);K(sky.outputs[0],mx.inputs[6]);K(mx.outputs[2],bgd.inputs[0]);K(bgd.outputs[0],ow.inputs[0])
     su=bpy.data.lights.new('q','SUN');su.energy=float(os.environ.get('SUN','5.5'));su.angle=math.radians(1.2);su.color=(1,.74,.5);so=bpy.data.objects.new('q',su);col.objects.link(so);so.rotation_euler=(SD+V((0,0,.24))).to_track_quat('Z','Y').to_euler()
     return SD
+
+# --- binolar
+def facade(m,W,H,cols,rows,y,wall,z0,frame,ww,wh,sill,litp,loggia=(),side=None,LT=None):
+    LT=LT or LIT
+    rh=(H-z0)/rows;cw=W/cols;t=.28;x0=-W/2
+    m.box(wall,W,t,z0,0,y+t/2,z0/2)
+    for r in range(rows):
+        zb=z0+r*rh;zs=zb+sill;m.box(wall,W,t,sill,0,y+t/2,zb+sill/2);tp=rh-sill-wh;m.box(wall,W,t,tp,0,y+t/2,zs+wh+tp/2)
+        for c in range(cols+1):
+            w=cw-ww;x=x0+c*cw
+            if c in(0,cols):w/=2;x+=w/2*(1 if c==0 else -1)
+            m.box(wall,w,t,wh,x,y+t/2,zs+wh/2)
+        for c in range(cols):
+            x=x0+(c+.5)*cw;l=R(0,1)<litp;m.box(LT if l else GLS,ww,.02,wh,x,y+.21,zs+wh/2)
+            if not l and R(0,1)<.6:m.box(CUR,ww*R(.15,.4),.012,wh*.96,x+R(-.3,.3)*ww,y+.196,zs+wh/2)
+            for q in(-1,1):m.box(frame,.07,.07,wh,x+q*(ww/2-.035),y+.17,zs+wh/2);m.box(frame,ww,.07,.07,x,y+.17,zs+wh/2+q*(wh/2-.035))
+            for q in([0] if ww<2 else[-ww/4,0,ww/4]):m.box(frame,.06,.06,wh,x+q,y+.17,zs+wh/2)
+            if ww>=2:m.box(frame,ww,.06,.05,x,y+.17,zs+wh*.72)
+            m.box(frame,ww+.12,.2,.04,x,y-.04,zs-.02);m.box(SNOW,ww+.1,.17,.05,x,y-.04,zs+.02)
+            if c in loggia:m.box(PLA,cw*.92,1.0,1.05,x,y-.5,zb+.55);m.box(GLS,cw*.9,.03,1.35,x,y-.96,zb+1.75);m.box(PLA,cw*.94,1.05,.12,x,y-.5,zb+2.5);[m.box(frame,.06,.06,1.35,x+q*cw*.44,y-.98,zb+1.75) for q in(-1,-.33,.33,1)]
+            elif rows>5 and c<cols-1 and R(0,1)<.16:m.box(WHT,.8,.3,.55,x+ww/2+.1,y-.17,zs-.35)
+CUR=simple('parda','8c8f92',.9)
+def building(name,r,d,a,W,H,Dp,cols,rows,wall,z0=.8,ww=1.5,wh=1.45,sill=.85,litp=.2,loggia=(),frame=WHT,scol=4,LT=None):
+    M=at(r,d,a);m=B(name,M);facade(m,W,H,cols,rows,0,wall,z0,frame,ww,wh,sill,litp,loggia,LT=LT);m.box(wall,W-.6,Dp-.4,H-.1,0,Dp/2+.3,H/2);m.box(GRY,W+.5,Dp+.7,.2,0,Dp/2,H+.1);m.box(SNOW,W+.45,Dp+.6,.16,0,Dp/2,H+.27)
+    o=m.end();M2=M@MX.Translation((W/2,Dp/2,0))@MX.Rotation(math.pi/2,4,'Z');m=B(name+'-yon',M2);facade(m,Dp,H,scol,rows,0,wall,z0,frame,min(ww,1.6),wh,sill,litp*(1 if LT else .6),LT=LT);m.end();return M
+
+def yozuv(s,M,size,mat=None):  # bino peshtaxtasidagi yozuv
+    import glob
+    tc=bpy.data.curves.new('t','FONT');tc.body=s;tc.align_x='CENTER';tc.align_y='CENTER';tc.size=size;tc.extrude=.05;tc.space_character=1.12
+    for f in glob.glob('/usr/share/fonts/**/*nter*',recursive=True)+glob.glob('/root/.fonts/**/*nter*',recursive=True):
+        if f.lower().endswith(('.ttf','.otf')) and 'italic' not in f.lower():
+            try:tc.font=bpy.data.fonts.load(f)
+            except Exception:continue
+            if 'xtrabold' in f.lower() or f.lower().endswith(('-bold.otf','-bold.ttf')):break
+    tc.materials.append(mat or WHT);to=bpy.data.objects.new('t',tc);col.objects.link(to);to.matrix_world=M@MX.Rotation(math.pi/2,4,'X');return to
