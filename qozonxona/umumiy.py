@@ -133,7 +133,7 @@ def unpx(x,y,off=0):  # x=off tekisligida nuqta
 for q in([(1041,1250),(1081,1251),(1081,1061),(1041,1059)],[(1096,1261),(1144,1262),(1144,1060),(1096,1057)]):
     o,vs,a=patch([V(unpx(*p,off=0))+V((.004,0,0)) for p in q],12);a.data.foreach_set('value',[1.0]*len(vs))
 e,a,b=.43,.311,1.565;patch([(0,a,1.1),(e,a,.57),(e,b,.555),(0,b,1.095)]);patch([(e,a,.06),(e,b,.06),(e,b,.555),(e,a,.57)]);patch([(0,a,.06),(e,a,.06),(e,a,.57),(0,a,1.1)])
-m=B('korpus');m.box(ROOF,L-.06,.03,2.36,-L/2,D,1.2);m.box(ROOF,.03,D-.04,2.36,-L+.03,D/2,1.2);m.box(DARK,e,1.24,.04,e/2,(a+b)/2,.045)
+m=B('orqa');m.box(ROOF,L-.06,.03,2.36,-L/2,D,1.2);m.box(ROOF,.03,D-.04,2.36,-L+.03,D/2,1.2);m.end(0,root);m=B('korpus');m.box(DARK,e,1.24,.04,e/2,(a+b)/2,.045)
 m.box(FRM,L,D,.05,-L/2,D/2,-.03)
 for i in range(7):m.box(FRM,.08,D-.1,.1,-L+.2+i*.67,D/2,-.1)
 for y in(.05,D-.05):m.box(FRM,L,.1,.13,-L/2,y,-.11)
