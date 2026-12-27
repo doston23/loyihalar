@@ -16,6 +16,7 @@ n=N('pol2');s=n('ShaderNodeSeparateXYZ',{0:n.tc.outputs['Object']});e=n.math('MI
 POL=n.p(Base_Color=n.mix(q,rgb('4b5056'),n.mix(f,rgb('8c9298'),rgb('c5d1de'))),Roughness=n.math('SUBTRACT',.5,n.math('MULTIPLY',f,.28))).bump(q,.4,.004).end()
 n=N('deraza');s=n('ShaderNodeSeparateXYZ',{0:n('ShaderNodeUVMap').outputs[0]});ex=n.math('ABSOLUTE',n.math('SUBTRACT',s.outputs[0],.5));ez=n.math('ABSOLUTE',n.math('SUBTRACT',s.outputs[1],.5));m_=n.math('MULTIPLY',n.math('MAXIMUM',ex,ez),2)
 fr=n.ramp(n.math('ADD',m_,n.math('MULTIPLY',n.math('SUBTRACT',n.noise(9,12,rough=.75),.5),1.5)),.62,1.05);n.p(Base_Color=rgb('0a1018'),Roughness=.3,Emission_Color=n.mix(fr,rgb('7d9cc8'),rgb('e9f2ff')),Emission_Strength=1.15);DER=n.end()
+KOS=mato('kostyum','20242e','151820',120,.25,.75);KOY=mato('koylak','eef1f4','dfe4ea',90,.15,.7);GAL=mato('galstuk','a3141c','7c0d14',110,.3,.45);SOC=mato('soch','2a2320','191412',30,.7,.6);OQS=mato('oq-soch','8d8a87','6d6a68',30,.7,.6);PAP=simple('papka','5a2412',.35,0,.4,.3);OLT=simple('oltin','c9973a',.22,1)
 # --- zal
 W,DP,HH=7.4,13,5.6;m=B('zal');m.box(POL,2*W,DP+8,.2,0,DP/2-4,-.1);m.box(SUV,2*W,.2,HH,0,DP+.1,HH/2);m.box(WHT,2*W,DP+8,.2,0,DP/2-4,HH+.1)
 for x in(-W-.1,W+.1):m.box(SUV,.2,DP+8,HH,x,DP/2-4,HH/2)
@@ -57,18 +58,36 @@ def naycha(pts,rr,mat,par):  # silliq qo'l-oyoq
     hc.materials.append(mat);o=bpy.data.objects.new('n',hc);col.objects.link(o);o.parent=par;return o
 def odam(x,y,a,palto,bosh='telpak',qol=None,boshbur=(0,0,0),egil=0):
     R_=bpy.data.objects.new('odam',None);col.objects.link(R_);R_.matrix_world=MX.Translation((x,y,0))@MX.Rotation(a,4,'Z')
-    for s_ in(-1,1):naycha([(s_*.115,.0,.46),(s_*.12,0,.28),(s_*.12,0,.13)],[.105,.095,.09],SHI,R_);shar((s_*.125,-.05,.085),.1,ETK,1,1.65,.85,R_);naycha([(s_*.12,.0,.08),(s_*.12,0,.2),(s_*.12,0,.31)],[.1,.1,.108],ETK,R_);naycha([(s_*.12+.1*math.cos(t),.1*math.sin(t),.31) for t in np.linspace(0,2*math.pi,10)],.03,MUY,R_)
+    for s_ in(-1,1):naycha([(s_*.115,.0,.46),(s_*.12,0,.28),(s_*.12,0,.13)],[.105,.095,.09],SHI,R_);shar((s_*.125,-.05,.085),.1,ETK,1,1.65,.85,R_);bosh!='direktor' and naycha([(s_*.12,.0,.08),(s_*.12,0,.2),(s_*.12,0,.31)],[.1,.1,.108],ETK,R_);bosh!='direktor' and naycha([(s_*.12+.1*math.cos(t),.1*math.sin(t),.31) for t in np.linspace(0,2*math.pi,10)],.03,MUY,R_)
     T=bpy.data.objects.new('tana',None);col.objects.link(T);T.parent=R_;T.matrix_basis=MX.Translation((0,0,.4))@MX.Rotation(egil,4,'X')@MX.Translation((0,0,-.4))
     m=B('tana');pr=[(.001,.4),(.27,.38),(.315,.4),(.33,.5),(.315,.72),(.27,.95),(.215,1.09),(.12,1.16),(.001,1.18)]
     m.lathe(palto,pr,MX.Diagonal((1,.86,1,1)),56);o=m.end(0,T,ang=80);q=o.modifiers.new('s','SUBSURF');q.levels=q.render_levels=2
-    m=B('palto-chok');m.box(DARK,.012,.03,.62,0,-.268,.74,MX.Rotation(-.09,3,'X'));m.end(.004,T)
-    for z in(.58,.76,.94):shar((.055,-.287+(z-.58)*.12,z),.022,DARK,1,.5,1,T,16)
-    naycha([(-.3,-.05,.4),(-.2,-.25,.4),(0,-.3,.4),(.2,-.25,.4),(.3,-.05,.4),(.2,.23,.4),(0,.28,.4),(-.2,.23,.4),(-.3,-.05,.4)],.045,MUY,T)
+    m=B('palto-chok');bosh!='direktor' and m.box(DARK,.012,.03,.62,0,-.268,.74,MX.Rotation(-.09,3,'X'));m.end(.004,T)
+    for z in(() if bosh=='direktor' else(.58,.76,.94)):shar((.055,-.287+(z-.58)*.12,z),.022,DARK,1,.5,1,T,16)
+    bosh!='direktor' and naycha([(-.3,-.05,.4),(-.2,-.25,.4),(0,-.3,.4),(.2,-.25,.4),(.3,-.05,.4),(.2,.23,.4),(0,.28,.4),(-.2,.23,.4),(-.3,-.05,.4)],.045,MUY,T)
+    if bosh=='direktor':
+        def yuza(x,z,o=.0):  # tana old yuzasidagi nuqta
+            ps=[p for p in pr[1:-1]];rr=np.interp(z,[p[1] for p in ps],[p[0] for p in ps]);return(x,-.86*math.sqrt(max(rr*rr-x*x,.0004))-o,z)
+        def yamoq(mat,qat,o,th=.012):  # qat: [(z, x chap, x o'ng)]
+            q=B('yamoq');k=9;vs=[];
+            for z,a_,b_ in qat:
+                for i in range(k):vs.append(yuza(a_+(b_-a_)*i/(k-1),z,o))
+            q.add(mat,vs,[(j*k+i,j*k+i+1,(j+1)*k+i+1,(j+1)*k+i) for j in range(len(qat)-1) for i in range(k-1)]);ob=q.end(0,T,ang=80);md=ob.modifiers.new('s','SOLIDIFY');md.thickness=th;md.offset=0
+        yamoq(KOY,[(z,-.1*(z-.66)/.42-.004,.1*(z-.66)/.42+.004) for z in np.linspace(.66,1.12,12)],.012)
+        for s_ in(-1,1):
+            yamoq(palto,[(z,s_*(.1*(z-.66)/.42),s_*(.1*(z-.66)/.42+.075*math.sin(math.pi*min(1,(z-.63)/.47))**.7+.012)) for z in np.linspace(.66,1.1,14)],.024,.016)
+            naycha([(s_*.02,-.215,1.1),(s_*.085,-.2,1.135),(s_*.15,-.1,1.165)],[.03,.034,.03],KOY,T)
+        m=B('galstuk');P_=lambda x,z:V(yuza(x,z,.034))
+        q=[(1.075,.034),(1.03,.026),(.86,.044),(.74,.052),(.69,.0)]
+        m.add(GAL,[P_(sg*w_,z) for z,w_ in q for sg in(-1,1)],[(2*i,2*i+1,2*i+3,2*i+2) for i in range(4)]);ob=m.end(0,T);md=ob.modifiers.new('s','SOLIDIFY');md.thickness=.018;shar(P_(0,1.085),.036,GAL,1.05,.7,.9,T,20)
+        shar(yuza(.0,.6,.012),.02,OLT,1,.5,1,T,16);shar(yuza(.0,.5,.012),.02,OLT,1,.5,1,T,16)
+        yamoq(WHT,[(.9,-.2,-.13),(.935,-.205,-.12)],.02)
     # sharf
-    c=[(.2*math.cos(t),.17*math.sin(t),1.13+.02*math.sin(3*t)) for t in np.linspace(0,2*math.pi,14)];naycha(c,.075,SHA,T);naycha([(c_[0]*.96,c_[1]*.96,c_[2]+.09) for c_ in c],.065,SHA,T);naycha([(.1,-.2,1.12),(.13,-.29,1.0),(.14,-.3,.84),(.15,-.31,.7)],[.05,.055,.06,.055],SHA,T)
+    if bosh!='direktor':
+        c=[(.2*math.cos(t),.17*math.sin(t),1.13+.02*math.sin(3*t)) for t in np.linspace(0,2*math.pi,14)];naycha(c,.075,SHA,T);naycha([(c_[0]*.96,c_[1]*.96,c_[2]+.09) for c_ in c],.065,SHA,T);naycha([(.1,-.2,1.12),(.13,-.29,1.0),(.14,-.3,.84),(.15,-.31,.7)],[.05,.055,.06,.055],SHA,T)
     # qo'llar
     for s_ in(-1,1):
-        p=(qol or(lambda s_:[(s_*.25,.0,1.03),(s_*.40,-.07,.86),(s_*.36,-.24,.79),(-s_*.0+s_*.02,-.345,.86+(.05 if s_>0 else -.045)),(-s_*.17,-.33,.92+(.05 if s_>0 else -.04))]))(s_);naycha(p,[.095,.09,.082,.075,.07],palto,T);h=V(p[-1])+(V(p[-1])-V(p[-2])).normalized()*.05;shar(h,.075,QOL,1.1,.8,1,T,24);shar(h+V((-s_*.0,-.045,.035)),.034,QOL,1.2,1,1,T,16)
+        p=(qol or(lambda s_:[(s_*.25,.0,1.03),(s_*.40,-.07,.86),(s_*.36,-.24,.79),(-s_*.0+s_*.02,-.345,.86+(.05 if s_>0 else -.045)),(-s_*.17,-.33,.92+(.05 if s_>0 else -.04))]))(s_);naycha(p,[.095,.09,.082,.075,.07],palto,T);h=V(p[-1])+(V(p[-1])-V(p[-2])).normalized()*.05;KQ=TERI if bosh=='direktor' else QOL;shar(h,.07,KQ,1.15,.8,1,T,24);[shar(h+V((-s_*.045,-.028,.04-.027*i)),.021,KQ,1.7,1,.95,T,16) for i in range(4)];bosh=='direktor' and naycha([V(p[-1])*(1-u)+V(p[-2])*u+V((0,-.003,0)) for u in(-.12,.06,.2)],.071,KOY,T)
     H=bpy.data.objects.new('bosh',None);col.objects.link(H);H.parent=T;H.matrix_basis=MX.Translation((0,-.03,1.49))@MX.Rotation(boshbur[2],4,'Z')@MX.Rotation(boshbur[0],4,'X')@MX.Rotation(boshbur[1],4,'Y')@MX.Scale(1.22,4)
     shar((0,0,0),.255,TERI,1,.95,1.02,H,48);shar((0,-.255,-.03),.058,QIZ,1,.95,.9,H,24)
     for s_ in(-1,1):
@@ -76,13 +95,21 @@ def odam(x,y,a,palto,bosh='telpak',qol=None,boshbur=(0,0,0),egil=0):
         naycha([(s_*.03,-.262,.158),(s_*.085,-.262,.135),(s_*.15,-.232,.088)],[.013,.018,.009],SOQ,H);shar((s_*.15,-.19,-.045),.055,QIZ,1,.5,.8,H,20)
         naycha([(0,-.255,-.088),(s_*.055,-.262,-.095),(s_*.12,-.235,-.125)],[.024,.032,.008],SOQ,H)
     m=B('ogiz');m.box(DARK,.1,.02,.035,0,-.236,-.155);[m.box(OQK,.018,.024,.028,-.036+i*.018+0,-.238,-.155) for i in range(5)];m.end(.004,H)
+    if bosh=='direktor':  # taralgan soch, ko'zoynak, quloq
+        shar((0,.08,.075),.25,SOC,1.07,1,1.0,H,48)
+        for i in range(9):a_=-.17+i*.042;naycha([(a_+.03,-.205+abs(a_)*.35,.17),(a_+.0,-.17+abs(a_)*.3,.27-abs(a_)*.25),(a_-.02,-.03,.325-abs(a_)*.4),(a_-.02,.12,.29-abs(a_)*.4)],[.02,.036,.036,.02],SOC,H)
+        for s_ in(-1,1):
+            shar((s_*.257,.03,-.005),.055,TERI,.45,.8,1.1,H,24);shar((s_*.235,.0,.09),.06,OQS,.4,1,1.1,H,24)
+            naycha([(s_*.083+.077*math.cos(t),-.272+.02*abs(math.cos(t)),.05+.07*math.sin(t)) for t in np.linspace(0,2*math.pi,20)],.0085,DARK,H);naycha([(s_*.158,-.25,.06),(s_*.24,-.1,.07),(s_*.262,.03,.05)],.007,DARK,H)
+        naycha([(-.012,-.29,.055),(0,-.296,.065),(.012,-.29,.055)],.0085,DARK,H)
     if bosh=='telpak':
         o=shar((0,.04,.12),.262,MUY,1.03,1,.86,H,48);naycha([(.25*math.cos(t),.015+.235*math.sin(t),.235) for t in np.linspace(0,2*math.pi,16)],.06,MUY,H);shar((0,-.225,.285),.08,MUY,1.6,.45,.8,H,28)
         for s_ in(-1,1):naycha([(s_*.25,.05,.2),(s_*.285,.05,.05),(s_*.275,.03,-.12)],[.05,.07,.055],MUY,H)
         shar((0,.03,.335),.15,SNOW,1.05,1,.22,H,28)
-    for s_ in(-1,1):shar((s_*.2,0,1.085),.085,SNOW,1,.85,.28,T,20)
+    shar((0,-.01,1.2),.1,TERI,1,1,1,T,24)
+    for s_ in(-1,1):shar((s_*.235,.0,1.03),.103,palto,1,1,1,T,32);shar((s_*.225,.0,1.115),.07,SNOW,1.05,.9,.32,T,20)
     return R_,T,H
-odam(.0,.1,.16,PAL,egil=.05,boshbur=(-.02,.06,-.1))
+odam(.0,.1,.16,KOS,'direktor',egil=.05,boshbur=(-.02,.06,-.1))
 # --- yorug'lik
 def area(p,t_,sx,sy,en,c):
     l=bpy.data.lights.new('a','AREA');l.shape='RECTANGLE';l.size=sx;l.size_y=sy;l.energy=en;l.color=c;o=bpy.data.objects.new('a',l);col.objects.link(o);o.location=p;o.rotation_euler=(V(t_)-V(p)).to_track_quat('-Z','Y').to_euler();o.visible_camera=False;return o
