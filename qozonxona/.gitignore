@@ -1,2 +1,3 @@
 *.mp4
 kadr-*.jpg
+__pycache__/
