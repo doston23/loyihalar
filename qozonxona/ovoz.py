@@ -62,5 +62,5 @@ kick(24,.5);bell(440,24,.16);bell(554.4,24,.12,.3);bell(659.3,24,.12,-.3)
 # makon, balandlik
 y=np.stack([L,Rr]);
 for d,g in((.043,.18),(.071,.14),(.113,.1),(.173,.07)):k=int(d*SR);y[:,k:]+=g*y[::-1,:-k]
-dur=24.5;y=y[:,:int(dur*SR)];y=y/np.percentile(np.abs(y),99.7)*.62;y=np.tanh(y*1.25)/np.tanh(1.25*1.0)*.86;f=np.clip((dur-np.arange(y.shape[1])/SR)/.7,0,1)*np.clip(np.arange(y.shape[1])/SR/.05,0,1);y=np.clip(y*f,-.95,.95)
+dur=25.5;y=y[:,:int(dur*SR)];y=y/np.percentile(np.abs(y),99.7)*.62;y=np.tanh(y*1.25)/np.tanh(1.25*1.0)*.86;f=np.clip((dur-np.arange(y.shape[1])/SR)/.7,0,1)*np.clip(np.arange(y.shape[1])/SR/.05,0,1);y=np.clip(y*f,-.95,.95)
 w=wave.open(sys.argv[1],'wb');w.setnchannels(2);w.setsampwidth(2);w.setframerate(SR);w.writeframes((y.T*32767).astype('<i2').tobytes());w.close()
