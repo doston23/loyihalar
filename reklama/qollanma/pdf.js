@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),g=await b.newPage({viewport:{width:1080,height:1350}});await g.goto('file://'+__dirname+'/qollanma.html');await g.evaluate(()=>document.fonts.ready);
+console.log(await g.evaluate(()=>[...document.querySelectorAll('.p')].map((p,i)=>{const n=p.querySelector('.n');const m=Math.max(...[...p.children].filter(e=>e!=n).map(e=>e.getBoundingClientRect().bottom))-p.getBoundingClientRect().top;return i+':'+Math.round(m)+(p.scrollWidth>1080?'!':'')}).join(' ')));
+await g.pdf({path:__dirname+'/qollanma.pdf',width:'1080px',height:'1350px',printBackground:true,preferCSSPageSize:true,tagged:true,outline:true});await b.close()})()

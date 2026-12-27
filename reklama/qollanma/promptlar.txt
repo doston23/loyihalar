@@ -1,0 +1,88 @@
+TAYYOR PROMPTLAR
+[QAVS] ichidagi joylarni o‘zingiznikiga almashtiring.
+
+
+===== 1A. Bitta reklama videosi (oddiy matn) =====
+
+Use the attached video as a style reference only.
+Make a 10-second vertical promo (1080x1920, 60 fps)
+for my business: [BUSINESS TYPE].
+Use my attached photos as the products.
+
+Style: white background, grayscale 3D objects, soft
+shadows, big kinetic typography, fast transitions.
+Use color only once, at the key moment.
+
+On-screen text in Uzbek (Latin):
+1. [HOOK]
+2. [TWIST]
+3. [CALL TO ACTION]
+
+Audio: sound effects only. No voice, no music.
+Do not copy logos or footage from the reference.
+Check for overlapping text, then send the MP4.
+
+
+===== 1B. Xuddi shu prompt (JSON) =====
+
+{
+  "task": "10-second vertical promo video",
+  "reference": "attached video, style only",
+  "business": "[BUSINESS TYPE]",
+  "products": "my attached photos",
+  "format": {"size": "1080x1920", "fps": 60},
+  "style": {
+    "background": "white",
+    "objects": "grayscale 3D, soft shadows",
+    "text": "big kinetic typography",
+    "transitions": "fast, blurred",
+    "color": "only once, at the key moment"
+  },
+  "text_uz": ["[HOOK]", "[TWIST]", "[ACTION]"],
+  "audio": "sound effects only",
+  "avoid": ["logos or footage from reference",
+            "overlapping text"],
+  "output": "MP4"
+}
+
+
+===== 2A. 4 ta videoni birlashtirish (oddiy matn) =====
+
+Combine my 4 videos into one 10-second reel, 1080x1920.
+Show all 4 at the same time in a 2x2 grid.
+Warm cream background, small rounded corners.
+Put a dark label in the center with this Uzbek text:
+"[LINE 1] / [LINE 2] / [LINE 3]"
+The label must not cover text inside the videos.
+Use the sound of video [NUMBER] only.
+
+
+===== 2B. Xuddi shu prompt (JSON) =====
+
+{
+  "task": "combine 4 videos into one reel",
+  "format": {"size": "1080x1920", "seconds": 10},
+  "layout": "2x2 grid, all visible at once",
+  "background": "warm cream",
+  "label": ["[LINE 1]", "[LINE 2]", "[LINE 3]"],
+  "rule": "label must not cover text in the videos",
+  "audio": "video [NUMBER] only"
+}
+
+
+===== TUZATISH UCHUN QISQA PROMPTLAR =====
+
+Matn rasm ustiga chiqib qolsa:
+Text overlaps the image in scene 2. Fix the spacing.
+
+Matnni o‘qib ulgurmasangiz:
+Keep each text on screen at least 1 second.
+
+Tovush ko‘p bo‘lsa:
+Keep only the main sound effects.
+
+Rang ko‘p bo‘lsa:
+Make everything grayscale except the final object.
+
+Brend qo‘shish uchun:
+Add my logo and phone [NUMBER] to the last scene.
