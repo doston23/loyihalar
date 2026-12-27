@@ -17,6 +17,6 @@ window.frame=async(t,src)=>{const f=src&&await load(src),z=1+.035*ss(0,4,t);x.sa
  x.globalAlpha=1;let v=x.createLinearGradient(0,1330,0,H);v.addColorStop(0,'rgba(14,26,48,0)');v.addColorStop(.3,'rgba(14,26,48,.42)');v.addColorStop(1,'rgba(14,26,48,.6)');x.fillStyle=v;x.fillRect(0,1330,W,H-1330);
  v=x.createLinearGradient(0,0,0,500);v.addColorStop(0,'rgba(18,36,70,.38)');v.addColorStop(1,'rgba(18,36,70,0)');x.fillStyle=v;x.fillRect(0,0,W,500);
  const ox=(t*997|0)%200-200,oy=(t*613|0)%200-200;for(let i=0;i<3;i++)for(let j=0;j<5;j++)x.drawImage(gr,ox+i*512,oy+j*512);
- const T=(s,y,a,col)=>{const o=ss(a,a+.4,t);if(!o)return;x.save();x.globalAlpha=o;x.translate(0,(1-o)*36);x.font='800 92px Inter';x.fillStyle=col;x.shadowColor='rgba(0,10,30,.45)';x.shadowBlur=24;x.fillText(s,84,y);x.restore()};
+ const T=(s,y,a,col)=>{const o=location.search?0:ss(a,a+.4,t);if(!o)return;x.save();x.globalAlpha=o;x.translate(0,(1-o)*36);x.font='800 92px Inter';x.fillStyle=col;x.shadowColor='rgba(0,10,30,.45)';x.shadowBlur=24;x.fillText(s,84,y);x.restore()};
  T('O‘rnatamiz',1460,.35,'#fff');T('va ulaymiz',1564,LAND+.05,'#ffb23e');return c.toDataURL('image/jpeg',.96).split(',')[1]}
 </script>
