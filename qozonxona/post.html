@@ -1,0 +1,22 @@
+<!DOCTYPE html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1080" height="1920"></canvas><script>
+// Blender kadrlari ustiga: qor, qor changi, yozuv, sekin yaqinlashish
+const W=1080,H=1920,x=c.getContext('2d'),LAND=2.65;let sd=9;const R=(a=0,b=1)=>{sd=(sd*16807)%2147483647;return a+(b-a)*sd/2147483647},cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ss=(a,b,v)=>{v=cl((v-a)/(b-a));return v*v*(3-2*v)};
+const load=s=>new Promise((o,e)=>{const i=new Image;i.onload=()=>o(i);i.onerror=e;i.src=s});let base,glow;
+window.init=async(b,g)=>{base=await load(b);glow=await load(g);await document.fonts.load('800 92px Inter')};
+const fl=[];for(let i=0;i<430;i++){const z=Math.pow(R(),.55)*26+2.2;fl.push({x:R(-.1,1.1),y:R(),z,v:R(.8,1.3),p:R(0,6.3),s:R(.7,1.3)})}
+const pf=[];for(let i=0;i<46;i++)pf.push({u:R(-1,1),s:R(.6,1.5),r:R(30,70),d:R(0,.18)});
+const soft=document.createElement('canvas');soft.width=soft.height=128;{const g=soft.getContext('2d'),a=g.createRadialGradient(64,64,0,64,64,64);a.addColorStop(0,'rgba(240,245,255,1)');a.addColorStop(.5,'rgba(238,243,252,.38)');a.addColorStop(1,'rgba(238,243,252,0)');g.fillStyle=a;g.fillRect(0,0,128,128)}
+const gr=document.createElement('canvas');gr.width=gr.height=512;{const g=gr.getContext('2d'),d=g.createImageData(512,512);for(let i=0;i<d.data.length;i+=4){d.data[i]=d.data[i+1]=d.data[i+2]=R(0,255);d.data[i+3]=9}g.putImageData(d,0,0)}
+window.frame=async(t,src)=>{const f=src&&await load(src),z=1+.035*ss(0,4,t);x.save();x.translate(W*.5,H*.62);x.scale(z,z);x.translate(-W*.5,-H*.62);x.globalAlpha=1;x.drawImage(base,0,0);if(f)x.drawImage(f,0,0);
+ const g=ss(LAND+.1,LAND+.6,t);if(g){x.globalAlpha=g;x.drawImage(glow,0,0);x.globalAlpha=1}
+ // qor changi
+ const q=t-LAND+.04;if(q>0)for(const p of pf){const k=cl((q-p.d)/1.15);if(k<=0||k>=1)continue;const e=1-Math.pow(1-k,2.5),px=505+p.u*(290+70*e),py=1316-Math.abs(p.u)*8-e*42*p.s,r=p.r*(1+e*1.5);x.globalAlpha=.2*(1-k)*Math.min(1,k*12);x.drawImage(soft,px-r,py-r*.6,r*2,r*1.2)}
+ x.restore();
+ for(const p of fl){const sc=2060/p.z,r=Math.max(.9,.0075*sc*p.s*(p.z<5?1.5:1)),vy=1.15*p.v*sc,vx=-.35*sc,y=((p.y*(H+80)+t*vy)%(H+80))-40,px=(((p.x*W+t*vx+Math.sin(t*1.4+p.p)*.05*sc)%(W+80))+W+80)%(W+80)-40;
+  x.globalAlpha=p.z<4?.38:.8;x.strokeStyle='#fafcff';x.lineCap='round';x.lineWidth=r*1.8;if(p.z<5)x.filter='blur(3px)';x.beginPath();x.moveTo(px,y);x.lineTo(px+vx/70,y+vy/70);x.stroke();x.filter='none'}
+ x.globalAlpha=1;let v=x.createLinearGradient(0,1330,0,H);v.addColorStop(0,'rgba(14,26,48,0)');v.addColorStop(.3,'rgba(14,26,48,.42)');v.addColorStop(1,'rgba(14,26,48,.6)');x.fillStyle=v;x.fillRect(0,1330,W,H-1330);
+ v=x.createLinearGradient(0,0,0,500);v.addColorStop(0,'rgba(18,36,70,.38)');v.addColorStop(1,'rgba(18,36,70,0)');x.fillStyle=v;x.fillRect(0,0,W,500);
+ const ox=(t*997|0)%200-200,oy=(t*613|0)%200-200;for(let i=0;i<3;i++)for(let j=0;j<5;j++)x.drawImage(gr,ox+i*512,oy+j*512);
+ const T=(s,y,a,col)=>{const o=ss(a,a+.4,t);if(!o)return;x.save();x.globalAlpha=o;x.translate(0,(1-o)*36);x.font='800 92px Inter';x.fillStyle=col;x.shadowColor='rgba(0,10,30,.45)';x.shadowBlur=24;x.fillText(s,84,y);x.restore()};
+ T('O‘rnatamiz',1500,.35,'#fff');T('va ulaymiz',1604,LAND+.05,'#ffb23e');return c.toDataURL('image/jpeg',.96).split(',')[1]}
+</script>
