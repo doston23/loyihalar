@@ -174,3 +174,73 @@ def unit(r):
     m=B('tros');m.tube(ROPE,(0,0,0),(0,0,1),r,k=10);return m.end()
 def span(o,a,b):
     d=b-a;o.matrix_world=MX.Translation(a)@d.to_track_quat('Z','Y').to_matrix().to_4x4()@MX.Diagonal((1,1,d.length,1))
+
+def kabina(CM,m,g,PAINT=None):  # yuk mashinasi kabinasi, old tomoni -x
+    YP=PAINT or YEL
+    # kabina: yumaloq burchakli korpus, qora bamper, oyna atrofida qora hoshiya
+    def rnd(p,rr,k=5):  # burchaklarni yumaloqlash (xz)
+        o=[]
+        for i,q in enumerate(p):
+            q=V(q);a=V(p[i-1])-q;b=V(p[(i+1)%len(p)])-q;d=min(rr,a.length*.45,b.length*.45);u=q+a.normalized()*d;w=q+b.normalized()*d;o+=[tuple(u*(1-t)**2+q*2*t*(1-t)+w*t*t) for t in[h/k for h in range(k+1)]]
+        return o
+    body=rnd([(-5.9,1.02),(-3.35,1.02),(-3.35,2.9),(-3.5,3.02),(-5.25,3.02),(-5.6,2.84),(-5.95,1.8)],.16)
+    hb=B('kabina',CM);hb.prism(YP,body,-1.27,1.27);hb.end(.13,seg=5,ang=50)
+    hb=B('bamper',CM);hb.prism(DARK,rnd([(-6.06,.5),(-5.35,.5),(-5.35,1.06),(-6.06,1.06)],.1),-1.3,1.3);hb.prism(DARK,rnd([(-4.0,.55),(-3.35,.55),(-3.35,1.06),(-4.0,1.06)],.06),-1.27,1.27)
+    hb.prism(DARK,rnd([(-5.42,3.0),(-5.36,3.06),(-5.86,2.86),(-5.9,2.78)],.02),-1.05,1.05);hb.end(.07,seg=4,ang=50)
+    nf=V((-1.04,0,.35)).normalized();
+    def fr(z):return -5.95+(z-1.8)*.35/1.04  # old oyna qiyaligi
+    g.prism(DARK,[(fr(1.78)-.006,1.78),(fr(2.78)-.006,2.78),(fr(2.78)+.05,2.78),(fr(1.78)+.05,1.78)],-1.13,1.13);g.prism(GLS,[(fr(1.86)-.014,1.86),(fr(2.72)-.014,2.72),(fr(2.72)+.05,2.72),(fr(1.86)+.05,1.86)],-1.07,1.07)
+    for y in(-.55,.35):g.pipe(DARK,[V((fr(1.84)-.03,y,1.84)),V((fr(2.4)-.03,y+.42,2.4))],.011);g.pipe(DARK,[V((fr(1.95)-.03,y+.02,1.95)),V((fr(2.62)-.03,y+.5,2.62))],.008)
+    for y in(-1,1):
+        Y1=y*1.274;pn=lambda mat,p,q,rr=.06:g.prism(mat,rnd(p,rr),min(Y1,Y1+y*q),max(Y1,Y1+y*q))
+        pn(DARK,[(-5.66,1.8),(-4.52,1.74),(-4.52,2.8),(-5.36,2.8)],.004,.09);pn(GLS,[(-5.58,1.87),(-4.59,1.81),(-4.59,2.73),(-5.32,2.73)],.009,.08)
+        pn(DARK,[(-4.36,1.8),(-3.6,1.8),(-3.6,2.8),(-4.36,2.8)],.004,.09);pn(GLS,[(-4.29,1.87),(-3.67,1.87),(-3.67,2.73),(-4.29,2.73)],.009,.08)
+        for a_,b_ in(((-4.45,1.1),(-4.45,2.86)),((-4.45,2.86),(-5.36,2.86)),((-5.36,2.86),(-5.74,1.8)),((-5.74,1.8),(-5.74,1.1))):g.tube(DARK,(a_[0],Y1,a_[1]),(b_[0],Y1,b_[1]),.009,k=6)
+        pn(DARK,[(-4.78,1.56),(-4.54,1.56),(-4.54,1.63),(-4.78,1.63)],.035,.02);g.tube(DARK,(-4.4,Y1+y*.05,1.3),(-4.4,Y1+y*.05,2.5),.016)
+        for z in(.62,.86):g.box(GRY,.55,.16,.03,-5.62,y*1.33,z)
+        g.pipe(DARK,[V((-5.6,y*1.2,2.86)),V((-6.0,y*1.36,2.88)),V((-6.05,y*1.4,2.7))],.02);g.prism(DARK,rnd([(-6.11,2.12),(-5.99,2.12),(-5.99,2.72),(-6.11,2.72)],.04),min(y*1.3,y*1.54),max(y*1.3,y*1.54))
+        g.box(GRY,.02,.5,.2,-6.055,y*.92,.82);g.lathe(LMP,[(.0001,.05),(.05,.045),(.085,.0)],MX.Translation((-6.06,y*.8,.82))@MX.Rotation(-math.pi/2,4,'Y'),24);g.lathe(LMP,[(.0001,.05),(.05,.045),(.085,.0)],MX.Translation((-6.06,y*1.01,.82))@MX.Rotation(-math.pi/2,4,'Y'),24)
+        g.box(simple('burilish','e8720c',.15,0,1),.03,.07,.17,-6.06,y*1.13,.82)
+        g.box(simple('marker','f08a10',.15,0,1),.12,.02,.05,-3.75,Y1+y*.01,1.25)
+    g.prism(DARK,rnd([(-5.96,1.16),(-5.9,1.16),(-5.93,1.66),(-5.99,1.66)],.02),-.95,.95)
+    g.box(CHR,.012,.5,.07,-5.985,0,1.56);g.box(WHT,.012,.52,.12,-6.07,0,.66)
+    for i in range(6):g.box(GRY,.03,1.8,.018,-5.985+i*-.002,0,1.21+i*.055)
+
+def gildirak(m,g,x,y,qanot=True):
+    M=MX.Translation((x,y*1.08,.6))@MX.Rotation(math.pi/2*-y,4,'X')
+    g.lathe(TYR,[(.34,-.2),(.5,-.21),(.565,-.17),(.6,-.12),(.6,.12),(.565,.17),(.5,.21),(.34,.2)],M,64)
+    g.lathe(RIM,[(.345,.2),(.335,.2),(.3,.1),(.27,.04),(.17,.06),(.15,.17),(.1,.2),(.0001,.2)],M,40)
+    for i in range(10):t=i*.6283;g.lathe(STEEL,[(.0001,.095),(.018,.095),(.018,.06)],M@MX.Translation((.225*math.cos(t),.225*math.sin(t),0)),6)
+    for i in range(44):
+        t=i*2*math.pi/44
+        for q in(-1,1):g.box(TYR,.035,.1,.022,0,0,0,None) if 0 else g.add(TYR,[M@(MX.Rotation(t+q*.03,4,'Z')@V((.6+c*.016,a*.018,q*.07+b*.05))) for c in(0,1) for b in(-1,1) for a in(-1,1)],[(4,5,7,6),(0,1,5,4),(2,6,7,3),(0,4,6,2),(1,3,7,5)])
+    if not qanot:return
+    M2=[(x+.72*math.cos(t),.6+.72*math.sin(t)) for t in np.linspace(.25,math.pi-.25,14)];m.prism(DARK,M2+[(p*1.0+(x-p)*.04,z-.03) for p,z in M2[::-1]],y*1.08-.23,y*1.08+.23)
+
+def vn(x,y,s,seed):
+    rs=np.random.RandomState(seed);G=rs.rand(256,256);x=x/s;y=y/s;i=np.floor(x).astype(int);j=np.floor(y).astype(int);f=x-i;g=y-j;f=f*f*(3-2*f);g=g*g*(3-2*g);q=lambda a,b:G[(i+a)%256,(j+b)%256];return(q(0,0)*(1-f)+q(1,0)*f)*(1-g)+(q(0,1)*(1-f)+q(1,1)*f)*g-.5
+
+BARK=simple('postloq','3b322b',.9,0,0,.5,'6b6258',6,.5,25)
+def tree(r,d,h,seed,joy=None):
+    rn=random.Random(seed);m=B('daraxt',MX.Translation(joy or P(r,d)))
+    def go(a,dr,l,rad,k):
+        pts=[a]
+        for i in range(3):dr=(dr+V((rn.uniform(-.13,.13),rn.uniform(-.13,.13),rn.uniform(-.02,.08)))).normalized();pts.append(pts[-1]+dr*l/3)
+        for i in range(3):m.tube(BARK,pts[i],pts[i+1],rad*(1-.12*i),rad*(1-.12*(i+1)),k=8 if k>3 else 4)
+        if not k:return
+        for i in range(3 if k>1 else 4):
+            s=rn.choice(pts[2:]) if i else pts[-1];go(s,(dr+V((rn.uniform(-.75,.75),rn.uniform(-.75,.75),rn.uniform(-.1,.45)))).normalized(),l*rn.uniform(.62,.82),rad*rn.uniform(.5,.68),k-1)
+    go(V((0,0,-.1)),V((0,0,1)),h*.27,h*.018,6);return m.end()
+
+def kunduz(SDX=.80,SDY=-.60):
+    w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;t=w.node_tree;t.nodes.clear()
+    sky=t.nodes.new('ShaderNodeTexSky');
+    try:sky.sky_type='MULTIPLE_SCATTERING'
+    except Exception as x:print(x)
+    SD=V((SDX,SDY,0)).normalized();sky.sun_elevation=math.radians(11);sky.sun_rotation=math.atan2(SD.x,SD.y);sky.sun_disc=False
+    tc=t.nodes.new('ShaderNodeTexCoord');mp=t.nodes.new('ShaderNodeMapping');mp.inputs[3].default_value=(1,1,3.4);nz=t.nodes.new('ShaderNodeTexNoise');nz.inputs['Scale'].default_value=2.1;nz.inputs['Detail'].default_value=9;nz.inputs['Roughness'].default_value=.58;nz.inputs['Distortion'].default_value=.35
+    mr=t.nodes.new('ShaderNodeMapRange');mr.inputs[1].default_value=.45;mr.inputs[2].default_value=.78;mr.inputs[4].default_value=.75;mx=t.nodes.new('ShaderNodeMix');mx.data_type='RGBA';mx.inputs[7].default_value=(4.2,4.3,4.7,1)
+    bgd=t.nodes.new('ShaderNodeBackground');bgd.inputs[1].default_value=float(os.environ.get('SKY','.115'));ow=t.nodes.new('ShaderNodeOutputWorld');K=t.links.new
+    K(tc.outputs['Generated'],mp.inputs[0]);K(mp.outputs[0],nz.inputs['Vector']);K(nz.outputs[0],mr.inputs[0]);K(mr.outputs[0],mx.inputs[0]);K(sky.outputs[0],mx.inputs[6]);K(mx.outputs[2],bgd.inputs[0]);K(bgd.outputs[0],ow.inputs[0])
+    su=bpy.data.lights.new('q','SUN');su.energy=float(os.environ.get('SUN','5.5'));su.angle=math.radians(1.2);su.color=(1,.74,.5);so=bpy.data.objects.new('q',su);col.objects.link(so);so.rotation_euler=(SD+V((0,0,.24))).to_track_quat('Z','Y').to_euler()
+    return SD
