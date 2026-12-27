@@ -7,16 +7,7 @@ for v in klinika kiyim oquv taom; do
 node -e "
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),g=await b.newPage({viewport:{width:1080,height:1920}});await g.goto('file://$PWD/plashka.html');await g.evaluate(()=>document.fonts.load('800 20px Mo'));
 for(const c of['bg','m','pl']){await g.evaluate(c=>document.body.className=c,c);await g.screenshot({path:'$W/'+c+'.png',omitBackground:c=='pl'})}await b.close()})()"
-python3 - $W <<'P'
-import json,sys
-o=[]
-for v,p in(('klinika',-.7),('kiyim',.7),('oquv',-.7),('taom',.7)):
-    for c in json.load(open(f'{sys.argv[1]}/{v}.json')):
-        if c['n'] in('tick','key','bub','clock'):continue
-        o.append({**c,'g':c['g']*(.45 if c['n'] in('whoosh','swish','air') else .7),'p':p})
-json.dump(o,open(sys.argv[1]+'/s.json','w'))
-P
-python3 ovoz.py $W/s.json $W/s.wav
+python3 ovoz.py $W/${SFX:-taom}.json $W/s.wav  # faqat bitta videoning SFX'i
 z='scale=432:768:flags=lanczos,format=gbrp'
 ffmpeg -v error -y -loop 1 -framerate 60 -i $W/bg.png -i $W/klinika.mp4 -i $W/kiyim.mp4 -i $W/oquv.mp4 -i $W/taom.mp4 -loop 1 -framerate 60 -i $W/m.png -loop 1 -framerate 60 -i $W/pl.png -i $W/s.wav -filter_complex "
 [1:v]$z[a];[2:v]$z[b];[3:v]$z[c];[4:v]$z[d];[0:v]format=gbrp,split[g][z];[z][a]overlay=93:179:format=gbrp[z1];[z1][b]overlay=553:179:format=gbrp[z2];[z2][c]overlay=93:985:format=gbrp[z3];[z3][d]overlay=553:985:format=gbrp[z4];
