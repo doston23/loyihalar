@@ -77,7 +77,7 @@ def boiler(x):
     m.end(.008,e);return e
 boiler(-3.02);fg=boiler(BX);EY=[V((s_*.33,0,1.86)) for s_ in(-1,1)]
 # devor, tom, oyna: yopilish bosqichida ko'rinadi
-SKIN=[o for o in col.objects if o.name in('d','d.001','d.002','d.003','d.004','orqa','tom')]
+OLD=[o for o in col.objects if o.name in('d','d.001','d.002','d.003','d.004','orqa','tom')]
 # ko'prik kran: olti burchak teshikli balka
 m=B('koprik')
 for x in(BX-.5,BX+.5):
@@ -117,14 +117,26 @@ cu.materials.append(DARK);co=bpy.data.objects.new('sim',cu);col.objects.link(co)
 # payvand chaqnashi
 WP=V((-4.62,1.0,.62));wl=bpy.data.lights.new('p','POINT');wl.color=(.62,.78,1);wl.shadow_soft_size=.04;wo=bpy.data.objects.new('p',wl);col.objects.link(wo);wo.location=WP
 def flash(i):
+    if 36<=i<80:return 0
     q=random.Random(i*7+1);return 0 if (i//5)%4==3 else q.uniform(.35,1)
-for o in SKIN:o.hide_render=True
+FRONT.hide_render=True
+# yopilish: (obyekt, boshlanish, davomiylik, boshlang'ich siljish)
+CX=[-L,-3.85,-2.96,-2.2,-1.48,-.575,0];SK=[]
+for i,(a_,b_) in enumerate(list(zip(CX,CX[1:]))[::-1]):
+    o,_,_=patch([(a_,0,0),(b_,0,0),(b_,0,2.64),(a_,0,2.64)],20);SK.append((o,1.95+i*.13,.5,V((-7.5,-.1,0))))
+for o in OLD:
+    if o in(FRONT,):continue
+    SK.append((o,2.75,.55,V((-8,0,.3))) if o.name=='tom' else (o,1.95,.5,V((-8,.1,0))) if o.name=='orqa' else (o,2.3,.5,V((5,0,0))))
+for o,a_,d_,v_ in SK:
+    for i in range(-1,98):
+        k=min(1,max(0,(i/24-a_)/d_));e=(1-k)**2.6;w_=min(1,(1-k)*3);o.location=(v_.x*e,v_.y*w_,v_.z*w_);o.keyframe_insert('location',frame=i);o.hide_render=k<=0;o.keyframe_insert('hide_render',frame=i)
+sc.render.use_motion_blur=True;sc.render.motion_blur_shutter=.45
 gl.energy=0;obj.outputs[0].default_value=0
 def state(t,fl):
-    k=min(1,t/1.9);e=1-(1-k)**2.2;z=Z0+.02+2.75*(1-e);a=.03*(1-e)*math.sin(t*2)
+    sc.frame_set(round(t*24));k=min(1,t/1.75);e=1-(1-k)**2.2;z=Z0+.02+2.75*(1-e);a=.03*(1-e)*math.sin(t*2)
     fg.matrix_world=MX.Translation((BX,.74,z))@MX.Rotation(a,4,'Y');tl.location=(BX,.74,0)
-    h=V((BX,.74,z+2.75));hk.matrix_world=MX.Translation(h)@MX.Rotation(.5,4,'Z')@MX.Scale(.62,4);bpy.context.view_layer.update()
-    for o,q in zip(sl,EY):span(o,fg.matrix_world@q,h+V((0,0,-.12)))
+    u=min(1,max(0,(t-1.8)/.8));u=u*u*(3-2*u);h=V((BX,.74,z+2.75+1.75*u));hk.matrix_world=MX.Translation(h)@MX.Rotation(.5,4,'Z')@MX.Scale(.62,4);bpy.context.view_layer.update()
+    for o,q in zip(sl,EY):span(o,fg.matrix_world@q if u<=0 else h+V((q.x*max(.25,1-u*3),0,-1.0)),h+V((0,0,-.12)))
     for i,o in enumerate(ho):d=hk.matrix_world.to_3x3()@V(((-.17 if i%2 else .17),(-.07 if i<2 else .08),0));span(o,h+d+V((0,0,.53)),V((h.x+d.x,h.y+d.y,7.2)))
     wl.energy=fl*260
 r=sc.render;r.engine='CYCLES';c=sc.cycles;c.device='CPU';c.samples=int(A[6]) if len(A)>6 else 24
@@ -142,6 +154,6 @@ else:
     for nm,v in(('base',0),('glow',1)):
         if not os.path.exists(f'{OUT}/{nm}.png'):shot(4,v,f'{OUT}/{nm}.png')
     import json;json.dump([flash(i) for i in range(96)],open(f'{OUT}/flash.json','w'))
-    for i in range(0,65):
+    for i in range(0,81):
         f=f'{OUT}/{i:03d}.png'
-        if not os.path.exists(f):shot(i/24,flash(i),f,(0,.87,.27,.97))
+        if not os.path.exists(f):shot(i/24,flash(i),f,(0,.87 if i<46 else 1,.27,.97))
