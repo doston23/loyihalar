@@ -1,0 +1,18 @@
+Sun'iy intellektdan shahzoda o'yinini so'radim. U esa, manavini berdi.
+Realistik qil desangiz, foydasi yo'q. Mana shu o'n ikkita so'zni ayting.
+Procedural noise. Silliq devor toshga aylanadi.
+Normal maps. Har bir g'isht bo'rtib chiqadi.
+Roughness map. Marmar yaltiraydi, tosh esa yo'q.
+Ambient occlusion. Burchaklarga soya tushadi. Lekin yorug'lik hali noto'g'ri.
+HDRI sky. Osmonga shom kiradi.
+Soft shadows. Ustunlar soyasi yo'lga yotadi.
+Endi hovuz. Planar reflection. Suv oynaga aylanadi.
+Subsurface scattering. Parda ichidan nur o'tadi.
+Particles. Oyoq ostidan chang ko'tariladi.
+Volumetric light. Ravoqlardan nur tushadi.
+Oxirgi sakrash qoldi. Lekin tezlik sezilmayapti.
+Motion blur. Mana, endi sezildi.
+Color grade. O'yin kinoga aylanadi.
+O'sha yo'l. O'n ikkita so'zdan keyin.
+Buni o'yin o'ynaydigan do'stingizga yuboring.
+Izohga, shahzoda, deb yozing. O'n ikkita promptni yuboraman.
