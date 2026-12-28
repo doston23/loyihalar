@@ -80,7 +80,7 @@ hA=np.array(Image.open(D+'hair/short04/short04_diffuse.png').convert('RGBA'))[:,
 for a in np.linspace(.05,.95,7):
     for b in np.linspace(.05,.95,7):
         w_=np.array([(1-a)*(1-b),a*(1-b),a*b,(1-a)*b]);u_=(hair[3][hair[4]]*w_[None,:,None]).sum(1);k_=hA[np.clip(((1-u_[:,1])*hA.shape[0]).astype(int),0,hA.shape[0]-1),np.clip((u_[:,0]*hA.shape[1]).astype(int),0,hA.shape[1]-1)]>.75;hp.append((hair[0][hair[2]]*w_[None,:,None]).sum(1)[k_])
-hd_=cKDTree(np.concatenate(hp)).query(P)[0];sc_=(1-ss(.004,.013,hd_))*(y>hy-.03);col=np.stack([m*(np.abs(x)<.11)*(y>hy-.2),sc_,0*m],1);emit('body',P,WM,F[bm],T,FU[bm],col)
+hd_=cKDTree(np.concatenate(hp)).query(P)[0];sc_=(1-ss(.004,.013,hd_))*(y>hy-.03);fr=ss(.040,.066,zz);jaw=ss(hy-.122+.40*np.maximum(0,.11-zz),hy-.108+.40*np.maximum(0,.11-zz),y);m=m*fr*jaw;col=np.stack([m*(np.abs(x)<.11)*(y>hy-.2),sc_,0*m],1);emit('body',P,WM,F[bm],T,FU[bm],col)
 # jilet: tananing o'zidan qobiq
 tg=np.array([gn[g]=='helper-tights' for g in GR]);Q=F[tg];sh=fin(np.array([hd('upperarm01.L')]))[0];hip=fin(np.array([hd('root')]))[0];nk=fin(np.array([hd('neck01')]))[0];print('yelka',sh,'chanoq',hip,'bo\'yin',nk,'ko\'z',E_)
 cen=P[Q].mean(1);k=(cen[:,1]>hip[1]+.10)&(cen[:,1]<nk[1]+.005)&(np.abs(cen[:,0])<sh[0]-.030);Q=Q[k];ids,inv=np.unique(Q,return_inverse=True);Q=inv.reshape(-1,4);V=P[ids];W=WM[ids]
@@ -139,3 +139,7 @@ def tx(a,b,sz=None,mode=None):
 tx('skins/textures/middleage_lightskinned_male_diffuse.png','skin.jpg',4096,'RGB')
 for k in('diffuse','normal','ao'):tx(f'clothes/male_casualsuit05/male_casualsuit05_{k}.png',f'suit_{k}.jpg',2048,'RGB')
 tx('clothes/shoes02/shoes02_diffuse.png','shoe.jpg',1024,'RGB');tx('hair/short04/short04_diffuse.png','hair.png',2048,'RGBA');tx('eyebrows/eyebrow012/eyebrow012.png','brow.png',None,'RGBA');tx('eyelashes/eyelashes01/eyelashes01.png','lash.png',None,'RGBA');tx('eyes/materials/brown_eye.png','eye.png',None,'RGBA')
+q=P[np.unique(F[[gn[g]=='body' for g in GR]])]
+print('EYE',E_)
+for h in(-.02,-.01,0,.01,.015):
+    b=q[np.abs(q[:,1]-hy-h)<.006];print(h,'burun',b[np.abs(b[:,0])<.004][:,2].max(),'kengl',[round(float(np.abs(b[(np.abs(b[:,2]-z)<.01)][:,0]).max()),4) if (np.abs(b[:,2]-z)<.01).any() else None for z in(.0,.02,.04,.06,.08,.1,.12)],'old',[round(float(b[np.abs(np.abs(b[:,0])-x)<.007][:,2].max()),4) for x in(.015,.03,.045,.06)])
