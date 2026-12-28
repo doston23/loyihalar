@@ -1,0 +1,4 @@
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const [,,W,k,K,N]=process.argv.map(Number);const dir=__dirname+'/F3/';fs.mkdirSync(dir,{recursive:true});
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.stack));await p.goto('http://127.0.0.1:8124/index3.html?w='+W);await p.waitForFunction('window.ok',null,{timeout:180000});
+for(let n=k;n<N;n+=K){const f=dir+String(n).padStart(5,'0')+'.jpg';if(fs.existsSync(f))continue;const d=await p.evaluate(t=>{draw(t);return document.querySelector('canvas').toDataURL('image/jpeg',.96)},n/24);fs.writeFileSync(f+'.t',Buffer.from(d.split(',')[1],'base64'));fs.renameSync(f+'.t',f)}
+await b.close();console.log('TAYYOR',k)})()
