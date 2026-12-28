@@ -62,7 +62,7 @@ def rev(x,g):
     for c in(0,1):ir=lp(r.standard_normal(Lr),5000)*np.exp(-u*4.2);ir/=np.sqrt((ir**2).sum());o[:,c]+=g*sg.fftconvolve(x[:,c],ir)[:N]
     return o
 v=np.zeros((N,2))
-for i,(a,b) in enumerate(L):put(v,np.load(f'l/{i+1}.npy'),a)
+for i,a in enumerate(S['put']):put(v,np.load(f'l/{i+1}.npy'),a)
 from scipy.ndimage import uniform_filter1d;act=uniform_filter1d((np.abs(v[:,0])>.012).astype(float),int(.22*SR));act=np.clip(act*2,0,1)
 rm=lambda x:np.sqrt((x**2).mean());mus=rev(mus,.22);mus*=.10/rm(mus);fx=rev(fx,.12);fx*=.060/rm(fx)
 y=mus*(1-.60*act)[:,None]+fx*(1-.42*act)[:,None]+rev(v,.07)*1.25

@@ -7,13 +7,13 @@ VAR=False;FP={800:'i8.ttf',500:'i5.ttf'}
 ss=lambda a,b,x:(lambda q:q*q*(3-2*q))(min(1,max(0,(x-a)/(b-a))))
 C=[];l=lambda i:L[i-1]
 def add(a,b,T,s='',strike=0):C.append((a,b,T,s,strike))
-a,b=l(1);add(.0,a+.52*(b-a),'Sun’iy intellekt','shu o‘yinni qurdi');add(a+.55*(b-a),b+.15,'U manavini berdi.')
-a,b=l(2);add(a,a+.52*(b-a),'“Realistik qil”','',1);add(a+.55*(b-a),b+.25,'Mana shu 12 ta','so‘zni ayting')
-for i,T,s in[(3,'Procedural noise','silliq devor toshga aylanadi'),(4,'Normal maps','har bir g‘isht bo‘rtib chiqadi'),(5,'Roughness map','marmar yaltiraydi, tosh esa yo‘q')]:add(l(i)[0],l(i)[1]+.2,T,s)
-a,b=l(6);add(a,a+.55*(b-a),'Ambient occlusion','burchaklarga soya tushadi');add(a+.58*(b-a),b+.3,'Lekin yorug‘lik\nhali noto‘g‘ri.')
-for i,T,s in[(7,'HDRI sky','osmonga shom kiradi'),(8,'Soft shadows','ustunlar soyasi yo‘lga yotadi')]:add(l(i)[0],l(i)[1]+.2,T,s)
+Q=S['soz'];a,b=l(1);add(.0,S['soz']['berdi']-.1,'Sun’iy intellekt','shu o‘yinni qurdi');add(Q['berdi']-.06,b+.15,'U manavini berdi.')
+a,b=l(2);add(a,Q['mana']-.1,'“Realistik qil”','',1);add(Q['mana']-.06,b+.25,'Mana shu 12 ta','so‘zni ayting')
+for i,T,s in[(3,'Procedural noise','silliq devor toshga aylanadi'),(4,'Normal maps','har bir g‘isht bo‘rtib chiqadi'),(5,'Roughness map','marmar yaltiraydi, tosh esa yo‘q')]:add(l(i)[0],min(l(i)[1]+.2,L[i][0]-.03),T,s)
+a,b=l(6);add(a,Q['lekin']-.1,'Ambient occlusion','burchaklarga soya tushadi');add(Q['lekin']-.06,b+.3,'Lekin yorug‘lik\nhali noto‘g‘ri.')
+for i,T,s in[(7,'HDRI sky','osmonga shom kiradi'),(8,'Soft shadows','ustunlar soyasi yo‘lga yotadi')]:add(l(i)[0],min(l(i)[1]+.2,L[i][0]-.03),T,s)
 a,b=l(9);add(a,ST['refl']-.12,'Endi hovuz.');add(ST['refl']-.08,b+.2,'Planar reflection','suv oynaga aylanadi')
-for i,T,s in[(10,'Subsurface scattering','parda ichidan nur o‘tadi'),(11,'Particles','oyoq ostidan chang ko‘tariladi'),(12,'Volumetric light','ravoqlardan nur tushadi'),(13,'Oxirgi sakrash qoldi.','Lekin tezlik sezilmayapti.'),(14,'Motion blur','mana, endi sezildi'),(15,'Color grade','o‘yin kinoga aylanadi')]:add(l(i)[0],l(i)[1]+.2,T,s)
+for i,T,s in[(10,'Subsurface scattering','parda ichidan nur o‘tadi'),(11,'Particles','oyoq ostidan chang ko‘tariladi'),(12,'Volumetric light','ravoqlardan nur tushadi'),(13,'Oxirgi sakrash qoldi.','Lekin tezlik sezilmayapti.'),(14,'Motion blur','mana, endi sezildi'),(15,'Color grade','o‘yin kinoga aylanadi')]:add(l(i)[0],min(l(i)[1]+.2,L[i][0]-.03),T,s)
 a,b=l(16);add(a,S['cutback'][1]-.05,'O‘sha yo‘l.');add(S['cutback'][1],b+.3,'12 ta so‘zdan keyin.')
 a,b=l(17);add(a,b+.2,'O‘yin o‘ynaydigan\ndo‘stingizga yuboring.');a,b=l(18);add(a,S['end']+1,'Izohga SHAHZODA','deb yozing: 12 ta prompt')
 sv=list(ST.values());HR=[(0,-.35),(-.5,-.95),(-1.05,-.4),(-1.0,.1),(0,1.05),(1.0,.1),(1.05,-.4),(.5,-.95)]
@@ -46,6 +46,6 @@ if __name__=='__main__':
     if len(sys.argv)>1:
         for n in sys.argv[1:]:fr(int(float(n)*FPS)).save(f'o/{n}.png')
     else:
-        N=int(S['end']*FPS);p=subprocess.Popen(['ffmpeg','-v','error','-y','-framerate','30','-i','F/%05d.jpg','-f','rawvideo','-pix_fmt','rgba','-s',f'{W}x{H}','-r','30','-i','-','-i','mix.wav','-filter_complex','[0]scale=1080:1920:flags=lanczos,unsharp=5:5:.45[a];[a][1]overlay=format=auto:shortest=1,format=yuv420p[v]','-map','[v]','-map','2:a','-c:v','libx264','-crf','17','-preset','fast','-af','loudnorm=I=-14:TP=-1.5','-ar','48000','-c:a','aac','-b:a','192k','-movflags','+faststart','out.mp4'],stdin=subprocess.PIPE)
+        N=int(S['end']*FPS);p=subprocess.Popen(['ffmpeg','-v','error','-y','-framerate','30','-i','F/%05d.jpg','-f','rawvideo','-pix_fmt','rgba','-s',f'{W}x{H}','-r','30','-i','-','-i','mix.wav','-filter_complex','[0]scale=1080:1920:flags=lanczos,unsharp=5:5:.45[a];[a][1]overlay=format=auto:shortest=1,format=yuv420p[v]','-map','[v]','-map','2:a','-c:v','libx264','-crf','20','-maxrate','8M','-bufsize','16M','-preset','veryfast','-af','loudnorm=I=-14:TP=-1.5','-ar','48000','-c:a','aac','-b:a','192k','-movflags','+faststart','out.mp4'],stdin=subprocess.PIPE)
         for n in range(N):p.stdin.write(fr(n).tobytes())
         p.stdin.close();p.wait()
