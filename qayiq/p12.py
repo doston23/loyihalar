@@ -27,12 +27,20 @@ s=s[:i]+r"""const man=await(async()=>{const J=await(await fetch('odam/man.json')
  m.grip=function(k){for(const n in this.fx)this.B[n].rotateOnAxis(this.fx[n],k*(/1$/.test(n)?.85:1.1));for(const S of['Left','Right'])this.B[S+'HandThumb2'].rotateOnAxis(this.fx[S+'HandIndex1'],k*.35)};return m})();
 man.root.traverse(o=>{if(o.isMesh&&!o.material.__m){o.material.__m=1;if(o.material.transparent){Object.assign(o.material,{blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor})}else mask(o.material)}});
 """+s[j:]
-r("man.grip(.95);man.root.updateMatrixWorld(true);return b}","""man.grip(.95);man.root.updateMatrixWorld(true);
- {const wp=n=>man.B[n].getWorldPosition(V()),T0=hd0,A=V(0,0,1).transformDirection(mot.matrixWorld);let tg=T0.clone().add(dW(.05,.035,.03));
-  for(let it=0;it<6;it++){const H=man.B.LeftHand,w=wp('LeftHand'),el=wp('LeftForeArm'),k=wp('LeftHandPinky1').sub(wp('LeftHandIndex1')).normalize(),f=wp('LeftHandMiddle1').sub(w);f.addScaledVector(k,-f.dot(k)).normalize();
-   const k1=A.clone().multiplyScalar(k.dot(A)<0?-1:1),f1=T0.clone().sub(wp('LeftArm')).setY(0).normalize().add(V(0,-.55,0));f1.addScaledVector(k1,-f1.dot(k1)).normalize();
-   const M=(a,b)=>new T.Matrix4().makeBasis(a,b,V().crossVectors(a,b)),dq=new T.Quaternion().setFromRotationMatrix(M(f1,k1).multiply(M(f,k).transpose())),pq=H.parent.getWorldQuaternion(new T.Quaternion());H.quaternion.copy(pq.clone().invert().multiply(dq).multiply(pq).multiply(H.quaternion));man.root.updateMatrixWorld(true);
-   const c=V();for(const f of['Index','Middle','Ring','Pinky'])for(const i of[1,2,3])c.addScaledVector(wp('LeftHand'+f+i),1/12);if(it==5){window.HE=T0.distanceTo(c);break}tg.add(T0.clone().sub(c));man.ik('la',tg.clone(),dW(-.7,-.5,.5));man.root.updateMatrixWorld(true);}}
+r("CylinderGeometry(.027,.027,.15,14)","CylinderGeometry(.021,.021,.15,24)");r("man.grip(.95);man.root.updateMatrixWorld(true);return b}","""man.grip(.95);man.root.updateMatrixWorld(true);
+ {const R=.021,B=man.B,wp=n=>B[n].getWorldPosition(V()),O=V(.02,.06,-.548).applyMatrix4(mot.matrixWorld),A=V(0,0,1).transformDirection(mot.matrixWorld),FN=['Index','Middle','Ring','Pinky'],up=()=>man.root.updateMatrixWorld(true);
+  const rw=(b,q)=>{const p=b.parent.getWorldQuaternion(new T.Quaternion());b.quaternion.premultiply(p.clone().invert().multiply(q).multiply(p));b.updateMatrixWorld(true)};
+  for(const n in B)if(/^LeftHand./.test(n))B[n].quaternion.copy(man.rest[man.bones.indexOf(B[n])]);up();
+  const f1=O.clone().sub(wp('LeftArm')).setY(0).normalize().add(V(0,-.42,0));f1.addScaledVector(A,-f1.dot(A)).normalize();const n1=V().crossVectors(A,f1);if(n1.y<0)n1.negate();
+  const M=(a,b)=>new T.Matrix4().makeBasis(a,b,V().crossVectors(a,b)),mc=()=>FN.reduce((c,f)=>c.addScaledVector(wp('LeftHand'+f+'1'),.25),V()),Tm=O.clone().addScaledVector(n1,R+.014).addScaledVector(f1,.004);let tg=Tm.clone().addScaledVector(f1,-.09);
+  for(let it=0;it<5;it++){const H=B.LeftHand,k=wp('LeftHandPinky1').sub(wp('LeftHandIndex1')).normalize(),f=wp('LeftHandMiddle1').sub(wp('LeftHand'));f.addScaledVector(k,-f.dot(k)).normalize();const k1=A.clone();rw(H,new T.Quaternion().setFromRotationMatrix(M(f1,k1).multiply(M(f,k).transpose())));up();
+   if(it==4)break;tg.add(Tm).sub(mc());man.ik('la',tg.clone(),dW(-.7,-.5,.5));up()}
+  const ax=V().crossVectors(f1,n1.clone().negate()).normalize(),ds=p=>{const v=p.clone().sub(O);v.addScaledVector(A,-v.dot(A));return v.length()};window.GR=[];
+  for(const f of FN)for(const i of[1,2,3]){const b=B['LeftHand'+f+i],p=wp('LeftHand'+f+i),e=i<3?wp('LeftHand'+f+(i+1)).sub(p):p.clone().sub(wp('LeftHand'+f+2)).multiplyScalar(.85),rr=R+(f=='Pinky'?.0085:.0100)-(i>1?.001:0);let th=i==1?-.3:0;for(;th<1.75;th+=.02){const q=e.clone().applyAxisAngle(ax,th);if(Math.min(ds(p.clone().add(q)),ds(p.clone().addScaledVector(q,.6)))<=rr)break}rw(b,new T.Quaternion().setFromAxisAngle(ax,th));up();window.GR.push(f[0]+i+':'+th.toFixed(2)+'/'+ds(p).toFixed(3))}
+  const ix=wp('LeftHandIndex1').sub(O).dot(A),at=(a,r,z)=>O.clone().addScaledVector(n1,r*Math.cos(a)).addScaledVector(f1,r*Math.sin(a)).addScaledVector(A,z);
+  man.aim(B.LeftHandThumb1,B.LeftHandThumb2,at(-1.75,R+.017,ix+.004).sub(wp('LeftHandThumb1')));up();window.GR.push('T2 '+ds(wp('LeftHandThumb2')).toFixed(3));
+  man.aim(B.LeftHandThumb2,B.LeftHandThumb3,at(-2.6,R+.012,ix-.006).sub(wp('LeftHandThumb2')));up();window.GR.push('T3 '+ds(wp('LeftHandThumb3')).toFixed(3));
+  const p3=wp('LeftHandThumb3'),e3=p3.clone().sub(wp('LeftHandThumb2'));rw(B.LeftHandThumb3,new T.Quaternion().setFromUnitVectors(e3.clone().normalize(),at(-3.5,R+.012,ix-.012).sub(p3).normalize()));up()}
  return b}""");r(".applyMatrix4(mot.matrixWorld);man.ik('la',hd.add(",".applyMatrix4(mot.matrixWorld),hd0=hd.clone();man.ik('la',hd.add(")
 r("window.draw=t=>{","window.MAN=man;window.draw=t=>{")
 open('scene12.js','w').write(s)
