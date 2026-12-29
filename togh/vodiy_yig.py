@@ -1,6 +1,6 @@
 # EXR -> yakuniy kadr: osmon, hajmli bulutlar, havo tumani, rang.
 # rasm:  python vodiy_yig.py kirish.exr chiqish.png ref.jpg
-# video: python vodiy_yig.py --video solid|raw|grade EXR_PAPKA KADRLAR_SONI CHIQISH ref.jpg
+# video: python vodiy_yig.py --video solid|raw|grade EXR_PAPKA KADRLAR_SONI CHIQISH ref.jpg [kadrlar|-] [HARAKAT_PAPKA]   (harakat: shamol, suv, bulut)
 import sys, os, glob, cv2, numpy as np, OpenEXR; from umumiy import fbm, sst
 LW = np.array([.3, .59, .11]); srgb = lambda x: np.where(x < .0031308, x*12.92, 1.055*np.clip(x, 1e-6, None)**(1/2.4)-.055)
 QS = np.array([0, .01, .04, .1, .2, .35, .5, .65, .8, .9, .96, .99, 1])
@@ -52,23 +52,52 @@ def to(a, i, t):        # i-kalit kadrni t-kadr kamerasiga ko'chirish (chuqurlik
     if i == t: return a
     h, w = a.shape[:2]; k = w/960; xx, yy = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32)); cx, cy = w/2-.5, 820*k-.5; m = a[..., 5]/np.maximum(a[..., 5]-.8*(t-i)/250, .3)
     si, st = 40*i/250*k, 40*t/250*k; mx = 2*xx-(cx+(xx-cx)*m); my = 2*yy-(cy-st+(yy-cy+si)*m)
-    return np.dstack([cv2.remap(a[..., j:j+3], mx.astype(np.float32), my.astype(np.float32), f, borderMode=cv2.BORDER_REPLICATE) for j, f in ((0, cv2.INTER_CUBIC), (3, cv2.INTER_LINEAR))])
-def frame(D_, t):
-    ks = sorted(int(os.path.basename(f)[:-4]) for f in glob.glob(D_+'/*.exr')); a = max([k for k in ks if k <= t]); b = min([k for k in ks if k >= t]); A = to(load(f'{D_}/{a:04d}.exr'), a, t)
-    if a != b: q = (t-a)/(b-a); A = A*(1-q)+to(load(f'{D_}/{b:04d}.exr'), b, t)*q
+    return np.dstack([cv2.remap(a[..., j:j+3], mx.astype(np.float32), my.astype(np.float32), f, borderMode=cv2.BORDER_REPLICATE) for j, f in ((0, cv2.INTER_CUBIC), (3, cv2.INTER_LINEAR), (6, cv2.INTER_LINEAR)) if j < a.shape[2]])
+def frame(D_, t, M_=None):
+    load_ = lambda i: np.dstack([load(f'{D_}/{i:04d}.exr')]+([load(f'{M_}/{i:04d}.exr')[..., :3]] if M_ else []))
+    ks = sorted(int(os.path.basename(f)[:-4]) for f in glob.glob(D_+'/*.exr')); a = max([k for k in ks if k <= t]); b = min([k for k in ks if k >= t]); A = to(load_(a), a, t)
+    if a != b: q = (t-a)/(b-a); A = A*(1-q)+to(load_(b), b, t)*q
     return A
-def video(mode, D_, n, out, refp, only=None):
+# ---------- shamol va suv ----------
+RIV = np.array([(880,1030),(845,1045),(805,1068),(775,1088),(735,1102),(690,1112),(640,1130),(590,1152),(540,1176),(505,1192),(460,1212),(425,1238),(350,1275),(270,1300),(200,1290)], float)
+def flow(h, w, t):        # daryo oqimi: 1.5 m/s, ekranda px/kadr
+    k = w/960; q = np.linspace(0, 14, 113); u, v = [np.interp(q, range(15), RIV[:, i]) for i in (0, 1)]; y = np.exp(np.interp(v, [1000, 1080, 1150, 1235, 1300, 1400], np.log([195, 125, 92, 62, 38, 20])))
+    X, Z = (u-480)/1400*y, (820-v)/1400*y; ds = np.hypot(np.gradient(X), np.gradient(y)); y2 = y-.8*t/250; U, V = 480+X*1400/y2, 820-Z*1400/y2-40*t/250
+    fu, fv = [cv2.GaussianBlur((np.gradient(a)/ds)[:, None], (1, 9), 2)[:, 0]*1.5/30 for a in (U, V)]
+    gx, gy_ = np.meshgrid(np.arange(0, 960, 8), np.arange(960, 1340, 8)); W_ = np.exp(-((gx[..., None]-U)**2+(gy_[..., None]-V)**2)/(2*22.**2))+1e-12; o = [((W_*f).sum(-1)/W_.sum(-1)).astype(np.float32) for f in (fu, fv)]
+    xx, yy = np.meshgrid((np.arange(w)/k).astype(np.float32), (np.arange(h)/k).astype(np.float32)); return [cv2.remap(a, xx/8, (yy-960)/8, 1, borderMode=cv2.BORDER_REPLICATE)*k for a in o]
+def harakat(A, t):
+    h, w = A.shape[:2]; k = w/960; T = t/30; G = lambda a, r: cv2.GaussianBlur(a.astype(np.float32), (0, 0), r*k); A, M = A[..., :6], A[..., 6:]; dep = np.maximum(A[..., 5], 1.); xx, yy = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32))
+    # suv: ikki fazali oqim, qirg'oq va shoxlar joyida qoladi
+    m = np.clip(M[..., 2], 0, 1); y0, y1 = int(940*k), int(1340*k); sl = slice(y0, y1); mw = m[sl]; fx, fy = [a[sl] for a in flow(h, w, t)]; per = 36.; src = A[sl, :, :3]; bl = lambda a, r: np.dstack([G(a[..., i], r) for i in range(a.shape[2])])
+    hard = (mw > .97).astype(np.float32); near = bl(src*hard[..., None], 2.5)/(G(hard, 2.5)[..., None]+1e-4); wide = bl(src*hard[..., None], 9)/(G(hard, 9)[..., None]+1e-5); ok = sst(.02, .25, G(hard, 2.5))[..., None]; base = (near*ok+wide*(1-ok)); fill = src*hard[..., None]+base*(1-hard[..., None])
+    off = fbm(xx[sl], yy[sl], 0, .02/k, 2, 7)*.9; acc = 0; nn = 0
+    for ph in (0., .5):
+        p = (t/per+ph+off) % 1.; wt = (1-np.abs(2*p-1))[..., None]; d = (p-.5)*per; mx, my = (xx[sl]-fx*d).astype(np.float32), (yy[sl]-y0-fy*d).astype(np.float32)
+        acc = acc+wt*(cv2.remap(fill, mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)-cv2.remap(base, mx, my, 1, borderMode=cv2.BORDER_REPLICATE)); nn = nn+wt**2
+    wat = base+acc/np.sqrt(nn); A = A.copy(); A[sl, :, :3] = src*(1-mw[..., None])+np.clip(wat, 0, None)*mw[..., None]
+    # shamol: past chastotali shabada to'lqini (chapdan o'ngga) + barglarning mayda titrashi
+    q = 4; sm = lambda a: cv2.resize(a.astype(np.float32), (w//q, h//q), interpolation=cv2.INTER_AREA); up = lambda a: cv2.resize(a.astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC)
+    y = sm(np.minimum(cv2.medianBlur(dep.astype(np.float32), 5), 3000)); x = (sm(xx)/k-480)/1400*y; z = -(sm(yy)/k-820+40*t/250)/1400*y; Y = y+.8*t/250; r = np.maximum(y/12, 1)**.6      # uzoqda to'lqin yirikroq
+    gust = sst(-.45, .55, fbm(x-2.6*T, Y*.7, 0*x, .16, 3, 201)); osc = np.sin(2*np.pi*.42*T-(1.1*x+.5*Y)/r+3.5*fbm(x, Y, z, .35, 2, 202)); osc2 = np.sin(2*np.pi*.93*T-(2.3*x-.8*Y)/r+5*fbm(x, Y, z, .8, 2, 203))
+    B_ = up(.45*gust+.40*(.35+.65*gust)*osc+.15*(.3+.7*gust)*osc2); xs, ys = sm(xx)/k, sm(yy)/k+40*t/250; f1, f2 = [up(fbm(xs, ys, np.full(xs.shape, T*2.3/.055), .055, 2, s_)*(.45+.75*gust)) for s_ in (204, 205)]
+    px = 1400*k/dep; bend, fl = G(M[..., 0]*px, 2.), G(M[..., 1]*px, 2.); dx = bend*B_*.95+fl*f1*1.5; dy = fl*f2*1.2+np.abs(bend*B_)*.10
+    mx, my = xx-dx, yy-dy; R_ = lambda a, f: cv2.remap(a, mx.astype(np.float32), my.astype(np.float32), f, borderMode=cv2.BORDER_REPLICATE)
+    dx, dy = R_(dx, 1), R_(dy, 1); mx, my = xx-dx, yy-dy; A = np.dstack([R_(A[..., :3], cv2.INTER_CUBIC), R_(A[..., 3:], cv2.INTER_LINEAR)])
+    A[..., :3] = np.clip(A[..., :3], 0, None)*(1+.16*sst(.5, 4, bend/k)*(B_-.25))[..., None]; return A      # egilgan maysa biroz yaltiraydi
+def video(mode, D_, n, out, refp, only=None, M_=None):
     from multiprocessing import Pool
-    global job; os.makedirs(out, exist_ok=True); A0 = frame(D_, 0); h, w = A0.shape[:2]; k = w/960; pad = 40; E = heaven(h, w, pad); R = fit(A0, cv2.imread(refp)) if mode != 'solid' else None
+    global job; os.makedirs(out, exist_ok=True); A0 = frame(D_, 0); h, w = A0.shape[:2]; k = w/960; pad = 80; E = heaven(h, w, pad); R = fit(A0, cv2.imread(refp)) if mode != 'solid' else None
     def job(t):
-        A = frame(D_, t); s = 40*t/250; dr = 14*t/250*k                                   # bulutlar sekin suriladi
-        W_ = lambda x, d: cv2.warpAffine(x, np.float32([[1, 0, -pad+d], [0, 1, -s*k]]), (w, h), borderMode=cv2.BORDER_REPLICATE); a = W_(E['a'], dr)[..., None]
+        A = frame(D_, t, M_); s = 40*t/250; dr = (34 if M_ else 14)*t/250*k                                   # bulutlar sekin suriladi
+        if M_: A = harakat(A, t); X_, Y_ = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32)); us, vs = X_[::8, ::8]/k-dr/k, Y_[::8, ::8]/k+s; mo = [cv2.resize((fbm(us, vs, np.full(us.shape, t/30*.09/.012), .012, 3, z_)-fbm(us, vs, 0*us, .012, 3, z_)).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC)*16*k for z_ in (301, 302)]
+        W_ = lambda x, d: cv2.warpAffine(x, np.float32([[1, 0, -pad+d], [0, 1, -s*k]]), (w, h), borderMode=cv2.BORDER_REPLICATE) if not M_ or d == 0 else cv2.remap(x, X_+pad-d+mo[0], Y_+s*k+mo[1], 1, borderMode=cv2.BORDER_REPLICATE); a = W_(E['a'], dr)[..., None]
         if mode == 'solid': al = np.clip(A[..., 3:4], 0, 1); bg = np.full((h, w, 3), 58/255); m = sst(.5, .6, a); bg = bg*(1-m)+122/255*m; o = srgb(np.clip(A[..., :3], 0, 1))+(1-al)*bg
         else: o = grade(A, R, W_(E['sky'], 0)*(1-a)+W_(E['cl'], dr)*a, W_(E['cap'], dr), s, mode == 'raw')
         o = cv2.resize(np.clip(o, 0, 1).astype(np.float32), (1080, 2160), interpolation=cv2.INTER_CUBIC); cv2.imwrite(f'{out}/{t:04d}.png', (np.clip(o, 0, 1)*255+.5).astype(np.uint8)[..., ::-1])
     cv2.setNumThreads(1)
     with Pool(4) as p: p.map(job, only or range(n), chunksize=3)
 if __name__ == '__main__':
-    if sys.argv[1] == '--video': video(sys.argv[2], sys.argv[3], int(sys.argv[4]), sys.argv[5], sys.argv[6], [int(x) for x in sys.argv[7].split(',')] if len(sys.argv) > 7 else None)
+    if sys.argv[1] == '--video': video(sys.argv[2], sys.argv[3], int(sys.argv[4]), sys.argv[5], sys.argv[6], [int(x) for x in sys.argv[7].split(',')] if len(sys.argv) > 7 and sys.argv[7] != '-' else None, sys.argv[8] if len(sys.argv) > 8 else None)
     else:
         A = load(sys.argv[1]); h, w = A.shape[:2]; E = heaven(h, w); a = E['a'][..., None]; o = grade(A, fit(A, cv2.imread(sys.argv[3])), E['sky']*(1-a)+E['cl']*a, E['cap']); cv2.imwrite(sys.argv[2], (np.clip(o, 0, 1)*255+.5).astype(np.uint8)[..., ::-1])

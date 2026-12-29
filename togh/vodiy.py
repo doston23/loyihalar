@@ -1,8 +1,9 @@
 # Tog' vodiysi (960x1920): protsedural Blender sahnasi. python vodiy.py CHIQISH.exr [samples] [scale%]   yoki   CHIQISH.blend
-# video kadrlari: python vodiy.py PAPKA/ samples scale% solid|render BOSH OXIRI QADAM
+# video kadrlari: python vodiy.py PAPKA/ samples scale% solid|render|harakat BOSH OXIRI QADAM
+# harakat = shamol/suv xaritasi: R egilish (m), G titrash (m), B suv
 import sys; from umumiy import *
 OUT = sys.argv[1]; SPP = int(sys.argv[2]) if len(sys.argv) > 2 else 48; SCALE = int(sys.argv[3]) if len(sys.argv) > 3 else 100
-MODE = sys.argv[4] if len(sys.argv) > 4 else 'render'; SOLID = MODE == 'solid'
+MODE = sys.argv[4] if len(sys.argv) > 4 else 'render'; MASK = MODE == 'harakat'; SOLID = MODE == 'solid' or MASK
 W, H, F, HOR = 960, 1920, 1400., 820.
 rng = np.random.default_rng(3); ip = lambda x, k: np.interp(x, [a for a, _ in k], [b for _, b in k])
 def P(u, v, y): return np.stack([(u-W/2)/F*y, y, (HOR-v)/F*y], -1)
@@ -38,6 +39,20 @@ if SOLID:
     wh = solidmat('oq', (.56, .56, .56)); yer = togU = togN = wh; pine, pinefar, larch, larchd = [solidmat('s%d' % i, c, .75) for i, c in enumerate([(.085, .14, .035), (.08, .13, .04), (.10, .19, .035), (.055, .11, .025)])]
     bark = solidmat('sb', (.10, .055, .045), .7); gA, gB, stem = solidmat('sg', (.30, .38, .06), .8), solidmat('sg2', (.48, .44, .2), .8), solidmat('sg3', (.2, .3, .05), .8); yel, red = solidmat('sy', (.75, .55, .03), .9), solidmat('sr', (.42, .06, .02), .9)
     bm = {k: solidmat('sbm'+k, c, .75) for k, c in (('q', (.06, .11, .025)), ('o', (.10, .17, .035)), ('k', (.11, .14, .09)), ('g', (.05, .10, .025)))}
+def M_move(name, kind):      # harakat xaritasi materiallari
+    s = N(name); R = G_ = B_ = 0.
+    if kind == 'suv': B_ = s.ss(s.attr('suv'), .45, .55)
+    if kind == 'archa':       # egilish balandlik^2, titrash shox uzunligi bo'yicha
+        i = s.n('ObjectInfo'); d = s.n('SeparateXYZ', {0: s.n('VectorMath', {0: s.pos(), 1: i.outputs['Location']}, operation='SUBTRACT').outputs[0]}).outputs; z = s.n('SeparateXYZ', {0: s.n('TexCoord').outputs['Object']}).outputs[2]
+        R = s.ma('MULTIPLY', s.ma('MULTIPLY', d[2], z), .035); G_ = s.ma('MULTIPLY', s.ma('SQRT', s.ma('ADD', s.ma('MULTIPLY', d[0], d[0]), s.ma('MULTIPLY', d[1], d[1]))), .05)
+    if kind == 'ot':          # buta barglari: obyekt rangi (balandlik, barg, 0, alfa 0); maysa: tubidan balandlik
+        i = s.n('ObjectInfo'); c = s.n('SeparateColor', {0: i.outputs['Color']}).outputs; al = i.outputs['Alpha']; h = s.n('SeparateXYZ', {0: s.n('VectorMath', {0: s.pos(), 1: i.outputs['Location']}, operation='SUBTRACT').outputs[0]}).outputs[2]
+        inv = s.ma('SUBTRACT', 1., al); R = s.ma('ADD', s.ma('MULTIPLY', s.ma('MULTIPLY', h, .28), al), s.ma('MULTIPLY', s.ma('MULTIPLY', c[0], .07), inv)); G_ = s.ma('MULTIPLY', s.ma('MULTIPLY', c[1], .22), inv)
+    q = s.n('CombineColor'); [s.t.links.new(v, q.inputs[k]) for k, v in enumerate((R, G_, B_)) if v != 0.]
+    if R == 0.: q.inputs[0].default_value = 0
+    s.t.links.new(s.n('Emission', {'Color': q.outputs[0]}).outputs[0], s.out.inputs[0]); return s.m
+if MASK:
+    yer = M_move('h_suv', 'suv'); togU = togN = M_move('h_nol', ''); pine = pinefar = larch = larchd = bark = M_move('h_archa', 'archa'); gA = gB = stem = yel = red = M_move('h_ot', 'ot'); bm = {k: gA for k in bm}
 # ---------- ekran fazosidagi qatlamlar ----------
 class Sheet: pass
 def sheet(name, uv, nu, nv, sil, bot, depth, mat, attrs, pw=1., jag=0., js=0):
@@ -121,14 +136,16 @@ def ros(n, m, k, L, Wd, seed):
     g = np.random.default_rng(seed); a = np.arange(k)*2.4; el = np.linspace(-.3, 1.1, k); d = np.stack([np.cos(a)*np.cos(el), np.sin(a)*np.cos(el), np.sin(el)], 1)+g.normal(0, .15, (k, 3)); return mesh(n, *leafquads(d*.1, unit(d), np.tile([0, 0, 1.], (k, 1)), L*g.uniform(.7, 1.15, k), np.full(k, Wd)), m, False)
 RS = {k: [ros('r'+k+str(i), m, 13, 1., .30 if k != 'k' else .17, i) for i in range(4)] for k, m in bm.items()}; RS['g'] = [ros('rg%d' % i, bm['g'], 11, 1., .21, i) for i in range(4)]
 YF = [ros('yf%d' % i, yel, 12, 1., .34, 60+i) for i in range(3)]
-def inst(o, d, tilt=.35): o.rotation_euler = Vector(d+rng.normal(0, tilt, 3)).to_track_quat('Z', 'Y').to_euler()
+def inst(o, d, tilt=.35, c=None):
+    if c: o.color = (*c, 0, 0)
+    o.rotation_euler = Vector(d+rng.normal(0, tilt, 3)).to_track_quat('Z', 'Y').to_euler()
 def bush(u, vb, rx, ry, k, leaf, fl=0., dens=1.):
     b = at(u, vb); s = b[1]/F; nb = 18; g = rng; c = np.stack([(np.linspace(-.74, .74, nb)+g.uniform(-.08, .08, nb))*rx, g.uniform(-.5, .5, nb)*rx, np.where(np.arange(nb) % 2, g.uniform(.75, 1.2, nb), g.uniform(.2, .6, nb))*ry], 1); c[:, 2] *= 1-.55*(np.abs(c[:, 0])/rx)**1.5; r = g.uniform(.38, .58, nb)*min(rx, ry*.8); leaf *= .74; ry *= 1.9; n = int(dens*5.5*(rx*ry)/leaf**2)+80
     j = g.integers(0, nb, n); d = unit(g.normal(size=(n, 3))); q = c[j]+d*(r[j]*g.random(n)**.28*(1+.35*(g.random(n) < .12)))[:, None]; q[:, 2] = np.abs(q[:, 2])
-    for x, e in zip(q, d): inst(obj(RS[k][g.integers(4)], b+x*s, (0, 0, 0), leaf*s*g.uniform(.7, 1.25)), e+np.array([0, 0, .4]))
+    for x, e in zip(q, d): inst(obj(RS[k][g.integers(4)], b+x*s, (0, 0, 0), leaf*s*g.uniform(.7, 1.25)), e+np.array([0, 0, .4]), c=(x[2]*s, leaf*s))
     if fl:
         T = q[(q[:, 2] > ry*.62) & (d[:, 2] > .15)]; T = T[g.random(len(T)) < fl*1.2]
-        for x in T: inst(obj(YF[g.integers(3)], b+(x+[0, 0, leaf*.9])*s, (0, 0, 0), leaf*s*g.uniform(.35, .6)), np.array([0, -.3, 1.]))
+        for x in T: inst(obj(YF[g.integers(3)], b+(x+[0, 0, leaf*.9])*s, (0, 0, 0), leaf*s*g.uniform(.35, .6)), np.array([0, -.3, 1.]), c=(x[2]*s, leaf*s))
 for a in [(532,1300,60,46,'q',7),(580,1240,40,34,'q',6),(612,1200,26,24,'q',5),(480,1142,18,16,'q',5),(522,1155,24,18,'q',5),(574,1158,30,24,'q',5),(690,1180,55,28,'q',6),(715,1142,42,22,'q',5),(650,1185,32,24,'k',5),(745,1165,30,16,'q',5),
           (728,1355,82,56,'o',8),(800,1345,50,32,'q',8),(885,1360,46,40,'k',7),(935,1305,55,50,'o',8),(850,1130,40,30,'q',6),(905,1150,60,40,'q',7),(955,1200,50,50,'q',7),(725,1422,42,28,'q',8),(655,1386,20,16,'q',6),(458,1486,36,24,'o',8),(175,1540,20,14,'q',7),(270,1480,24,14,'o',7),
           (40,1210,52,42,'q',8),(110,1235,30,24,'q',7),(155,1410,100,118,'o',8),(45,1565,130,150,'k',9),(185,1495,85,62,'q',8),(255,1440,50,34,'q',8),(385,1400,24,14,'q',7),(120,1525,60,40,'q',8)]: bush(*a)
@@ -145,6 +162,7 @@ def stone(n, seed, m, sub=3, cuts=12):
     for _ in range(cuts): k = unit(g.normal(size=3)); v = v-np.outer(np.maximum(v@k-g.uniform(.6, .9), 0)*.95, k)
     v *= (1+.14*fbm(v[:, 0], v[:, 1], v[:, 2], 1.3, 4, seed)+.05*fbm(v[:, 0], v[:, 1], v[:, 2], 4., 5, seed+1, True))[:, None]; return mesh(n, v, f.reshape(-1, 3), m)
 sd = sl = solidmat('tosh', (.66, .66, .66)) if SOLID else 0
+if MASK: sd = sl = togU
 if not SOLID: sd = M_stone('tosh_qora', (.045, .04, .035), (.15, .135, .12), .8); sl = M_stone('tosh_oq', (.24, .23, .21), (.55, .53, .50), .35)
 def big_stone(u, v, w, h, m, seed, rot=0.):
     b = at(u, v); s = b[1]/F; o = obj(stone('xarsang', seed, m, 6), b+np.array([0, 0, h*.30*s]), (0, 0, rot), (w/2*1.12*s, w/2*.8*s, h/2*1.45*s)); return o
