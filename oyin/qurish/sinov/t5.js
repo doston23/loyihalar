@@ -1,0 +1,2 @@
+await p.route('**/odamlar-ish.js',r=>r.abort());
+await ev(`(()=>{const o=__o,W=o.W;W.play=false;for(let k=0;k<5;k++){sim(30);const tr=W.cars.filter(c=>c.ai=='yol'),st=tr.filter(c=>c.stuck>3);console.log(k*30+30,'s: yolda',tr.length,'tiqilgan',st.length,'km/h',(tr.reduce((a,c)=>a+Math.abs(c.sp),0)/tr.length*3.6).toFixed(0),st.slice(0,7).map(c=>{const near=W.cars.filter(q=>q!=c&&Math.hypot(q.x-c.x,q.z-c.z)<9).length;return [c.x|0,c.z|0,c.stuck|0,'yaqin'+near,'oxir'+(c.end?1:0),'v'+c.P[c.i].v,'nl'+(c.P.length-c.i)].join(':')}).join('  '))}})()`);
