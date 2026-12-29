@@ -1,0 +1,78 @@
+CLAUDE + BLENDER: rasmdan jonli 3D video
+
+Promptlarni navbati bilan yuboring. Keyingisiga oldingi natija yoqqach o‘ting.
+
+==============================================
+1-PROMPT. Rasmdan 3D sahna
+Rasmingizni biriktiring va shu promptni yuboring.
+==============================================
+
+Recreate the attached photo as a 3D scene in Blender, fully from code (Python, bpy). No downloaded models or textures: build the terrain, trees, bushes, grass, flowers, rocks and river procedurally.
+
+Match the photo: same aspect ratio, camera angle, horizon height, position of every main object, sun direction and colors. Add real depth: detailed foreground, trees in the middle, hazy mountains in the back.
+
+Render with Cycles. After each test render, put it next to the photo, list the differences and fix them. Stop when the two look close. Give me the final PNG and the .blend file.
+
+==============================================
+2-PROMPT. Bosqichma-bosqich video
+Sahna sizga yoqqach yuboring.
+==============================================
+
+Make a vertical 1080x2160, 30 fps, 18-second breakdown video of this scene:
+1. 0-3 s: black screen, white bold text "claude + blender"
+2. 3-6 s: simple model, gray mountains and flat-colored plants, no textures
+3. 6-10 s: raw render, low contrast, no color grading
+4. 10-18 s: final render with full color
+
+Use hard cuts. In every part the camera starts from the same point and moves slowly forward. Check for flicker and jumps before you send the MP4.
+
+==============================================
+3-PROMPT. Tabiatni jonlantirish
+Oxirida yuboring: suv oqadi, daraxt va maysalar tebranadi.
+==============================================
+
+Bring the scene to life, natural and calm:
+- River: water flows downhill, the banks and stones stay still
+- Trees and bushes: sway in the wind, tips move more than the base, leaves flutter slightly
+- Grass and flowers: light sway, gusts pass over the field in waves
+- Clouds: drift slowly and change shape a little
+
+Rocks and mountains must not move. Keep the same camera, length and cuts. Check the frame edges for stretched pixels, then send the final MP4.
+
+==============================================
+JSON VARIANT
+Uchala prompt bittada. Rasm bilan birga yuboring.
+==============================================
+
+{
+  "task": "Recreate the attached photo in Blender and make a breakdown video",
+  "tools": [ "Blender Python (bpy)", "Cycles", "ffmpeg" ],
+  "scene": {
+    "source": "attached photo",
+    "method": "100% procedural, no downloaded assets",
+    "match": [ "aspect ratio", "camera angle", "object positions", "sun direction", "colors" ],
+    "check": "compare each test render with the photo and fix"
+  },
+  "video": {
+    "size": "1080x2160",
+    "fps": 30,
+    "seconds": 18,
+    "cuts": "hard",
+    "camera": "slow forward, restarts in every part",
+    "parts": [
+      { "time": "0-3", "show": "black screen, white text: claude + blender" },
+      { "time": "3-6", "show": "gray model, flat-colored plants" },
+      { "time": "6-10", "show": "raw render, low contrast" },
+      { "time": "10-18", "show": "final color" }
+    ]
+  },
+  "motion": {
+    "river": "flows downhill, banks stay still",
+    "trees": "sway, tips move more than base",
+    "leaves": "slight flutter",
+    "grass": "light sway in gust waves",
+    "clouds": "slow drift",
+    "still": [ "rocks", "mountains" ]
+  },
+  "output": [ "final.png", "scene.blend", "video.mp4" ]
+}
