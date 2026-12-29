@@ -1,0 +1,4 @@
+shader tom(vector A1=0,output color Col=.3,output float Rough=.7,output float Hgt=0){
+ float uu=A1[0],vv=A1[1],id=floor(A1[2]+.5);float r=cellnoise(id,4.5),r2=cellnoise(id,8.5);point p=P;float n=noise("uperlin",p*.5),d=noise("uperlin",p*4);
+ color c;float k=.55;Rough=.85;if(r<.42)c=color(.33,.325,.31);else if(r<.60){c=color(.24,.095,.055);}else if(r<.72){c=color(.055,.15,.085);Rough=.4;}else if(r<.84){c=color(.07,.12,.22);Rough=.4;}else{c=color(.40,.40,.39);Rough=.35;}
+ c*=.75+.4*r2;float w=sin(uu*6.2832/ (r<.42?.18:.28));Col=c*(.68+.36*n+.2*d)*(.94+.08*w)*(1-.12*step(vv/1.5-floor(vv/1.5),.03));if(r<.42)Col=mix(Col,color(.16,.15,.12),.45*smoothstep(.55,.75,n));Hgt=.03*w;}

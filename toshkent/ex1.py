@@ -36,14 +36,24 @@ for i in range(len(G)):
     items.append((G[i],MH[i] or 0,h,i))
 print('balandlik: xaritadan',src[0],'qavatdan',src[1],'taxmin',src[2])
 near=(np.hypot(cx,cz)<3000)|(np.hypot(cx-428,cz+3821)<2300)
-pos=[];nor=[];uv=[];col=[];idx=[];n0=0;far=[]
+roof=[];clut=[];pos=[];nor=[];uv=[];col=[];idx=[];n0=0;far=[]
 for g,m,h,i in items:
     idv=int(rng.integers(1,255));kind=1 if h>40 else 0
     if not near[i] and h<30:
         r=shapely.minimum_rotated_rectangle(g)
         if r.geom_type!='Polygon':continue
         e=np.array(r.exterior.coords);a,b=e[1]-e[0],e[2]-e[1];c=r.centroid;k=min(1,(g.area/max(r.area,1))**.5)
-        far.append((c.x,c.y,np.hypot(*a)*k,np.hypot(*b)*k,h,np.arctan2(-a[1],a[0]),idv));continue
+        roof.append((c.x,c.y,np.hypot(*a)*k,np.hypot(*b)*k,np.arctan2(-a[1],a[0]),h,idv)) if k>.88 and h<17 else None;far.append((c.x,c.y,np.hypot(*a)*k,np.hypot(*b)*k,h,np.arctan2(-a[1],a[0]),idv));continue
+    if m==0:
+        q=shapely.minimum_rotated_rectangle(g)
+        if q.geom_type=='Polygon':
+            e=np.array(q.exterior.coords);a,b=e[1]-e[0],e[2]-e[1];c=q.centroid
+            if g.area/max(q.area,1)>.80 and min(np.hypot(*a),np.hypot(*b))<19 and h<17:roof.append((c.x,c.y,np.hypot(*a),np.hypot(*b),np.arctan2(-a[1],a[0]),h,idv))
+            elif g.area>260 and h>5:
+                x0,y0,x1,y1=g.bounds;an=np.arctan2(-a[1],a[0]);gi=shapely.buffer(g,-2.5)
+                for _ in range(int(min(60,g.area/70))):
+                    x,y=rng.uniform(x0,x1),rng.uniform(y0,y1)
+                    if shapely.contains_xy(gi,x,y):big=rng.random()<.12;clut.append((x,y,*( (rng.uniform(3,6),rng.uniform(3,5),rng.uniform(2,3)) if big else (rng.uniform(.9,2.2),rng.uniform(.8,1.5),rng.uniform(.7,1.5))),an,h))
     for pg in(g.geoms if g.geom_type=='MultiPolygon' else [g]):
         pg=shapely.simplify(pg,.45);
         if pg.geom_type!='Polygon' or pg.is_empty:continue
@@ -58,3 +68,5 @@ for g,m,h,i in items:
         idx+=(tri+n0).tolist();n0+=len(v)
 np.array(pos,'<f4').tofile('d/p.bin');np.array(nor,'<f4').tofile('d/n.bin');np.array(uv,'<f4').tofile('d/u.bin');np.array(col,'u1').tofile('d/c.bin');np.array(idx,'<u4').tofile('d/i.bin');np.array(far,'<f4').tofile('d/far.bin')
 print('nuqta',n0,'uchburchak',len(idx)//3,'uzoq',len(far))
+
+np.array(roof,'<f4').tofile('d/roof.bin');np.array(clut,'<f4').tofile('d/clut.bin');print('tom',len(roof),'jihoz',len(clut))

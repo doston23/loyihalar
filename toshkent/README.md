@@ -8,3 +8,7 @@ Haqiqiy xarita asosidagi 3D shahar (Three.js).
 Balandligi xaritada yo'q binolarning balandligi taxminiy.
 
 Manba: © OpenStreetMap contributors (ODbL), Overture Maps Foundation, Microsoft ML Buildings; relyef: Terrain Tiles (AWS Open Data).
+
+## realistik/
+Shu xaritaning Blender Cycles varianti (haqiqiy quyosh, soya va aks yorug'lik). `sc.py` kadrni hisoblaydi, `bin.py` mehmonxona va teleminorani quradi, `post.py` havo tumani va ranglarni qo'shadi.
+Hovli va ko'cha daraxtlari, bino ranglari va derazalar taxminiy.

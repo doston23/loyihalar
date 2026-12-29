@@ -1,0 +1,2 @@
+float fb(point p){float a=.5,s=0;point q=p;for(int i=0;i<7;i++){s+=a*noise("uperlin",q);q=q*2.03+7.1;a*=.5;}return s;}
+shader bulut(color Sky=0,vector Dir=0,output color C=0){vector d=normalize(Dir);C=Sky;if(d[2]>.015){point q=point(d[0]/(d[2]+.09),d[1]/(d[2]+.09),0);q=q*.55;point w=q*vector(1,1.9,1)+.8*vector(fb(q*.7+3),fb(q*.7+9),0);float f=fb(w*1.3+11.3),g=fb(w*6+2);float k=smoothstep(.50,.78,f+.16*(g-.5))*smoothstep(.02,.16,d[2]);C=mix(Sky,luminance(Sky)*color(1.05,.96,.90)*1.5+color(1.2,.78,.52)*1.1,k*.62);}}

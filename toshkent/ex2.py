@@ -48,7 +48,7 @@ def ras(x0,z0,size,px,fn):
     gl=gl.filter(ImageFilter.GaussianBlur(9*k));Image.merge('RGBA',(gl,g,wa,pa.filter(ImageFilter.GaussianBlur(.4)))).convert('RGBA').tobytes()
     open(fn,'wb').write(np.dstack([np.array(q) for q in(gl,g,wa,pa)]).astype('u1').tobytes())
     Image.merge('RGB',(gl,g,wa)).resize((700,700)).save(fn+'.jpg')
-ras(-9216,-10700,18432,6144,'d/g1.bin');ras(-1024,-1024,2048,5120,'d/g2.bin')
+ras(-9216,-10700,18432,6144,'d/g1.bin');ras(-1024,-1024,2048,5120,'d/g2.bin');ras(428-1024,-3821-1024,2048,5120,'d/g3.bin')
 # daraxtlar: xaritadagi yakka daraxtlar + bog' ichida
 T=[]
 for g,c in zip(lg,lc):
@@ -71,7 +71,7 @@ for c,w,o,v in R:
             f=L.offset_curve(-sd*(w/2+4.5))
             if f.geom_type=='LineString' and f.length>10:Q.append(np.array([f.interpolate(a+rng.uniform(-2,2)).coords[0] for a in np.arange(4,f.length,9.5)]))
 Q=np.concatenate(Q);pt=shapely.points(Q);bad=np.zeros(len(Q),bool);bad[bt.query(pt,predicate='dwithin',distance=2.2)[0]]=1;bad[rt.query(pt,predicate='within')[0]]=1;Q=Q[~bad]
-T=np.array(T+[(x,y,0) for x,y in Q],'<f4');T.tofile('d/t.bin');print('daraxt: xaritada',n1,'jami',len(T))
+T=np.array(T+[(x,y,0) for x,y in Q],'<f4');T=T[~((np.hypot(T[:,0],T[:,1])<185)&(T[:,2]==0))];T.tofile('d/t.bin');print('daraxt: xaritada',n1,'jami',len(T))
 # tog'lar (haqiqiy balandlik)
 import math
 Z=9;TX=range(354,359);TY=range(189,194);D=np.vstack([np.hstack([(lambda a:a[...,0]*256.+a[...,1]+a[...,2]/256-32768)(np.array(Image.open(f'dem/{x}-{y}.png').convert('RGB')).astype(float)) for x in TX]) for y in TY])
@@ -91,3 +91,13 @@ for c,w,o,v in R:
         L=shapely.LineString(v)
         for q in np.arange(8,L.length,19):a=L.interpolate(q);fw.append((a.x,a.y))
 np.array(fw,'<f4').tofile('d/fw.bin');print('yolak chiroq',len(fw))
+
+# hovli daraxtlari (taxminiy)
+Y=rng.uniform(-3600,3600,(150000,2));Y=np.concatenate([Y,rng.uniform(-2600,2600,(80000,2))+[428,-4600]])
+pt=shapely.points(Y);bad=np.zeros(len(Y),bool);bad[bt.query(pt,predicate='dwithin',distance=1.8)[0]]=1;bad[rt.query(pt,predicate='within')[0]]=1
+op=shapely.STRtree(polys(gr)+polys(wg)+polys(pv));bad[op.query(pt,predicate='within')[0]]=1;hd=np.array([shapely.LineString(v).buffer(1.5) for c,w,o,v in R if c in('footway','path') and len(v)>1],dtype=object);bad[shapely.STRtree(hd).query(pt,predicate='within')[0]]=1
+near=bt.query(pt,predicate='dwithin',distance=22)[0];nb=np.zeros(len(Y),bool);nb[near]=1
+Y=Y[~bad&nb&(np.hypot(*Y.T)>200)];Y=Y[rng.random(len(Y))<.75];Y.astype('<f4').tofile('d/y.bin');print('hovli daraxti',len(Y))
+from PIL import Image as I2
+for n,p in(('g1',6144),('g2',5120),('g3',5120)):
+    a=np.fromfile(f'd/{n}.bin','u1').reshape(p,p,4);I2.fromarray(a[...,1:]).save(f'd/{n}.png',compress_level=1)
