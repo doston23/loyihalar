@@ -1,6 +1,8 @@
 # Tog' vodiysi (960x1920): protsedural Blender sahnasi. python vodiy.py CHIQISH.exr [samples] [scale%]   yoki   CHIQISH.blend
+# video kadrlari: python vodiy.py PAPKA/ samples scale% solid|render BOSH OXIRI QADAM
 import sys; from umumiy import *
 OUT = sys.argv[1]; SPP = int(sys.argv[2]) if len(sys.argv) > 2 else 48; SCALE = int(sys.argv[3]) if len(sys.argv) > 3 else 100
+MODE = sys.argv[4] if len(sys.argv) > 4 else 'render'; SOLID = MODE == 'solid'
 W, H, F, HOR = 960, 1920, 1400., 820.
 rng = np.random.default_rng(3); ip = lambda x, k: np.interp(x, [a for a, _ in k], [b for _, b in k])
 def P(u, v, y): return np.stack([(u-W/2)/F*y, y, (HOR-v)/F*y], -1)
@@ -32,6 +34,10 @@ bark = N('postloq').done((.05, .038, .03))
 gA = fol('ot', (.14, .25, .012), (.30, .36, .03), .5); gB = fol('ot2', (.34, .33, .07), (.26, .27, .05), .5); yel = fol('sariq', (.85, .62, .01), (.95, .75, .03), .3); red = fol('qizil', (.38, .06, .03), (.50, .13, .05), .3); stem = fol('poya', (.08, .16, .015), (.13, .22, .02), .4)
 bm = {k: fol('buta_'+k, a, b, .35, r) for k, a, b, r in (('q', (.04, .095, .014), (.09, .17, .025), .5), ('o', (.07, .15, .016), (.15, .25, .03), .5), ('k', (.09, .125, .06), (.17, .21, .11), .5), ('g', (.03, .08, .014), (.065, .14, .025), .35))}
 
+if SOLID:
+    wh = solidmat('oq', (.56, .56, .56)); yer = togU = togN = wh; pine, pinefar, larch, larchd = [solidmat('s%d' % i, c, .75) for i, c in enumerate([(.085, .14, .035), (.08, .13, .04), (.10, .19, .035), (.055, .11, .025)])]
+    bark = solidmat('sb', (.10, .055, .045), .7); gA, gB, stem = solidmat('sg', (.30, .38, .06), .8), solidmat('sg2', (.48, .44, .2), .8), solidmat('sg3', (.2, .3, .05), .8); yel, red = solidmat('sy', (.75, .55, .03), .9), solidmat('sr', (.42, .06, .02), .9)
+    bm = {k: solidmat('sbm'+k, c, .75) for k, c in (('q', (.06, .11, .025)), ('o', (.10, .17, .035)), ('k', (.11, .14, .09)), ('g', (.05, .10, .025)))}
 # ---------- ekran fazosidagi qatlamlar ----------
 class Sheet: pass
 def sheet(name, uv, nu, nv, sil, bot, depth, mat, attrs, pw=1., jag=0., js=0):
@@ -138,7 +144,8 @@ def stone(n, seed, m, sub=3, cuts=12):
     b = bmesh.new(); bmesh.ops.create_icosphere(b, subdivisions=sub, radius=1); t = bpy.data.meshes.new('t'); b.to_mesh(t); b.free(); v = np.empty(len(t.vertices)*3); t.vertices.foreach_get('co', v); v = v.reshape(-1, 3); f = np.empty(len(t.polygons)*3, np.int32); t.polygons.foreach_get('vertices', f); g = np.random.default_rng(seed)
     for _ in range(cuts): k = unit(g.normal(size=3)); v = v-np.outer(np.maximum(v@k-g.uniform(.6, .9), 0)*.95, k)
     v *= (1+.14*fbm(v[:, 0], v[:, 1], v[:, 2], 1.3, 4, seed)+.05*fbm(v[:, 0], v[:, 1], v[:, 2], 4., 5, seed+1, True))[:, None]; return mesh(n, v, f.reshape(-1, 3), m)
-sd = M_stone('tosh_qora', (.045, .04, .035), (.15, .135, .12), .8); sl = M_stone('tosh_oq', (.24, .23, .21), (.55, .53, .50), .35)
+sd = sl = solidmat('tosh', (.66, .66, .66)) if SOLID else 0
+if not SOLID: sd = M_stone('tosh_qora', (.045, .04, .035), (.15, .135, .12), .8); sl = M_stone('tosh_oq', (.24, .23, .21), (.55, .53, .50), .35)
 def big_stone(u, v, w, h, m, seed, rot=0.):
     b = at(u, v); s = b[1]/F; o = obj(stone('xarsang', seed, m, 6), b+np.array([0, 0, h*.30*s]), (0, 0, rot), (w/2*1.12*s, w/2*.8*s, h/2*1.45*s)); return o
 big_stone(565, 1412, 136, 56, sd, 4); big_stone(306, 1506, 112, 44, sl, 6, .4); big_stone(828, 1148, 30, 16, sl, 7); big_stone(655, 1268, 36, 12, sl, 9); big_stone(470, 1300, 34, 14, sl, 10)
@@ -173,8 +180,12 @@ l = bpy.data.lights.new('quyosh', 'SUN'); l.energy = 5.2; l.angle = .01; l.color
 cam = bpy.data.cameras.new('kamera'); cam.sensor_fit = 'VERTICAL'; cam.sensor_height = 36; cam.lens = F*36/H; cam.shift_y = -(H/2-HOR)/H; cam.clip_end = 30000; cam.clip_start = .2
 co = bpy.data.objects.new('kamera', cam); co.rotation_euler = (math.pi/2, 0, 0); sc.collection.objects.link(co); sc.camera = co
 r = sc.render; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y, r.resolution_percentage = W, H, SCALE; r.film_transparent = True; c = sc.cycles; c.device = 'CPU'; c.samples = SPP; c.adaptive_threshold = .02
-c.max_bounces = 4; c.diffuse_bounces = 3; c.glossy_bounces = 1; c.transmission_bounces = 2; c.use_denoising = True; c.sample_clamp_indirect = 4; c.caustics_reflective = c.caustics_refractive = False
-sc.view_settings.view_transform = 'Standard'; vl = sc.view_layers[0]; vl.use_pass_mist = True
+c.max_bounces = 4; c.diffuse_bounces = 3; c.glossy_bounces = 1; c.transmission_bounces = 2; c.use_denoising = c.use_adaptive_sampling = not SOLID; c.sample_clamp_indirect = 4; c.caustics_reflective = c.caustics_refractive = False
+sc.view_settings.view_transform = 'Standard'; vl = sc.view_layers[0]; vl.use_pass_mist = vl.use_pass_z = True
 print('obyektlar', len(bpy.data.objects))
 if OUT.endswith('.blend'): r.film_transparent = False; bpy.ops.wm.save_as_mainfile(filepath=OUT, compress=True); sys.exit()
-r.image_settings.media_type = 'MULTI_LAYER_IMAGE'; r.image_settings.file_format = 'OPEN_EXR_MULTILAYER'; r.image_settings.color_depth = '16'; r.filepath = OUT; bpy.ops.render.render(write_still=True)
+r.image_settings.media_type = 'MULTI_LAYER_IMAGE'; r.image_settings.file_format = 'OPEN_EXR_MULTILAYER'; r.image_settings.color_depth = '16'; r.filepath = OUT
+if not OUT.endswith('/'): bpy.ops.render.render(write_still=True); sys.exit()
+for i in range(0, 260):      # sekin oldinga yurish (0.8 m) + 40 px pastga siljish
+    co.location[1] = .8*i/250; cam.shift_y = -(H/2-HOR+40*i/250)/H; co.keyframe_insert('location', frame=i); cam.keyframe_insert('shift_y', frame=i)
+sc.frame_start, sc.frame_end, sc.frame_step = [int(x) for x in sys.argv[5:8]]; r.use_persistent_data = True; r.filepath = OUT+'####'; bpy.ops.render.render(animation=True)

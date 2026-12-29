@@ -106,3 +106,13 @@ def tube(pts, r, k=6):
     i = np.arange(n*k).reshape(n, k); j = np.roll(i, -1, 1); return v.reshape(-1, 3), np.stack([i[:-1], j[:-1], j[1:], i[1:]], -1).reshape(-1, 4)
 def unit(a): return a/(np.linalg.norm(a, axis=-1, keepdims=True)+1e-9)
 
+
+def solidmat(name, c, amb=.5):
+    # Blender "Solid" ko'rinishidagi studio yorug'ligi
+    s = N(name); g = s.n('NewGeometry').outputs['Normal']
+    d = lambda v: s.n('VectorMath', {0: g, 1: Vector(v).normalized()}, operation='DOT_PRODUCT').outputs['Value']
+    a = s.ma('MAXIMUM', d((-.5, -.55, .65)), 0); b = s.ma('MAXIMUM', d((.75, -.6, .1)), 0)
+    k = s.ma('ADD', s.ma('MULTIPLY_ADD', a, .62, amb*.36), s.ma('MULTIPLY', b, .2))
+    col = s.n('VectorMath', {0: c, 'Scale': k}, operation='SCALE').outputs[0]
+    s.t.links.new(s.n('Emission', {'Color': col}).outputs[0], s.out.inputs[0]); return s.m
+
