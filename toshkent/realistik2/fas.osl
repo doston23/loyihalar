@@ -1,0 +1,33 @@
+color tx(string f,float a,float b,float sz){color c=texture(f,a/sz-floor(a/sz),b/sz-floor(b/sz));return color(pow(max(c[0],0),2.2),pow(max(c[1],0),2.2),pow(max(c[2],0),2.2));}
+float h(vector p){return cellnoise(p);}
+shader fas(vector A1=0,vector A2=0,vector Nn=0,output color Col=.5,output float Rough=.8,output float Glass=0,output float Hgt=0,output color Emi=0){
+ float s=A1[0],L=A1[1],id=floor(A1[2]+.5),kd=A2[0],hh=A2[1];point p=P;float z=p[2];
+ float n=noise("uperlin",p*.35),n2=noise("uperlin",p*vector(2.5,2.5,.35)),n3=noise("uperlin",p*9);
+ float r1=h(vector(id,1.5,.5)),r2=h(vector(id,2.5,.5)),r3=h(vector(id,3.5,.5));
+ float nb=noise("uperlin",p*.09);float nr=smoothstep(.5,.7,nb);
+ if(abs(Nn[2])>.5){ // tekis tom
+  color c=r1<.6?color(.17,.165,.16):(r1<.85?color(.27,.262,.25):color(.12,.13,.14));Col=c*mix(color(1),(tx("/tmp/claude-0/s/154332433481/scratchpad/ph/tx/bitumen_diff.jpg",p[0],p[1],20)/color(0.0398,0.0340,0.0311)),.9)*(.8+.35*n)*(1-.2*nr);Rough=.9;Hgt=n3*.02;return;}
+ if(kd>.5){ // shisha minora
+  vector q=vector(s/1.6,z/3.6,0);float fx=q[0]-floor(q[0]),fy=q[1]-floor(q[1]);float r=h(vector(floor(q[0])+id*17,floor(q[1]),9));
+  float fr=min(1,step(fx,.05)+step(fy,.05)+step(.0,-(fy-.24))*.85);color g=mix(color(.035,.055,.075),color(.06,.08,.09),r);
+  Col=mix(g,mix(color(.35,.36,.37),color(.10,.11,.12),step(.5,r2)),fr);Rough=mix(.04+.03*r,.4,fr);Glass=1-fr;Hgt=r*.004;return;}
+ color w;if(r1<.30)w=color(.56,.50,.41);else if(r1<.52)w=color(.62,.60,.56);else if(r1<.70)w=color(.50,.40,.29);else if(r1<.82)w=color(.45,.45,.45);else if(r1<.91)w=color(.36,.20,.14);else w=color(.60,.52,.36);
+ {color t1=(tx("/tmp/claude-0/s/154332433481/scratchpad/ph/tx/white_rough_plaster_diff.jpg",s+id*3.1,z,2.3)/color(0.5068,0.5018,0.4661));color t2=(tx("/tmp/claude-0/s/154332433481/scratchpad/ph/tx/concrete_wall_008_diff.jpg",s*.9+id*1.7,z+id,8.401)/color(0.2709,0.2420,0.1624));color t3=(tx("/tmp/claude-0/s/154332433481/scratchpad/ph/tx/painted_plaster_wall_diff.jpg",s+id*5.3,z,7.4)/color(0.4161,0.3752,0.3589));w*=.88+.22*r2;w*=mix(color(1),t1,.8)*mix(color(1),t2,.75)*mix(color(1),t3,.5)*(.86+.2*n);if(r1>=.82&&r1<.91)w=color(.36,.20,.14)*(tx("/tmp/claude-0/s/154332433481/scratchpad/ph/tx/brick_wall_10_diff.jpg",s,z,1.9)/color(0.0657,0.0382,0.0271))*(.75+.3*n)*mix(color(1),t2,.5);}
+ w*=1-.30*smoothstep(.52,.80,n2)*smoothstep(-4,3,z-hh+5);w*=mix(.72,1,smoothstep(0,1.6,z+.6*n));
+ float fh=hh<7?3.1:3.0,cw=hh<7?3.6:3.05;float nf=max(1,floor((L-.5)/cw));float qx=s/max(L,.1)*nf,qy=(z-(hh<7?.1:.9))/fh;float cx=floor(qx),cy=floor(qy),fx=qx-cx,fy=qy-cy,W=L/nf;
+ float r=h(vector(cx+id*13,cy,3.5)),rr=h(vector(cx+id*13,cy,7.5)),ty=h(vector(cx+id*7,r3*50,1.5));
+ float pj=min(1,step(fx*W,.03)+step(fy*fh,.03))*step(8,hh)*step(r3,.6);w*=1-.35*pj;Hgt=n3*.006-pj*.01;
+ Col=w;Rough=.85;
+ int ok=L>2.2&&qy>0&&(cy+1)*fh+.2<hh&&(hh>7||rr<.55);if(!ok)return;
+ float lo=step(ty,.36)*step(8,hh);float x0=mix(.24,.05,lo),y0=mix(.30,.34,lo),y1=mix(.79,.90,lo);float ix=step(x0,fx)*step(fx,1-x0),iy=step(y0,fy)*step(fy,y1);float in=ix*iy;
+ if(lo>.5&&ix>.5&&fy>.02&&fy<y0){color pn=r3<.5?color(.62,.60,.55):color(.42,.47,.50);Col=mix(pn,w,.35)*(.8+.3*n);Hgt+=.10;}
+ // konditsioner
+ {float ax=(fx-.86)*W,ay=(fy-.13)*fh;if(rr>.55&&lo<.5&&abs(ax)<.42&&abs(ay)<.29){float d=sqrt((ax+.1)*(ax+.1)+ay*ay);Col=color(.66,.66,.64)*(d<.22?.35+.3*n3:1);Hgt+=.25;Rough=.5;}else if(rr>.55&&lo<.5&&abs(ax-.12)<.42&&abs(ay+.22)<.29)Col=w*.55;}
+ if(in>.5){float wx=(fx-x0)*W,ww=(1-2*x0)*W,wy=(fy-y0)*fh,wh=(y1-y0)*fh;float np=lo>.5?4:2;float px=wx/ww*np;float gx=abs(px-floor(px)-.5)*2;
+  float f=max(step(1-.09*np/ww*1.0,gx),max(step(wy,.07),step(wh-.07,wy)));if(lo>.5&&rr<.35){ // ochiq balkon
+   Col=w*.16*(.6+.8*n);Hgt-=.4;Rough=.9;if(r>.5&&wy<wh*.5&&n3>.35)Col=mix(color(.5,.3,.25),color(.4,.5,.6),r)*.5;return;}
+  color fc=r3<.55||rr>.4?color(.70,.70,.68):color(.28,.17,.10);
+  float cur=step(.45,r)*step(h(vector(cx+id*13,floor(px),cy+.5)),.7);color gl=mix(color(.012,.016,.020),color(.30,.27,.22)*(.6+.5*noise("uperlin",vector(wx*9,cy,cx))),cur*.75);
+  float sh=smoothstep(.28,.0,wh-wy)*.65;Col=mix(gl,fc,f)*(1-sh);Rough=mix(.05,.5,f);Glass=1-f;Hgt-=.16*(1-f)+.10;Hgt+=.003*r*wx;}
+ else if(lo<.5&&ix>.5&&fy<y0&&fy>y0-.035){Col=w*1.12;Hgt+=.08;}
+}

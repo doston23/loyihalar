@@ -1,0 +1,10 @@
+color tx(string f,float a,float b,float sz){color c=texture(f,a/sz-floor(a/sz),b/sz-floor(b/sz));return color(pow(max(c[0],0),2.2),pow(max(c[1],0),2.2),pow(max(c[2],0),2.2));}
+shader yer(color G=0,output color Col=.2,output float Rough=.9,output float Hgt=0){
+ point p=P;float n=noise("uperlin",p*.035),a=noise("uperlin",p*.13),b=noise("uperlin",p*.7),c=noise("uperlin",p*3.5),d=noise("uperlin",p*17);
+ float g=smoothstep(.35,.65,G[0]+.25*(c-.5)),w=smoothstep(.4,.6,G[1]),pv=G[2];
+ color soil=mix(color(.30,.245,.18),color(.22,.19,.145),a)*(tx("/tmp/claude-0/s/154332433481/scratchpad/ph/tx/dirt_aerial_02_diff.jpg",p[0]*.9+p[1]*.44,p[1]*.9-p[0]*.44,20)/color(0.2109,0.1182,0.0530));color gr=mix(color(.060,.105,.022),color(.125,.145,.045),smoothstep(.35,.7,.6*a+.4*b))*mix((tx("/tmp/claude-0/s/154332433481/scratchpad/ph/tx/leafy_grass_diff.jpg",p[0],p[1],3.4)/color(0.3294,0.2427,0.1076)),(tx("/tmp/claude-0/s/154332433481/scratchpad/ph/tx/sparse_grass_diff.jpg",p[0]*.7+p[1]*.7,p[1]*.7-p[0]*.7,5.8)/color(0.0804,0.0464,0.0058)),smoothstep(.4,.6,b))*(.75+.5*a);
+ color asp=color(.135,.131,.125)*(tx("/tmp/claude-0/s/154332433481/scratchpad/ph/tx/aerial_asphalt_01_diff.jpg",p[1],p[0],30)/color(0.1422,0.1303,0.1452))*(.85+.3*a);
+ float wild=smoothstep(.47,.60,.55*a+.45*b);Col=mix(mix(soil,asp,smoothstep(.50,.55,n)),gr,wild*.85);Col=mix(Col,gr,g);
+ Col=mix(Col,asp,smoothstep(.2,.42,pv));float t=min(p[0]/.8-floor(p[0]/.8),p[1]/.8-floor(p[1]/.8));color pl=mix(color(.40,.36,.31),color(.46,.42,.37),cellnoise(p[0]/.8,p[1]/.8))*(tx("/tmp/claude-0/s/154332433481/scratchpad/ph/tx/concrete_pavement_diff.jpg",p[0],p[1],2.7)/color(0.2202,0.1813,0.1374))*(.85+.25*a);Col=mix(Col,pl,smoothstep(.62,.8,pv));
+ float far=smoothstep(7000,12000,length(vector(p[0],p[1]-3000,0)));color fld=mix(color(.13,.17,.06),color(.30,.25,.13),cellnoise(p[0]/420,p[1]/300));Col=mix(Col,fld*(.8+.3*a),far);
+ Hgt=.10*c*g+.03*d;Rough=.92;if(w>.5){Col=color(.018,.040,.036);Rough=.04;Hgt=.012*b+.006*c;}}

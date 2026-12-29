@@ -1,0 +1,1 @@
+shader osm(color Sky=0,vector Dir=0,float Az=0,output color C=0){vector d=normalize(Dir);float az=atan2(d[0],d[1]);float el=asin(clamp(d[2],-.01,1));float uq=(az-Az)/6.2831853+214./360.;color c=texture("/tmp/claude-0/s/154332433481/scratchpad/ph/hd/kloofendal_48d_partly_cloudy_puresky.hdr",uq-floor(uq),.5+el/3.14159265);C=min(c,color(9));}

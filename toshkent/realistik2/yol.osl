@@ -1,0 +1,9 @@
+color tx(string f,float a,float b,float sz){color c=texture(f,a/sz-floor(a/sz),b/sz-floor(b/sz));return color(pow(max(c[0],0),2.2),pow(max(c[1],0),2.2),pow(max(c[2],0),2.2));}
+shader yol(vector U=0,vector B=0,output color Col=.1,output float Rough=.8,output float Hgt=0){
+ float x=U[0],s=U[1],w=U[2],L=abs(B[0]),ow=step(0,B[0]),c=B[1];point p=P;float n=noise("uperlin",p*.12),n2=noise("uperlin",p*1.1),n3=noise("uperlin",p*28);
+ float wo=ow>.5?w:w*.5,nl=max(1,floor(wo/3.4+.5)),lw=wo/nl,xx=ow>.5?x+w*.5:abs(x);float fl=xx/lw-floor(xx/lw);
+ color ta=(tx("/tmp/claude-0/s/154332433481/scratchpad/ph/tx/aerial_asphalt_01_diff.jpg",p[0],p[1],30)/color(0.1422,0.1303,0.1452));color tb=(tx("/tmp/claude-0/s/154332433481/scratchpad/ph/tx/asphalt_02_diff.jpg",p[0]*.8+p[1]*.6,p[1]*.8-p[0]*.6,3.9000000000000004)/color(0.1158,0.1136,0.1007));Col=color(.105,.103,.100)*mix(color(1),ta,.85)*mix(color(1),tb,.6)*(.8+.4*n);Col*=1+.16*(1-smoothstep(.05,.22,abs(abs(fl-.5)-.24)));Col*=1-.16*(1-smoothstep(.02,.16,abs(fl-.5)));
+ float pt=smoothstep(.60,.62,noise("uperlin",p*vector(.16,.11,.1)+31));Col*=1-.25*pt;float cr=abs(noise("perlin",p*.45)+.35*noise("perlin",p*2.3));Col*=1-.30*(1-smoothstep(.0,.012,cr));
+ float en=smoothstep(9,15,min(s,L-s))*step(7,w);float wr=.45+.55*smoothstep(.30,.55,noise("uperlin",p*4));
+ float la=abs(xx/lw-floor(xx/lw+.5))*lw,inn=step(lw*.5,xx)*step(xx,lw*(nl-.5));float ds=step(la,.075)*inn*step(.62,s/9-floor(s/9));float ed=step(abs(abs(x)-w*.5+.35),.07);float ce=(1-ow)*step(abs(abs(x)-.16),.07);
+ Col=mix(Col,color(.62,.62,.60),max(max(ds,ed*.8),ce)*en*wr);Rough=.78;Hgt=n3*.006;}

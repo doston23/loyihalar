@@ -12,3 +12,6 @@ Manba: © OpenStreetMap contributors (ODbL), Overture Maps Foundation, Microsoft
 ## realistik/
 Shu xaritaning Blender Cycles varianti (haqiqiy quyosh, soya va aks yorug'lik). `sc.py` kadrni hisoblaydi, `bin.py` mehmonxona va teleminorani quradi, `post.py` havo tumani va ranglarni qo'shadi.
 Hovli va ko'cha daraxtlari, bino ranglari va derazalar taxminiy.
+
+## realistik2/
+Haqiqiy materiallar bilan: `dl.py` Poly Haven'dan (CC0) material, daraxt va osmonni oladi, `pat.py` ularni sahnaga ulaydi.
