@@ -33,7 +33,8 @@ def panel(n):
 def kadr(n):
     p=lambda f:Image.open(f'{f}/{n:05d}.jpg').convert('RGBA');j=n-CU
     def full():
-        a=p('F');h=panel(n)
+        a=p('F');g=ss(K[3]+.7,K[3]+2,n/FPS);h=panel(n)
+        if g>0:q=DK.copy();q.putalpha(DK.getchannel('A').point(lambda v:int(v*g)));a.alpha_composite(q)
         if h:a.alpha_composite(h)
         return a
     if j<0:im=full()
@@ -42,13 +43,11 @@ def kadr(n):
         if k<=0:im=p('B')
         elif k>=1:im=full()
         else:im=p('B');im.paste(full().crop((0,0,x,H)),(0,0));ImageDraw.Draw(im).rectangle([x-4,0,x+4,H],fill=(255,240,240,255))
-    g=1-ss(K[3]+.7,K[3]+2,n/FPS) if j<0 else (1 if j<40 else 0)
-    if g<1:q=DK.copy();q.putalpha(DK.getchannel('A').point(lambda v:int(v*(1-g))));im.alpha_composite(q)
     im.alpha_composite(fr(n));return im.convert('RGB')
 if __name__=='__main__':
     if sys.argv[1]=='k':
         for x in sys.argv[2:]:kadr(round(float(x)*FPS)).save(f'o/{x}.jpg',quality=93)
     else: # bo'lak: a b
-        a,b=int(sys.argv[1]),min(N,int(sys.argv[2]));pr=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','24','-i','-','-c:v','libx264','-crf','18','-preset','fast','-pix_fmt','yuv420p','-g','48','-threads','1',f'o/p{a:05d}.mp4'],stdin=subprocess.PIPE)
+        a,b=int(sys.argv[1]),min(N,int(sys.argv[2]));pr=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','24','-i','-','-c:v','libx264','-crf','20','-maxrate','13M','-bufsize','26M','-preset','fast','-pix_fmt','yuv420p','-g','48','-threads','1',f'o/p{a:05d}.mp4'],stdin=subprocess.PIPE)
         for n in range(a,b):pr.stdin.write(kadr(n).tobytes())
         pr.stdin.close();sys.exit(pr.wait())
