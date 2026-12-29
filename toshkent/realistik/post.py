@@ -15,6 +15,14 @@ sd=np.array([math.sin(math.radians(AZ)),.24,-math.cos(math.radians(AZ))]);mu=(d*
 S=a[sky] if sky.any() else np.array([[.3,.35,.45]])
 hy_=d[...,1][sky] if sky.any() else np.array([0.]);hor=S[hy_<np.percentile(hy_,12)].mean(0) if len(S)>50 else np.array([.42,.40,.42]);print('ufq',hor)
 T=np.exp(-dist[...,None]*(b*.8+m*k[...,None]));air=hor*(.80+.25*np.clip(mu,0,1)**4);out=np.where(sky[...,None],a,a*T+air*(1-T))
+hr=int(np.clip((1-(-fw[1]/max(u[1],1e-6))/t)/2*H,0,H-1)) # ufq: tog' va yer orasidagi tirqishni to'ldirish
+if 20<hr<H-20:
+    y1=hr-int(.012*H);y2=hr+int(.012*H);top=np.cumsum(~sky,0)>0;gap=sky&top;gap[:y1]=0;gap[y2:]=0;q=gap.copy()
+    for k_ in range(1,4):q[k_:]|=gap[:-k_];q[:-k_]|=gap[k_:]
+    for xx in np.where(q.any(0))[0]:
+        r_=np.where(q[:,xx])[0];g_=np.where(~q[:,xx])[0];g_=g_[(g_>r_[0]-9)&(g_<r_[-1]+9)]
+        for c_ in range(3):out[r_,xx,c_]=np.interp(r_,g_,out[g_,xx,c_])
+    print('ufq qatori',hr,'tuzatildi',int(gap.sum()))
 def blur(x,s):
     n=max(1,int(s*3));q=np.exp(-.5*(np.arange(-n,n+1)/s)**2);q/=q.sum()
     P=np.pad(x,((n,n),(0,0),(0,0)),'edge');x=sum(q[i]*P[i:i+x.shape[0]] for i in range(2*n+1));P=np.pad(x,((0,0),(n,n),(0,0)),'edge');return sum(q[i]*P[:,i:i+x.shape[1]] for i in range(2*n+1))
