@@ -82,7 +82,7 @@ def harakat(A, t):
     gust = sst(-.45, .55, fbm(x-2.6*T, Y*.7, 0*x, .16, 3, 201)); osc = np.sin(2*np.pi*.42*T-(1.1*x+.5*Y)/r+3.5*fbm(x, Y, z, .35, 2, 202)); osc2 = np.sin(2*np.pi*.93*T-(2.3*x-.8*Y)/r+5*fbm(x, Y, z, .8, 2, 203))
     B_ = up(.45*gust+.40*(.35+.65*gust)*osc+.15*(.3+.7*gust)*osc2); xs, ys = sm(xx)/k, sm(yy)/k+40*t/250; f1, f2 = [up(fbm(xs, ys, np.full(xs.shape, T*2.3/.055), .055, 2, s_)*(.45+.75*gust)) for s_ in (204, 205)]
     px = 1400*k/dep; bend, fl = G(M[..., 0]*px, 2.), G(M[..., 1]*px, 2.); bend = bend*(1+.6*sst(0, .8*k, fl)); fl = fl*1.35; dx = bend*B_*.95+fl*f1*1.5; dy = fl*f2*1.2+np.abs(bend*B_)*.10
-    mx, my = xx-dx, yy-dy; R_ = lambda a, f: cv2.remap(a, mx.astype(np.float32), my.astype(np.float32), f, borderMode=cv2.BORDER_REPLICATE)
+    mx, my = xx-dx, yy-dy; R_ = lambda a, f: cv2.remap(a, mx.astype(np.float32), my.astype(np.float32), f, borderMode=cv2.BORDER_REFLECT_101)
     dx, dy = R_(dx, 1), R_(dy, 1); mx, my = xx-dx, yy-dy; A = np.dstack([R_(A[..., :3], cv2.INTER_CUBIC), R_(A[..., 3:], cv2.INTER_LINEAR)])
     A[..., :3] = np.clip(A[..., :3], 0, None)*(1+.16*sst(.5, 4, bend/k)*(B_-.25))[..., None]; return A      # egilgan maysa biroz yaltiraydi
 def video(mode, D_, n, out, refp, only=None, M_=None):
@@ -94,6 +94,7 @@ def video(mode, D_, n, out, refp, only=None, M_=None):
         W_ = lambda x, d: cv2.warpAffine(x, np.float32([[1, 0, -pad+d], [0, 1, -s*k]]), (w, h), borderMode=cv2.BORDER_REPLICATE) if not M_ or d == 0 else cv2.remap(x, X_+pad-d+mo[0], Y_+s*k+mo[1], 1, borderMode=cv2.BORDER_REPLICATE); a = W_(E['a'], dr)[..., None]
         if mode == 'solid': al = np.clip(A[..., 3:4], 0, 1); bg = np.full((h, w, 3), 58/255); m = sst(.5, .6, a); bg = bg*(1-m)+122/255*m; o = srgb(np.clip(A[..., :3], 0, 1))+(1-al)*bg
         else: o = grade(A, R, W_(E['sky'], 0)*(1-a)+W_(E['cl'], dr)*a, W_(E['cap'], dr), s, mode == 'raw')
+        if M_: c_ = round(8*k); o = o[2*c_:h-2*c_, c_:w-c_]      # shamolda chetlar ko'rinmasin
         o = cv2.resize(np.clip(o, 0, 1).astype(np.float32), (1080, 2160), interpolation=cv2.INTER_CUBIC); cv2.imwrite(f'{out}/{t:04d}.png', (np.clip(o, 0, 1)*255+.5).astype(np.uint8)[..., ::-1])
     cv2.setNumThreads(1)
     with Pool(4) as p: p.map(job, only or range(n), chunksize=3)
