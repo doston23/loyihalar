@@ -1,0 +1,5 @@
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const [,,k,M]=process.argv.map(Number);const S=JSON.parse(fs.readFileSync(__dirname+'/sched.json'));const N=Math.round(S.end*24),C=Math.round(S.cu*24);for(const d of['F','B'])fs.mkdirSync(__dirname+'/'+d,{recursive:true});
+const J=[];for(let n=0;n<N;n++){if(n<C||n>=C+38)J.push([n,0]);if(n>=C&&n<C+62)J.push([n,1])}
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.stack));await p.goto('http://127.0.0.1:8126/index2.html?w=1080');await p.waitForFunction('window.ok',null,{timeout:180000});
+for(let i=k;i<J.length;i+=M){const[n,g]=J[i],f=__dirname+'/'+(g?'B/':'F/')+String(n).padStart(5,'0')+'.jpg';if(fs.existsSync(f))continue;const d=await p.evaluate(([t,g])=>{draw(t,{grey:g});return document.querySelector('canvas').toDataURL('image/jpeg',.96)},[n/24,!!g]);fs.writeFileSync(f+'.t',Buffer.from(d.split(',')[1],'base64'));fs.renameSync(f+'.t',f)}
+await b.close();console.log('TAYYOR',k)})()

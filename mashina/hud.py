@@ -9,7 +9,7 @@ def hud(speed=214,gear='5',nitro=.72,pos='7',tot='8',lap='2/3',tm='01:24.6',dist
     T(64,590,pos,128);x=64+d.textlength(pos,font=F(128))/S+8;T(x,590,'/'+tot,56,dim);T(66,632,'O‘RIN',26,dim,b=0)
     T(1016,560,tm,54,an='rs');T(1016,598,'VAQT',26,dim,'rs',0);T(1016,660,lap,44,an='rs');T(1016,696,'DAVRA',26,dim,'rs',0)
     # spidometr
-    cx,cyy,R=850,1490,140;a0,a1=140,400;d.ellipse(p(cx-R-24,cyy-R-24,cx+R+24,cyy+R+24),fill=(6,9,14,120))
+    cx,cyy,R=825,1450,140;a0,a1=140,400;d.ellipse(p(cx-R-24,cyy-R-24,cx+R+24,cyy+R+24),fill=(6,9,14,120))
     d.arc(p(cx-R,cyy-R,cx+R,cyy+R),a0,a1,fill=(255,255,255,60),width=16*S);k=min(1,speed/300);e=a0+(a1-a0)*k;n=60
     for i in range(int(n*k)):
         q=i/n;c=(int(70+185*q),int(225-170*q),int(255-180*q),255);d.arc(p(cx-R,cyy-R,cx+R,cyy+R),a0+(a1-a0)*q,min(e,a0+(a1-a0)*(i+1.15)/n),fill=c,width=16*S)
@@ -17,11 +17,11 @@ def hud(speed=214,gear='5',nitro=.72,pos='7',tot='8',lap='2/3',tm='01:24.6',dist
         a=math.radians(a0+(a1-a0)*i/6);d.line(p(cx+(R-26)*math.cos(a),cyy+(R-26)*math.sin(a),cx+(R-40)*math.cos(a),cyy+(R-40)*math.sin(a)),fill=dim,width=4*S)
     T(cx,cyy+22,str(speed),92,an='ms');T(cx,cyy+58,'km/soat',26,dim,'ms',0);T(cx,cyy+116,gear,50,ac,'ms')
     # nitro
-    x,y=655,1680;T(x,y-14,'NITRO',26,dim,b=0)
+    x,y=640,1632;T(x,y-14,'NITRO',26,dim,b=0)
     for i in range(12):
         f=cy if i/12<nitro else (255,255,255,55);xx=x+i*31;d.polygon(p(xx+8,y,xx+30,y,xx+22,y+22,xx,y+22),fill=f)
     # xarita
-    mx,my,r=205,1500,122;d.ellipse(p(mx-r,my-r,mx+r,my+r),fill=(6,9,14,150),outline=(255,255,255,110),width=4*S)
+    mx,my,r=205,1455,122;d.ellipse(p(mx-r,my-r,mx+r,my+r),fill=(6,9,14,150),outline=(255,255,255,110),width=4*S)
     M=Image.new('L',L.size,0);ImageDraw.Draw(M).ellipse(p(mx-r+4,my-r+4,mx+r-4,my+r-4),fill=255);G=Image.new('RGBA',L.size,(0,0,0,0));g=ImageDraw.Draw(G)
     for o in range(-3,4):
         g.line(p(mx-r,my+o*52-60,mx+r,my+o*52-10),fill=(255,255,255,45),width=7*S);g.line(p(mx+o*62-20,my-r,mx+o*62+20,my+r),fill=(255,255,255,45),width=7*S)
