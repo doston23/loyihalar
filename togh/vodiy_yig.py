@@ -60,16 +60,16 @@ def frame(D_, t, M_=None):
     return A
 # ---------- shamol va suv ----------
 RIV = np.array([(880,1030),(845,1045),(805,1068),(775,1088),(735,1102),(690,1112),(640,1130),(590,1152),(540,1176),(505,1192),(460,1212),(425,1238),(350,1275),(270,1300),(200,1290)], float)
-def flow(h, w, t):        # daryo oqimi: 1.5 m/s, ekranda px/kadr
+def flow(h, w, t):        # daryo oqimi: 4.5 m/s, ekranda px/kadr
     k = w/960; q = np.linspace(0, 14, 113); u, v = [np.interp(q, range(15), RIV[:, i]) for i in (0, 1)]; y = np.exp(np.interp(v, [1000, 1080, 1150, 1235, 1300, 1400], np.log([195, 125, 92, 62, 38, 20])))
     X, Z = (u-480)/1400*y, (820-v)/1400*y; ds = np.hypot(np.gradient(X), np.gradient(y)); y2 = y-.8*t/250; U, V = 480+X*1400/y2, 820-Z*1400/y2-40*t/250
-    fu, fv = [cv2.GaussianBlur((np.gradient(a)/ds)[:, None], (1, 9), 2)[:, 0]*1.5/30 for a in (U, V)]
+    fu, fv = [cv2.GaussianBlur((np.gradient(a)/ds)[:, None], (1, 9), 2)[:, 0]*4.5/30 for a in (U, V)]
     gx, gy_ = np.meshgrid(np.arange(0, 960, 8), np.arange(960, 1340, 8)); W_ = np.exp(-((gx[..., None]-U)**2+(gy_[..., None]-V)**2)/(2*22.**2))+1e-12; o = [((W_*f).sum(-1)/W_.sum(-1)).astype(np.float32) for f in (fu, fv)]
     xx, yy = np.meshgrid((np.arange(w)/k).astype(np.float32), (np.arange(h)/k).astype(np.float32)); return [cv2.remap(a, xx/8, (yy-960)/8, 1, borderMode=cv2.BORDER_REPLICATE)*k for a in o]
 def harakat(A, t):
     h, w = A.shape[:2]; k = w/960; T = t/30; G = lambda a, r: cv2.GaussianBlur(a.astype(np.float32), (0, 0), r*k); A, M = A[..., :6], A[..., 6:]; dep = np.maximum(A[..., 5], 1.); xx, yy = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32))
     # suv: ikki fazali oqim, qirg'oq va shoxlar joyida qoladi
-    m = np.clip(M[..., 2], 0, 1); y0, y1 = int(940*k), int(1340*k); sl = slice(y0, y1); mw = m[sl]; fx, fy = [a[sl] for a in flow(h, w, t)]; per = 36.; src = A[sl, :, :3]; bl = lambda a, r: np.dstack([G(a[..., i], r) for i in range(a.shape[2])])
+    m = np.clip(M[..., 2], 0, 1); y0, y1 = int(940*k), int(1340*k); sl = slice(y0, y1); mw = m[sl]; fx, fy = [a[sl] for a in flow(h, w, t)]; per = 22.; src = A[sl, :, :3]; bl = lambda a, r: np.dstack([G(a[..., i], r) for i in range(a.shape[2])])
     hard = (mw > .97).astype(np.float32); near = bl(src*hard[..., None], 2.5)/(G(hard, 2.5)[..., None]+1e-4); wide = bl(src*hard[..., None], 9)/(G(hard, 9)[..., None]+1e-5); ok = sst(.02, .25, G(hard, 2.5))[..., None]; base = (near*ok+wide*(1-ok)); fill = src*hard[..., None]+base*(1-hard[..., None])
     off = fbm(xx[sl], yy[sl], 0, .02/k, 2, 7)*.9; acc = 0; nn = 0
     for ph in (0., .5):
@@ -81,7 +81,7 @@ def harakat(A, t):
     y = sm(np.minimum(cv2.medianBlur(dep.astype(np.float32), 5), 3000)); x = (sm(xx)/k-480)/1400*y; z = -(sm(yy)/k-820+40*t/250)/1400*y; Y = y+.8*t/250; r = np.maximum(y/12, 1)**.6      # uzoqda to'lqin yirikroq
     gust = sst(-.45, .55, fbm(x-2.6*T, Y*.7, 0*x, .16, 3, 201)); osc = np.sin(2*np.pi*.42*T-(1.1*x+.5*Y)/r+3.5*fbm(x, Y, z, .35, 2, 202)); osc2 = np.sin(2*np.pi*.93*T-(2.3*x-.8*Y)/r+5*fbm(x, Y, z, .8, 2, 203))
     B_ = up(.45*gust+.40*(.35+.65*gust)*osc+.15*(.3+.7*gust)*osc2); xs, ys = sm(xx)/k, sm(yy)/k+40*t/250; f1, f2 = [up(fbm(xs, ys, np.full(xs.shape, T*2.3/.055), .055, 2, s_)*(.45+.75*gust)) for s_ in (204, 205)]
-    px = 1400*k/dep; bend, fl = G(M[..., 0]*px, 2.), G(M[..., 1]*px, 2.); dx = bend*B_*.95+fl*f1*1.5; dy = fl*f2*1.2+np.abs(bend*B_)*.10
+    px = 1400*k/dep; bend, fl = G(M[..., 0]*px, 2.), G(M[..., 1]*px, 2.); bend = bend*(1+.6*sst(0, .8*k, fl)); fl = fl*1.35; dx = bend*B_*.95+fl*f1*1.5; dy = fl*f2*1.2+np.abs(bend*B_)*.10
     mx, my = xx-dx, yy-dy; R_ = lambda a, f: cv2.remap(a, mx.astype(np.float32), my.astype(np.float32), f, borderMode=cv2.BORDER_REPLICATE)
     dx, dy = R_(dx, 1), R_(dy, 1); mx, my = xx-dx, yy-dy; A = np.dstack([R_(A[..., :3], cv2.INTER_CUBIC), R_(A[..., 3:], cv2.INTER_LINEAR)])
     A[..., :3] = np.clip(A[..., :3], 0, None)*(1+.16*sst(.5, 4, bend/k)*(B_-.25))[..., None]; return A      # egilgan maysa biroz yaltiraydi
