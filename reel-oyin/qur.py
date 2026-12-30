@@ -11,12 +11,13 @@ aud=[]
 def au(src,s,v,d=None,tr=5,ms=0):
     if s<0:ms-=s;s=0
     aud.append(f'<audio id="au{len(aud)}" src="assets/{src}" data-start="{s:.3f}" '+(f'data-duration="{d:.3f}" ' if d else '')+f'data-media-start="{ms}" data-volume="{v}" data-track-index="{tr}"></audio>')
-au('s_haydash.wav',0,.24,min(3,A2),6);au('s_politsiya.wav',A2,.22,min(2.4,A3-A2),6);au('s_past.wav',A3,1.4,min(7,A4-A3),6);au('s_uzun.wav',A4,.13,END-A4,6)
-au('impact-bass-1.mp3',t['tayyorladim'],.3,tr=5);au('whoosh-short.mp3',A2-.1,.4,tr=7);au('impact-bass-1.mp3',t['qiziqmi'],.25,tr=8)
+au('s_haydash.wav',0,.09,min(3,A2),6);au('s_politsiya.wav',A2,.10,min(2.4,A3-A2),6);au('s_past.wav',A3,.4,min(7,A4-A3),6);au('s_uzun.wav',A4,.05,END-A4,6)
+au('impact-bass-1.mp3',t['tayyorladim'],.16,tr=5);au('whoosh-short.mp3',A2-.1,.4,tr=7);au('impact-bass-1.mp3',t['qiziqmi'],.14,tr=8)
 au('whoosh.mp3',A3-.1,.4,tr=7);au('whoosh-cinematic.mp3',t['tayyorlamoqchimisiz']-.1,.4,1.6,tr=8);au('whoosh-short.mp3',A4-.05,.35,tr=9)
 SEND=t['yozing']+.35
 au('typing.mp3',t['oyin'],.5,.55,tr=5);au('click-soft.mp3',SEND,.7,tr=7);au('pop.mp3',SEND+.1,.5,tr=8)
 au('notification.mp3',t['faylni']-.05,.4,tr=7)
+au('musiqa.wav',0,1,tr=3)
 if os.path.exists('assets/ovoz.wav'):au('ovoz.wav',0,1,tr=2)
 btn=lambda x,y,w,h,s,c='':f'<i class="{c}" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px">{s}</i>'
 hud=btn(24,358,98,98,'◀')+btn(142,358,98,98,'▶')+btn(84,262,80,80,'SIGNAL')+btn(868,358,98,98,'TORMOZ','sq')+btn(980,328,112,128,'GAZ','sq gaz')+btn(868,246,98,98,'DRIFT')+btn(996,214,96,96,'CHIQISH')+btn(832,152,78,78,'XARITA')+btn(922,152,78,78,'KAMERA')+btn(1014,152,78,78,'TAKSI')
@@ -26,7 +27,7 @@ html=f'''<!doctype html><html lang="uz"><head><meta charset="UTF-8"><meta name="
 :root{{--fon:#17111d;--qizil:#ff4b33;--krem:#ffe3b3;--oq:#fff8ee}}
 *{{margin:0;padding:0;box-sizing:border-box}}html,body{{width:1080px;height:1920px;overflow:hidden;background:var(--fon)}}
 #root{{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Unb,sans-serif;color:var(--oq);background:var(--fon)}}
-.sah{{position:absolute;inset:0;overflow:hidden}}.sah video{{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}}
+.sah{{position:absolute;inset:0;overflow:hidden}}.sah video,.sah img{{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}}
 .sar{{position:absolute;left:84px;top:296px;width:900px;z-index:5}}.q{{white-space:nowrap;font-weight:900;line-height:1.12;letter-spacing:-.035em}}
 .sz{{display:inline-block;opacity:0}}.qz{{color:var(--qizil)}}.kr{{color:var(--krem)}}
 .k1{{font-size:112px}}.k2{{font-size:96px}}.k3{{font-size:66px}}.k4{{font-size:150px;line-height:1.05}}
@@ -54,9 +55,9 @@ html=f'''<!doctype html><html lang="uz"><head><meta charset="UTF-8"><meta name="
 {sar('h1',[([('Man','man',''),('shu','shu','')],'k1'),([('o‘yinni','oyinni','qz')],'k1'),([('tayyorladim','tayyorladim','')],'k1 ')])}</div>
 <div class="sah" id="s2"><div id="chiroq1"></div><div id="chiroq2"></div>{sar('h2',[([('Sizga','sizga',''),('ham','ham','')],'k1'),([('qiziqmi?','qiziqmi','kr')],'k1')])}
 <div id="yul">{'<svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5L7 14.3l-5.3-5 7.200-.9z"/></svg>'*5}</div>
-<div class="karta" id="k2" style="top:690px">{vid('v2','politsiya',A2,A3-A2)}</div></div>
-<div class="sah" id="s3"><div id="fonx">{vid('v7','xarita',A3,min(6,A4-A3))}</div>{sar('h3',[([('O‘zingizning','ozingizning','')],'k2'),([('shaxsiy','shaxsiy','kr')],'k2'),([('o‘yiningizni','oyiningizni','qz')],'k2'),([('tayyorlamoqchimisiz?','tayyorlamoqchimisiz','')],'k3')])}
-<div id="d3"><div id="tosh"><div class="qat" id="qx">{vid('v3','xarita',A3,min(6,A4-A3))}</div><div class="qat" id="qs">{vid('v4','shahar',A3,A4-A3)}</div><div class="qat" id="qh">{hud}</div><div id="ram"></div></div></div>
+<div class="karta" id="k2" style="top:690px">{vid('v2','politsiya',A2,A3-A2,.1)}</div></div>
+<div class="sah" id="s3"><div id="fonx"><img id="v7" src="assets/xarita.jpg"></div>{sar('h3',[([('O‘zingizning','ozingizning','')],'k2'),([('shaxsiy','shaxsiy','kr')],'k2'),([('o‘yiningizni','oyiningizni','qz')],'k2'),([('tayyorlamoqchimisiz?','tayyorlamoqchimisiz','')],'k3')])}
+<div id="d3"><div id="tosh"><div class="qat" id="qx"><img id="v3" src="assets/xarita.jpg"></div><div class="qat" id="qs">{vid('v4','shahar',A3,A4-A3)}</div><div class="qat" id="qh">{hud}</div><div id="ram"></div></div></div>
 <div class="yorl" id="y1" style="top:1500px">1. Xarita</div><div class="yorl" id="y2" style="top:1130px">2. Shahar</div><div class="yorl" id="y3" style="top:830px">3. Boshqaruv</div></div>
 <div class="sah" id="s4"><div class="karta" id="s4k">{vid('v5','uzun',A4,END-A4)}<div id="soya"></div></div>
 {sar('h4',[([('Komentga','komentga','')],'k2'),([('«o‘yin»','oyin','qz')],'k4'),([('deb','deb',''),('yozing','yozing','')],'k2')])}
