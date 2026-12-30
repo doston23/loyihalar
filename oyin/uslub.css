@@ -26,7 +26,7 @@ details{font-size:13px;color:#e6d3c0}summary{cursor:pointer;padding:8px 0}
 #mini{display:block;width:200px;height:200px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,246,234,.85),0 6px 24px #0008}
 #kucha{position:absolute;left:216px;bottom:10px;white-space:nowrap;font-size:20px;transition:opacity .6s}
 #ong{position:absolute;right:max(18px,env(safe-area-inset-right));top:14px;text-align:right}
-#yul{font-size:30px;line-height:1;letter-spacing:3px;color:#fff3}#yul b{color:#fff}#yul.q b{animation:yq .5s steps(2) infinite}@keyframes yq{50%{color:var(--qizil)}}
+#yul{font-size:30px;line-height:1;letter-spacing:3px;color:#fff3}#yul b{color:#fff}#yul small{display:block;font-size:13px;line-height:1.5;letter-spacing:0;color:#fff;font-weight:700}#yul.q b{animation:yq .5s steps(2) infinite}@keyframes yq{50%{color:var(--qizil)}}
 #pul{font:700 24px/1.4 "Golos Text",sans-serif;font-variant-numeric:tabular-nums;color:#c9f0b4}#pul.k{color:#ff9d88}
 #vaqt{font-variant-numeric:tabular-nums}
 #vazifa{position:absolute;left:max(16px,env(safe-area-inset-left));top:14px;max-width:min(380px,56vw);background:rgba(27,16,32,.72);padding:10px 14px;border-radius:6px}

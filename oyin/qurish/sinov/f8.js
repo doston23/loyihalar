@@ -1,0 +1,4 @@
+await p.click('#start');await ev(`__o.W.play=false`);
+await ev(`(()=>{const o=__o;o.enter(o.W.own);sim(1);o.crime(2,'x');let t=0;while(t<40&&!o.W.cars.some(c=>c.vis)){sim(.5);t+=.5}const n=o.W.cars.filter(c=>c.ai=='pol').length;let y=0;while(y<10&&o.W.stars){sim(.5);y+=.5}console.log('kordi '+t+'s, politsiya '+n+', yonida turganda: yulduz '+o.W.stars+' sanoq '+o.W.qol)})()`);
+await ev(`(()=>{const o=__o;if(!o.W.stars){o.crime(2,'x');let t=0;while(t<40&&!o.W.cars.some(c=>c.vis)){sim(.5);t+=.5}}const c=o.me.car||o.W.own;if(!o.me.car)o.enter(c);const q=o.Y.near(c.x+200,c.z+140,6,5);o.F.put(c.b,c.m,q.x,q.z,Math.atan2(q.dx,q.dz));o.sync(c);let t=0;while(t<12&&!o.W.qol){sim(.25);t+=.25}for(let i=0;i<3;i++)o.draw(.2);o.ui(1);o.draw(.05);console.log('yashirin '+o.W.qol+' yulduz '+o.W.stars)})()`);await shot('f_hud.jpg');
+await ev(`(()=>{const o=__o;let t=0;while(t<60&&o.W.stars){sim(.5);t+=.5}console.log('qutuldi '+t+'s')})()`);

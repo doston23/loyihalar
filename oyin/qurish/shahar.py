@@ -179,4 +179,7 @@ for k,o in RG.items():
 log('hudud',len(rg),'MB',round(tot/1e6,1),'daraxt',NT)
 S=2048;mask((X0,Z0,X1,Z1),S,.6).save('../web/yer.jpg',quality=80)
 zc=[int(round(x)) for x in np.array(shapely.simplify(max(polys([CITY]),key=lambda q:q.area),12).exterior.coords).ravel()]
-s_=json.dumps(dict(bx=[X0,X1,Z0,Z1],ni=NI,nj=NJ,rs=RS,rg=rg,nt=NT,names=list(NM),chegara=zc,PL=PL),separators=(',',':'),ensure_ascii=False)[:-1]+',\n"R":[\n'+',\n'.join(json.dumps(r,separators=(',',':')) for r in R)+'],\n"U":[\n'+',\n'.join(json.dumps(r,separators=(',',':')) for r in FAR)+']}';open('../web/shahar.json','w').write(s_);log('shahar.json MB',round(len(s_)/1e6,1))
+s_=json.dumps(dict(bx=[X0,X1,Z0,Z1],ni=NI,nj=NJ,rs=RS,rg=rg,nt=NT,names=list(NM),chegara=zc,PL=PL),separators=(',',':'),ensure_ascii=False)[:-1]+',\n"R":[\n'+',\n'.join(json.dumps(r,separators=(',',':')) for r in R)+'],\n"U":[\n'+',\n'.join(json.dumps(r,separators=(',',':')) for r in FAR)+']}';_c=pq.read_table(D+'infrastructure.parquet',columns=['class'])['class'].to_pylist();_g=rd('infrastructure')[1]
+SV=[int(round(v)) for g,c in zip(_g,_c) if c=='traffic_signals' for v in shapely.get_coordinates(g)[0]]
+s_=s_[:-1]+',\n"SV":'+json.dumps(SV,separators=(',',':'))+'}'
+open('../web/shahar.json','w').write(s_);log('shahar.json MB',round(len(s_)/1e6,1))

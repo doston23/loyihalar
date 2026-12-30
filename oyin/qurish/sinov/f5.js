@@ -1,0 +1,4 @@
+await p.click('#start');await ev(`__o.W.play=false`);
+console.log(await ev(`(()=>{const o=__o,R=[];o.enter(o.W.own);sim(1);const c=o.me.car;o.crime(1,'x');let t=0;while(t<30&&!(o.W.cars.some(c=>c.vis))){sim(.5);t+=.5}
+// 3) haqiqiy haydash: katta yo'l bo'ylab 25 m/s
+const q=o.Y.near(c.x,c.z,4,5);const car={e:q.e,f:true,ln:0,P:o.Y.lane(q.e,true,0,q.s),i:0};let d=0;t=0;let un=0;while(o.W.stars&&t<80){for(let k=0;k<3;k++){d+=30/30;while(car.P.length-car.i<16&&!car.end)o.Y.extend(car);while(car.i<car.P.length-2&&d>0){const a=car.P[car.i],b=car.P[car.i+1],l=hy(b.x-a.x,b.z-a.z);if(d<l)break;d-=l;car.i++}const a=car.P[car.i],b=car.P[car.i+1];o.F.put(c.b,c.m,a.x,a.z,Math.atan2(a.dx,a.dz));o.F.vel(c.b,a.dx*30,0,a.dz*30);o.sync(c);o.sim(1/30);t+=1/30}c.hp=100;if(o.W.stars>1){o.W.heat=o.W.stars=1}if(o.W.un>1)un++}R.push('30 m/s haydab qutulish '+t.toFixed(0)+'s yulduz '+o.W.stars);return R.join()})()`));
