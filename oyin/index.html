@@ -2,7 +2,7 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<title>Toshkent ko‘chalari</title>
+<title>GTA IN TASHKENT</title>
 <meta name="claude:search" content="Browser 3D open-world driving game set on the real streets of the whole city of Tashkent at dusk. The player drives and walks around the city, takes taxi passengers, races to the TV tower, delivers bread and escapes the police. Warm sunset city view, minimap, speedometer, wanted stars. Also known as: Toshkent o‘yini, ochiq dunyo o‘yini, GTA-like city game, shahar mashina simulyatori.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;700&family=Unbounded:wght@800&display=swap">
@@ -12,11 +12,12 @@
 <body>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
-  <div id="map"><canvas id="mini" width="220" height="220"></canvas><b id="kucha"></b></div>
+  <div id="map"><canvas id="mini" width="220" height="220"></canvas><b id="kucha"></b><b id="shoda" hidden></b></div>
   <div id="ong"><div id="yul" aria-label="Qidiruv darajasi"></div><div id="pul"></div><div id="vaqt"></div></div>
+  <div id="nav" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path/></svg><div><b></b><span></span><small></small></div><button id="navx" aria-label="Navigatorni to‘xtatish">✕</button></div>
   <div id="vazifa" hidden><b></b><span></span></div>
   <div id="xabar" aria-live="polite"></div>
-  <div id="spd" hidden><b>0</b><i>km/soat</i><div id="holat"><u></u></div></div>
+  <div id="spd" hidden><em aria-label="Parkovka">P</em><b>0</b><i>km/soat</i><div id="holat"><u></u></div></div>
   <div id="maslahat"></div>
   <div id="katta"></div><div id="kuch" hidden><u></u></div>
   <button id="bp" aria-label="Pauza">II</button>
@@ -25,23 +26,30 @@
     <button data-k="KeyA" class="m t1">◀</button><button data-k="KeyD" class="m t2">▶</button>
     <button data-k="KeyW" class="m gaz">GAZ</button><button data-k="KeyS" class="m tor">TORMOZ</button><button data-k="Space" class="m dr">DRIFT</button>
     <button data-k="ShiftLeft" class="o yg">YUGUR</button><button data-k="Space" class="o sk">SAKRA</button><button data-k="KeyG" class="o ur">URISH</button>
-    <button data-k="KeyF" class="ha">KIRISH</button><button data-k="KeyT" class="tx">TAKSI</button><button data-k="KeyM" class="xr">XARITA</button><button data-k="KeyH" class="m sg">SIGNAL</button><button data-k="KeyC" class="km">KAMERA</button>
+    <button data-k="KeyF" class="ha">KIRISH</button><button data-k="KeyT" class="tx">TAKSI</button><button data-k="KeyM" class="xr">XARITA</button><button data-k="KeyH" class="m sg">SIGNAL</button><button data-k="KeyP" class="m pk">P</button><button data-k="KeyR" class="m rd">MUSIQA</button><button data-k="KeyC" class="km">KAMERA</button>
   </div>
 </div>
-<div id="xarita" hidden><canvas></canvas><button id="xx" aria-label="Xaritani yopish">✕</button><div id="xz"><button id="xk" aria-label="Kattalashtirish">+</button><button id="xm" aria-label="Kichraytirish">−</button></div><div id="xt"><span id="xi">Suring, kattalashtiring. Joyni bosib tanlang.</span><span id="xp" hidden><b id="xn"></b><button id="xg">Yo‘l ko‘rsat</button><button id="xb">Shu yerga ko‘chish</button></span><button id="xy">Yopish</button></div></div>
+<div id="xarita" hidden><canvas></canvas><button id="xx" aria-label="Xaritani yopish">✕</button><div id="xz"><button id="xk" aria-label="Kattalashtirish">+</button><button id="xm" aria-label="Kichraytirish">−</button></div><div id="xj"></div><div id="xt"><span id="xi">Borish uchun joyni bosing yoki yuqoridan tanlang.</span><button id="xs" hidden>Navigatorni to‘xtatish</button><span id="xp" hidden><b id="xn"></b><button id="xg">Navigatorni yoqish</button><button id="xb">Shu yerga ko‘chish</button></span><button id="xy">Yopish</button></div></div>
 <main id="bosh">
   <div class="ich">
-    <h1>Toshkent ko‘chalari</h1>
+    <h1>GTA IN TASHKENT</h1>
     <p id="izoh">Haqiqiy xarita. Oqshom. Kalit sizda.</p>
     <div id="yukl"><div><i></i></div><span>Yuklanmoqda…</span></div>
     <button id="start" hidden>O‘ynash</button>
+    <details id="xona"><summary>Sherik bilan birga o‘ynash</summary>
+      <label>Ismingiz <input id="xism" maxlength="14" autocomplete="off" placeholder="Masalan: Ali"></label>
+      <div id="xkir"><button id="xoch">Xona ochish</button><span>yoki kod bilan:</span><input id="xk6" inputmode="numeric" maxlength="7" placeholder="6 raqam" aria-label="Xona kodi" autocomplete="off"><button id="xkr">Kirish</button></div>
+      <div id="xkod" hidden>Xona kodi: <b></b></div><button id="xhav" hidden>Havolani nusxalash</button><button id="xchiq" hidden>Xonadan chiqish</button>
+      <p id="xhol" aria-live="polite"></p>
+    </details>
+    <details id="mus"><summary>Mashina musiqasi</summary><p>Har bir rusumda o‘z kuyi bor. O‘zingiz yoqtirgan qo‘shiqni ham qo‘ysangiz bo‘ladi: u faqat shu qurilmada chalinadi.</p><button id="mqosh">Qo‘shiq tanlash</button><button id="mbor">O‘yin kuylariga qaytish</button><input id="mfayl" type="file" accept="audio/*,.mp3,.m4a,.ogg,.wav" multiple hidden><p id="mhol" aria-live="polite"></p></details>
     <div id="sozl" hidden>
       <button id="qayta">Maydonga qaytish</button><button id="tun">Tunga o‘tish</button><button id="ovz">Ovoz: yoqilgan</button><button id="sif">Sifat: avto</button>
     </div>
     <dl id="tug">
-      <div><dt>W A S D</dt><dd>haydash, yurish</dd></div><div><dt>F</dt><dd>mashinaga kirish, chiqish</dd></div><div><dt>Probel</dt><dd>qo‘l tormozi, sakrash</dd></div><div><dt>Shift</dt><dd>yugurish</dd></div><div><dt>G</dt><dd>urish (yoki sichqoncha)</dd></div><div><dt>T</dt><dd>taksi ishi</dd></div><div><dt>M</dt><dd>xarita</dd></div><div><dt>H · R · C</dt><dd>signal, radio, kamera</dd></div><div><dt>N</dt><dd>kecha va oqshom</dd></div><div><dt>Esc</dt><dd>pauza</dd></div>
+      <div><dt>W A S D</dt><dd>haydash, yurish</dd></div><div><dt>F</dt><dd>mashinaga kirish, chiqish</dd></div><div><dt>Probel</dt><dd>qo‘l tormozi, sakrash</dd></div><div><dt>Shift</dt><dd>yugurish</dd></div><div><dt>G</dt><dd>urish (yoki sichqoncha)</dd></div><div><dt>T</dt><dd>taksi ishi</dd></div><div><dt>M</dt><dd>xarita va navigator</dd></div><div><dt>H · R · C</dt><dd>signal, musiqa, kamera</dd></div><div><dt>P</dt><dd>parkovka</dd></div><div><dt>N</dt><dd>kecha va oqshom</dd></div><div><dt>Esc</dt><dd>pauza</dd></div>
     </dl>
-    <details><summary>Manbalar</summary><p>Xarita: © OpenStreetMap contributors, Overture Maps Foundation (ODbL), Microsoft ML Buildings. Mashinalar (Sketchfab, CC BY 4.0, soddalashtirilgan va shakli o‘zgartirilgan): “Chevrolet Damas”, own.guest; “Daewoo - Nexia\Cielo”, SevKa; “Chevrolet Malibu Premier 2022”, Type_S; “2009 Chevrolet Aveo”, creativelion (Gentra uchun); “Chevrolet Cruze 2011”, alexnazario63 (Cobalt uchun); “Chevrolet Aveo Sonic 2012”, _the.render.box_ (Spark uchun); “Citroen C1”, 3DDomino (Matiz uchun); “Old Car - VAZ 2107”, prephonat; “Car Concept”, Eric Chadwick va Darmstadt Graphics Group, Khronos glTF. Motor tovushlari (freesound.org, CC0): Chippy569, AlexanderChe, craigsmith, jackthemurray. Yuzalar, osmon va barglar: Poly Haven (CC0). Odamlar: MakeHuman (CC0), harakatlar: Mixamo. Texnologiya: three.js, Jolt Physics, Recast Navigation, meshoptimizer (MIT). Bu mustaqil havaskor o‘yin, hech bir kompaniya bilan bog‘liq emas.</p></details>
+    <details><summary>Manbalar</summary><p>Mustaqil muxlis loyihasi: Rockstar Games va Take-Two bilan bog‘liq emas, ularning o‘yinidan hech narsa olinmagan. Mashinalardagi kuylar shu o‘yin uchun yaratilgan. Xarita: © OpenStreetMap contributors, Overture Maps Foundation (ODbL), Microsoft ML Buildings. Mashinalar (Sketchfab, CC BY 4.0, soddalashtirilgan va shakli o‘zgartirilgan): “Chevrolet Damas”, own.guest; “Daewoo - Nexia\Cielo”, SevKa; “Chevrolet Malibu Premier 2022”, Type_S; “2009 Chevrolet Aveo”, creativelion (Gentra uchun); “Chevrolet Cruze 2011”, alexnazario63 (Cobalt uchun); “Chevrolet Aveo Sonic 2012”, _the.render.box_ (Spark uchun); “Citroen C1”, 3DDomino (Matiz uchun); “Old Car - VAZ 2107”, prephonat; “Car Concept”, Eric Chadwick va Darmstadt Graphics Group, Khronos glTF. Motor tovushlari (freesound.org, CC0): Chippy569, AlexanderChe, craigsmith, jackthemurray. Yuzalar, osmon va barglar: Poly Haven (CC0). Odamlar: MakeHuman (CC0), harakatlar: Mixamo. Texnologiya: three.js, PeerJS, Jolt Physics, Recast Navigation, meshoptimizer (MIT). Bu mustaqil havaskor o‘yin, hech bir kompaniya bilan bog‘liq emas.</p></details>
   </div>
 </main>
 <script type="module" src="oyin.js"></script>

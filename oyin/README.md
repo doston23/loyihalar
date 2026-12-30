@@ -1,4 +1,4 @@
-# Toshkent ko'chalari
+# GTA IN TASHKENT
 
 Brauzerda o'ynaladigan ochiq dunyo o'yini: butun Toshkent shahrining haqiqiy xaritasi (633 km², 13 tuman, 5 325 km yo'l, 376 ming bino). Shahar o'yinchi atrofida bo'lak-bo'lak yuklanadi.
 
@@ -11,7 +11,11 @@ Ishga tushirish: shu papkada `python3 -m http.server`, so'ng brauzerda `http://l
 | `fizika.js` | Jolt Physics: mashina va odam fizikasi |
 | `odamlar-ish.js` | piyodalar (Recast, alohida oqimda) |
 | `yollar.js` | yo'l tarmog'i va marshrut topish |
-| `modellar.js`, `ovoz.js` | modellar; haqiqiy motor yozuvlari (`motor.wav`) |
+| `modellar.js`, `ovoz.js` | modellar; haqiqiy motor yozuvlari (`motor.wav`), har bir rusumning o'z kuyi (`*.mp3`) |
+| `kocha.js` | ko'cha tafsilotlari: bordyur, zebra, belgilar, haqiqiy nomli bekatlar, ko'cha nomi lavhalari |
+| `navigator.js` | burilishlar, masofa va asfaltdagi yo'nalish chizig'i |
+| `maskan.js` | Magic City va Tashkent City: qal'a, favvoralar, harflar (bezaklari taxminiy) |
+| `birga.js`, `peerjs.min.js` | sherik bilan o'ynash: Claude ichida `room`, oddiy saytda brauzerdan brauzerga |
 | `shahar.json`, `sh/` | butun shahar yo'llari va nomlari; 123 ta hudud (binolar, daraxtlar, yer niqobi) |
 | `qurish/` | xarita va modellarni tayyorlagan skriptlar |
 
@@ -22,6 +26,7 @@ Ishga tushirish: shu papkada `python3 -m http.server`, so'ng brauzerda `http://l
 - Motor tovushlari (freesound.org, CC0): Chippy569, AlexanderChe, craigsmith, jackthemurray.
 - "Car Concept", Eric Chadwick va Darmstadt Graphics Group, Khronos glTF Sample Assets, CC BY 4.0; soddalashtirilgan.
 - Poly Haven (CC0): yuzalar, osmon. MakeHuman (CC0): odamlar. Mixamo: harakatlar.
-- three.js, Jolt Physics (JoltPhysics.js), Recast Navigation, meshoptimizer: MIT.
+- three.js, Jolt Physics (JoltPhysics.js), Recast Navigation, meshoptimizer, PeerJS (Michelle Bu, Eric Zhang): MIT.
+- Mashinalardagi kuylar: shu loyiha uchun yozilgan, `qurish/musiqa/yoz.py` hisoblab yaratadi.
 
-Mustaqil havaskor o'yin, hech bir kompaniya bilan bog'liq emas.
+Mustaqil muxlis loyihasi. Rockstar Games, Take-Two va boshqa kompaniyalar bilan bog'liq emas, ularning o'yinlaridan hech narsa olinmagan.

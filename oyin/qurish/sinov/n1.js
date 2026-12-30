@@ -1,0 +1,3 @@
+await p.click('#start');await p.waitForTimeout(400);await ev(`__o.press('KeyM')`);await p.waitForTimeout(500);await p.click('#xj button:nth-child(2)');await p.waitForTimeout(500);await shot();console.log(await ev(`document.querySelector('#xn').textContent+' | '+document.querySelector('#xg').textContent`));await p.click('#xg');await p.waitForTimeout(300);
+await ev(`__o.W.play=false;__o.enter(__o.W.own);const v=1`);
+const L=await ev(`(()=>{const o=__o,out=[];sim(1.7);shot();const A=o.NV.A;out.push('L '+Math.round(A.L)+' burilish '+A.K.map(k=>Math.round(k.s)+':'+k.a.toFixed(1)+':'+k.nm).join(' | '));return out.join('\\n')})()`);console.log(L);await shot();

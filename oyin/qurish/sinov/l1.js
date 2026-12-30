@@ -1,0 +1,3 @@
+const fs=require('fs');await p.click('#start');await ev(`__o.W.play=false`);const V=JSON.parse(process.env.V);
+await p.evaluate(j=>__o.kochish(j[0],j[1],'x'),V[0]);await p.waitForTimeout(500);
+for(let i=0;i<V.length;i++){const u=await p.evaluate(v=>{const o=__o;if(v[7]!=null){o.setN(v[7])}for(let i=0;i<14;i++)o.draw(.05);const c=o.cam;c.position.set(v[0],v[2],v[1]);c.lookAt(v[3],v[4],v[5]);c.fov=v[6]||60;c.updateProjectionMatrix();c.updateMatrixWorld();o.R.render(o.S,c);return o.R.domElement.toDataURL('image/jpeg',.88)},V[i]);fs.writeFileSync('l_'+(process.env.N||'a')+i+'.jpg',Buffer.from(u.split(',')[1],'base64'))}

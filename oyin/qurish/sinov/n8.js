@@ -1,0 +1,1 @@
+await shot();await p.click('#xona summary');await ev(`document.querySelector('#xhol').scrollIntoView()`);await shot();await p.click('#start');await p.waitForTimeout(300);await ev(`__o.press('KeyM')`);await p.waitForTimeout(400);await p.click('#xj button:first-child');await p.waitForTimeout(500);await shot()
