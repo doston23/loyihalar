@@ -42,14 +42,31 @@ const tex = (u, srgb = true) => new Promise(ok => new T.TextureLoader().load(u, 
 const json = async u => (await fetch(u)).json();
 export const NIGHT = { value: 0 };           // 0 - oqshom, 1 - tun
 
-export async function dunyo(scene, R, onp, past) {
+export async function dunyo(scene, R, onp, past, lite) {
   const D = {};
   onp('Xarita yuklanmoqda', .05);
-  const [M, far, tog, ground, asf, maysa, yolka, suvoq, gisht, barg, sky] = await Promise.all([json('map.json'), json('uzoq.json'), json('tog.json'), tex('yer.jpg', false), tex('asfalt.jpg'), tex('maysa.jpg'), tex('yolka.jpg'), tex('suvoq.jpg'), tex('gisht.jpg'), tex('barg.webp'), tex('osmon.jpg', false)]);
+  const [M, tog, ground, asf, maysa, yolka, suvoq, gisht, barg, sky] = await Promise.all([json('shahar.json'), json('tog.json'), tex('yer.jpg', false), tex('asfalt.jpg'), tex('maysa.jpg'), tex('yolka.jpg'), tex('suvoq.jpg'), tex('gisht.jpg'), tex('barg.webp'), tex('osmon.jpg', false)]);
   const [X0, X1, Z0, Z1] = M.bx; D.M = M; ground.wrapS = ground.wrapT = T.ClampToEdgeWrapping;
-  const NX = Math.ceil((X1 - X0) / CH), NZ = Math.ceil((Z1 - Z0) / CH);
+  const RC = M.rs / CH, NX = M.ni * RC, NZ = M.nj * RC;
   const ck = (x, z) => Math.min(NX - 1, Math.max(0, Math.floor((x - X0) / CH))) + NX * Math.min(NZ - 1, Math.max(0, Math.floor((z - Z0) / CH)));
   Object.assign(D, { X0, X1, Z0, Z1, NX, NZ, ck });
+  // --- butun shahar yo'llari: [sinf, eni, bir tomonlama, nuqtalar, nomi]
+  const und = (r, i, ox, oz) => { const v = new Array(r.length - i); let x = 0, z = 0; for (let j = i, q = 0; j < r.length; j += 2) { x += r[j]; z += r[j + 1]; v[q++] = ox + x / 10; v[q++] = oz + z / 10; } return v; };
+  M.R = M.R.map(r => [r[0], r[1] / 10, r[2], und(r, 4, X0, Z0), M.names[r[3]]]);
+  const RB = D.RB = {}, PC = {}; // RB: bo'lakka tegib o'tgan yo'llar; PC: chizish uchun 200 m li parchalar
+  M.R.forEach((r, i) => {
+    const v = r[3], n = v.length; let L = 0; for (let j = 2; j < n; j += 2) L += Math.hypot(v[j] - v[j - 2], v[j + 1] - v[j - 1]);
+    let P = [v[0], v[1]], s0 = 0, l = 0, s = 0; const put = e => { const m = (P.length >> 2) * 2, x = P.length > 4 ? P[m] : (P[0] + P[2]) / 2, z = P.length > 4 ? P[m + 1] : (P[1] + P[3]) / 2, k = ck(x, z); (PC[k] || (PC[k] = [])).push([r, P, s0, L, s0 == 0, e]); };
+    for (let j = 2; j < n; j += 2) {
+      const ax = v[j - 2], az = v[j - 1], bx = v[j], bz = v[j + 1], d = Math.hypot(bx - ax, bz - az), m = Math.max(1, Math.ceil(d / 200));
+      for (let a = Math.floor((Math.min(ax, bx) - X0) / CH); a <= Math.floor((Math.max(ax, bx) - X0) / CH); a++) for (let b = Math.floor((Math.min(az, bz) - Z0) / CH); b <= Math.floor((Math.max(az, bz) - Z0) / CH); b++) { if (a < 0 || b < 0 || a >= NX || b >= NZ) continue; const q = RB[a + NX * b] || (RB[a + NX * b] = []); if (q[q.length - 1] != i) q.push(i); }
+      for (let t = 1; t <= m; t++) { P.push(ax + (bx - ax) * t / m, az + (bz - az) * t / m); s += d / m; l += d / m; const e = j == n - 2 && t == m; if (l > 150 || e) { put(e); P = [bx * t / m + ax * (1 - t / m), bz * t / m + az * (1 - t / m)]; s0 = s; l = 0; } }
+    }
+  });
+  const near9 = (k, f) => { const a = k % NX, b = (k - a) / NX; for (let i = Math.max(0, a - 1); i <= Math.min(NX - 1, a + 1); i++) for (let j = Math.max(0, b - 1); j <= Math.min(NZ - 1, b + 1); j++) f(i + NX * j); };
+  // bo'lak atrofidagi yo'l kesmalari (tez tekshirish uchun)
+  const SGm = {}; const segs = k => { if (SGm[k]) return SGm[k]; const S = new Set(), o = [], x0 = X0 + (k % NX) * CH - 40, z0 = Z0 + Math.floor(k / NX) * CH - 40, x1 = x0 + CH + 80, z1 = z0 + CH + 80; near9(k, q => (RB[q] || []).forEach(i => S.add(i))); for (const i of S) { const r = M.R[i], v = r[3]; for (let j = 0; j < v.length - 2; j += 2) if (Math.min(v[j], v[j + 2]) < x1 && Math.max(v[j], v[j + 2]) > x0 && Math.min(v[j + 1], v[j + 3]) < z1 && Math.max(v[j + 1], v[j + 3]) > z0) o.push(v[j], v[j + 1], v[j + 2], v[j + 3], r[1] / 2, r[0]); } return SGm[k] = o; };
+  D.onRoad = (x, z, pad = 0, cm = 7) => { const g = segs(ck(x, z)); for (let i = 0; i < g.length; i += 6) { if (g[i + 5] > cm) continue; const a = g[i], b = g[i + 1], ex = g[i + 2] - a, ez = g[i + 3] - b, t = Math.max(0, Math.min(1, ((x - a) * ex + (z - b) * ez) / (ex * ex + ez * ez || 1))), w = g[i + 4] + pad, p = x - a - ex * t, q = z - b - ez * t; if (p * p + q * q < w * w) return true; } return false; };
   scene.fog = new T.Fog(0xffffff, 1, 9000);
 
   // ===== osmon va atrof nuri =====
@@ -77,47 +94,42 @@ vec3 ng=c*vec3(.045,.06,.12)${lin ? '' : '*2.4+vec3(.012,.018,.045)'};${lin ? ''
   }
 
   // ===== yer =====
+  let yerM;
   const TX = { asf: { value: asf }, ms: { value: maysa }, yl: { value: yolka }, sv: { value: suvoq }, gs: { value: gisht }, gm: { value: ground }, nt: NIGHT };
   const L = (m, o) => { m.renderOrder = o; m.receiveShadow = true; scene.add(m); return m; };
   {
-    const g = new T.PlaneGeometry(16000, 16000, 40, 40).rotateX(-Math.PI / 2); const m = mat({ color: 0xffffff, roughness: .95 }, `vec2 u=(vW.xz-vec2(${X0}.,${Z0}.))/vec2(${X1 - X0}.,${Z1 - Z0}.);vec3 k=texture2D(gm,vec2(u.x,1.-u.y)).rgb;if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)k=vec3(0.);
-float n=vn(vW.xz*.09)*.6+vn(vW.xz*.41)*.4;vec3 g=texture2D(ms,vW.xz/5.3).rgb*texture2D(ms,vW.xz/37.).g*2.6;g*=vec3(.42,.72,.30)*(.7+.6*n);vec3 a=texture2D(asf,vW.xz/7.).rgb*mix(vec3(1.05,.95,.80),vec3(.72,.70,.66),smoothstep(.35,.65,n))*.95;vec3 y=texture2D(yl,vW.xz/4.).rgb*1.15;
-float e=(texture2D(ms,vW.xz/1.7).r-.5)*.5;C=mix(a,g,smoothstep(.45,.55,k.g+e*step(.1,k.g)));C=mix(C,y,smoothstep(.45,.55,k.r));float w=smoothstep(.45,.55,k.b);C=mix(C,vec3(.015,.045,.05),w);RG=mix(.95,.06,w);`, { uni: TX, fd: 'uniform sampler2D asf,ms,yl,gm;' });
-    m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 4; L(new T.Mesh(g, m), 1);
+    const g = new T.PlaneGeometry(56000, 56000, 60, 60).rotateX(-Math.PI / 2).translate((X0 + X1) / 2, 0, (Z0 + Z1) / 2); const GL = `vec2 u=(vW.xz-gb.xy)/gb.zw;vec3 k=texture2D(gm,vec2(u.x,1.-u.y)).rgb;if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)k=vec3(0.);
+float n=vn(vW.xz*.09)*.6+vn(vW.xz*.41)*.4;vec3 g=texture2D(ms,vW.xz/5.3).rgb*texture2D(ms,vW.xz/37.).g*2.6;g*=vec3(.42,.72,.30)*(.7+.6*n);vec3 a=texture2D(asf,vW.xz/7.).rgb*mix(vec3(1.05,.95,.80),vec3(.72,.70,.66),smoothstep(.35,.65,n))*.95;vec3 y=texture2D(yl,vW.xz/4.).rgb*1.15;float q1=vn(vW.xz*.021+7.),q2=vn(vW.xz*.017+31.),e0=(texture2D(ms,vW.xz/2.3).r-.5)*.22;vec3 so=vec3(.52,.41,.29)*(.6+2.2*texture2D(ms,vW.xz/2.9).g)*(.75+.5*n);a=mix(a*1.15,so,smoothstep(.44,.52,q1+e0));a=mix(a,g*vec3(1.25,1.1,1.05),smoothstep(.47,.55,q2+e0));
+float e=(texture2D(ms,vW.xz/1.7).r-.5)*.5;C=mix(a,g,smoothstep(.45,.55,k.g+e*step(.1,k.g)));C=mix(C,y,smoothstep(.45,.55,k.r));float w=smoothstep(.45,.55,k.b);C=mix(C,vec3(.015,.045,.05),w);RG=mix(.95,.06,w);`;
+    yerM = (t, x, z, w, h, k) => { const m = mat({ color: 0xffffff, roughness: .95 }, GL, { uni: { ...TX, gm: { value: t }, gb: { value: new T.Vector4(x, z, w, h) } }, fd: 'uniform sampler2D asf,ms,yl,gm;uniform vec4 gb;' }); m.polygonOffset = true; m.polygonOffsetFactor = k; m.polygonOffsetUnits = k * 8; return m; };
+    L(new T.Mesh(g, yerM(ground, X0, Z0, X1 - X0, Z1 - Z0, 3)), 0);
   }
   // lenta (yo'l, yo'lka)
   const lenta = () => ({ p: [], u: [], x: [] });
-  function ribbon(o, v, w, ow, cap) {
-    const n = v.length / 2, S = [0]; let len = 0; for (let i = 1; i < n; i++) { len += Math.hypot(v[2 * i] - v[2 * i - 2], v[2 * i + 1] - v[2 * i - 1]); S.push(len); } if (len < .5) return 0;
+  function ribbon(o, v, w, ow, c0, c1, s0 = 0, LL = 0) {
+    const n = v.length / 2, S = [0]; let len = 0; for (let i = 1; i < n; i++) { len += Math.hypot(v[2 * i] - v[2 * i - 2], v[2 * i + 1] - v[2 * i - 1]); S.push(len); } if (len < .5) return 0; LL = LL || len;
     const b0 = o.p.length / 3; for (let i = 0; i < n; i++) {
       const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1); let dx = v[2 * b] - v[2 * a], dz = v[2 * b + 1] - v[2 * a + 1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; let k = 1; if (i && i < n - 1) { const ex = v[2 * i] - v[2 * i - 2], ez = v[2 * i + 1] - v[2 * i - 1], e = Math.hypot(ex, ez) || 1; k = 1 / Math.max(.6, (ex * dx + ez * dz) / e); }
-      for (const s of [-1, 1]) { o.p.push(v[2 * i] - dz * s * w / 2 * k, 0, v[2 * i + 1] + dx * s * w / 2 * k); o.u.push(s * w / 2, S[i], w, len * (ow ? 1 : -1)); } if (i < n - 1) { const q = b0 + i * 2; o.x.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
+      for (const s of [-1, 1]) { o.p.push(v[2 * i] - dz * s * w / 2 * k, 0, v[2 * i + 1] + dx * s * w / 2 * k); o.u.push(s * w / 2, s0 + S[i], w, LL * (ow ? 1 : -1)); } if (i < n - 1) { const q = b0 + i * 2; o.x.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
     }
-    if (cap) for (const i of [0, n - 1]) { const c = o.p.length / 3; o.p.push(v[2 * i], 0, v[2 * i + 1]); o.u.push(0, 0, 0, 0); for (let j = 0; j <= 12; j++) { const a = j / 12 * 6.2832; o.p.push(v[2 * i] + Math.cos(a) * w / 2, 0, v[2 * i + 1] + Math.sin(a) * w / 2); o.u.push(0, 0, 0, 0); if (j) o.x.push(c, c + j + 1, c + j); } }
+    for (const i of [c0 ? 0 : -1, c1 ? n - 1 : -1]) { if (i < 0) continue; const c = o.p.length / 3; o.p.push(v[2 * i], 0, v[2 * i + 1]); o.u.push(0, 0, 0, 0); for (let j = 0; j <= 12; j++) { const a = j / 12 * 6.2832; o.p.push(v[2 * i] + Math.cos(a) * w / 2, 0, v[2 * i + 1] + Math.sin(a) * w / 2); o.u.push(0, 0, 0, 0); if (j) o.x.push(c, c + j + 1, c + j); } }
     return len;
   }
   const geo = o => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(o.p, 3)); const n = new Float32Array(o.p.length); for (let i = 1; i < n.length; i += 3) n[i] = 1; g.setAttribute('normal', new T.BufferAttribute(n, 3)); g.setAttribute('uw', new T.Float32BufferAttribute(o.u, 4)); g.setIndex(o.x); return g; };
   onp("Yo'llar", .2); await past();
   const flat = (glsl, k) => { const m = mat({ color: 0xffffff, roughness: .9, side: 2 }, glsl, { uni: TX, vd: 'attribute vec4 uw;varying vec4 uL;', vm: 'uL=uw;', fd: 'uniform sampler2D asf,yl;uniform float nt;' }); m.polygonOffset = true; m.polygonOffsetFactor = -k; m.polygonOffsetUnits = -k * 2; m.depthWrite = false; return m; };
-  const BIG = r => r[0] <= 4, walk = r => r[0] <= 7;
-  const chunks = fn => { const o = {}; fn((x, z) => { const k = ck(x, z); return o[k] || (o[k] = lenta()); }); return Object.values(o).filter(a => a.x.length); };
-  const mid = v => { const i = (v.length >> 2) * 2; return [v[i], v[i + 1]]; };
   const SW = 3; D.SW = SW;
   const mYol = flat(`float n=vn(vW.xz*.35);C=texture2D(yl,vW.xz/3.2).rgb*(.95+.25*n);float e=uL.z*.5-abs(uL.x);if(uL.z>0.)C=mix(C,vec3(.55,.52,.48),smoothstep(.30,.24,e)*step(6.,uL.z));C*=mix(1.,.72,smoothstep(2.9,2.6,e)*smoothstep(2.4,2.62,e)*step(8.,uL.z));`, 2);
-  for (const o of chunks(g => M.R.forEach(r => walk(r) && ribbon(g(...mid(r[3])), r[3], r[1] + SW * 2, 0, true)))) L(new T.Mesh(geo(o), mYol), 2);
-  for (const o of chunks(g => M.F.forEach(([w, v]) => ribbon(g(...mid(v)), v, Math.max(2.4, w), 0, true)))) L(new T.Mesh(geo(o), mYol), 3);
   const mRoad = flat(`float x=uL.x,s=uL.y,w=uL.z,L=abs(uL.w),ow=step(0.,uL.w);float aa=fwidth(x)*.7+.01;float n=vn(vW.xz*.7)*.5+vn(vW.xz*.06)*.5;vec3 a=texture2D(asf,vW.xz/5.).rgb;C=mix(a,vec3(.33),.35)*mix(vec3(.36,.355,.37),vec3(.50,.485,.47),n);RG=.86-.16*n;
 if(w>7.4){float nl=max(1.,floor((ow>.5?w:w*.5)/3.3+.45)),lw=(ow>.5?w:w*.5)/nl;float xx=ow>.5?x+w*.5:abs(x);C*=1.-.13*smoothstep(.9,.2,abs(abs(fract(xx/lw)-.5)*lw-.85));float en=smoothstep(9.,10.,min(s,L-s));float la=abs(fract(xx/lw+.5)-.5)*lw;float inn=step(lw*.5,xx)*step(xx,lw*(nl-.5));
 float ds=smoothstep(.09+aa,.09-aa*.3,la)*inn*step(.6,fract(s/8.));float ed=smoothstep(.09+aa,.09-aa*.3,abs(abs(x)-w*.5+.35));float ce=(1.-ow)*smoothstep(.08+aa,.08-aa*.3,abs(abs(x)-.16));
 float zb=step(10.5,w)*step(40.,L)*step(4.5,min(s,L-s))*step(min(s,L-s),8.)*step(.5,fract(x/1.1))*step(abs(x),w*.5-.5);float st=step(10.5,w)*step(40.,L)*step(8.9,min(s,L-s))*step(min(s,L-s),9.3);float mk=max(max(max(ds,ed*.8),ce)*en,max(zb,st*(1.-ow)*step(x*(L*.5-s),0.)))*(.55+.45*smoothstep(.25,.5,n+vn(vW.xz*9.)*.4));C=mix(C,vec3(.72,.71,.67),mk*min(1.,.16/aa+.25));}`, 4);
-  for (const pass of [0, 1]) for (const o of chunks(g => M.R.forEach(r => BIG(r) == !!pass && ribbon(g(...mid(r[3])), r[3], r[1], r[2], true)))) L(new T.Mesh(geo(o), mRoad), 4 + pass);
-
   // ===== binolar =====
-  onp('7 000 ta bino quriladi', .3); await past();
-  const WALL = `float id=floor(aB.x*255.+.5)/255.,kd=step(39.,aB.y),hh=aB.y,bs=aB.z,wl=step(abs(vNW.y),.5);float s=aU.x,L=aU.y,z=vW.y-bs;float r1=h1(vec2(floor(id*255.+.5),1.)),r2=h1(vec2(floor(id*255.+.5),2.));vec2 tu=vec2(s,vW.y);
+  onp('Binolar', .3); await past();
+  const WALL = `float id=floor(aB.x*255.+.5)/255.,kd=step(39.,aB.y),hh=aB.y,bs=aB.z,wl=step(-.5,aU.y)*step(abs(vNW.y),.5);float s=aU.x,L=aU.y,z=vW.y-bs;float r1=h1(vec2(floor(id*255.+.5),1.)),r2=h1(vec2(floor(id*255.+.5),2.));vec2 tu=vec2(s,vW.y);
 float n=vn(tu*.35+id*90.),far=clamp(length(vW-cameraPosition)/260.,0.,1.);
-if(wl<.5){vec3 b=r1<.45?vec3(.40,.385,.37):(r1<.7?vec3(.36,.20,.14):(r1<.85?vec3(.22,.30,.40):vec3(.30,.36,.30)));if(hh>9.)b=vec3(.34,.33,.32);C=b*(.75+.5*vn(vW.xz*.5))*(.8+.35*vn(vW.xz*.08));RG=.85;}
-else{vec3 w;if(r1<.30)w=vec3(.78,.70,.57);else if(r1<.52)w=vec3(.80,.78,.73);else if(r1<.70)w=vec3(.72,.58,.43);else if(r1<.80)w=vec3(.62,.61,.60);else w=vec3(.80,.70,.50);vec3 pl=texture2D(sv,tu/5.).rgb/.40;w*=pl*(.82+.3*n);if(r1>.80&&r1<.92)w=texture2D(gs,vec2(s,vW.y)/2.4).rgb*vec3(2.3,1.9,1.7);
+if(wl<.5){vec3 b=r1<.45?vec3(.40,.385,.37):(r1<.7?vec3(.36,.20,.14):(r1<.85?vec3(.22,.30,.40):vec3(.30,.36,.30)));if(hh>9.)b=vec3(.34,.33,.32);if(aU.y<-.5){float q=h1(vec2(floor(id*255.+.5),5.));b=q<.34?vec3(.42,.41,.40):q<.55?vec3(.44,.17,.11):q<.70?vec3(.16,.30,.46):q<.82?vec3(.16,.34,.24):vec3(.45,.36,.27);if(id>.999)b=vec3(.07,.42,.50);float rb=abs(fract(aU.x*2.2)-.5);b*=mix(.72,1.08,smoothstep(.02,.16,rb))*(.86+.2*step(.5,fract(length(vW.xz)*.31+id*9.)));RG=.6;}else RG=.85;C=b*(.75+.5*vn(vW.xz*.5))*(.8+.35*vn(vW.xz*.08));}
+else{vec3 w;if(r1<.30)w=vec3(.78,.70,.57);else if(r1<.52)w=vec3(.80,.78,.73);else if(r1<.70)w=vec3(.72,.58,.43);else if(r1<.80)w=vec3(.62,.61,.60);else w=vec3(.80,.70,.50);vec3 pl=texture2D(sv,tu/5.).rgb/.40;w*=pl*(.82+.3*n);if(hh<7.){float q=h1(vec2(floor(id*255.+.5),8.));vec3 z2=q<.24?vec3(.86,.85,.81):q<.40?vec3(.80,.66,.46):q<.52?vec3(.62,.72,.76):q<.62?vec3(.68,.74,.60):q<.74?vec3(.76,.56,.44):vec3(.78,.72,.62);w=z2*pl*(.82+.3*n);w=mix(w,z2*vec3(.45,.42,.42),step(z,.55));}if((r1>.80&&r1<.92)||(hh<7.&&r2>.72))w=texture2D(gs,vec2(s,vW.y)/2.4).rgb*vec3(2.3,1.9,1.7);
 w*=mix(.74,1.,smoothstep(0.,1.4,z+.5*n));w*=1.-.22*smoothstep(.5,.8,vn(vec2(s*2.2,vW.y*.25)))*smoothstep(-5.,2.,z-hh+4.);
 float fh=kd>.5?3.6:(hh<7.?3.1:3.),cw=kd>.5?1.7:(hh<7.?3.4:3.05),nf=max(1.,floor((L-.4)/cw)),qx=s/max(L,.1)*nf,qy=(z-(hh<7.?.2:.7))/fh;vec2 c=floor(vec2(qx,qy)),f=fract(vec2(qx,qy));float W=L/nf;vec2 aa=clamp(fwidth(vec2(qx,qy))*.8,0.,.5);
 float rr=h1(c+id*311.),r3=h1(c+id*173.+7.),bal=step(h1(vec2(c.x+id*77.,3.)),.34)*step(9.,hh)*(1.-kd);float x0=mix(mix(.24,.05,bal),.03,kd),y0=mix(mix(.30,.34,bal),.10,kd),y1=mix(mix(.80,.90,bal),.995,kd);
@@ -134,57 +146,66 @@ EM=lc*g*lit*mix(.55,1.5,nt)*(.35+.9*h1(c+9.))*(shop>.5?1.:mix(1.,.4,cu));C*=mix(
   const bopt = { uni: TX, fd: 'uniform sampler2D sv,gs;uniform float nt;' };
   const mB = mat({ color: 0xffffff, roughness: .85, side: 2 }, WALL, { ...bopt, vd: 'attribute vec3 aB;attribute vec2 aU;varying vec3 vB;varying vec2 vU;', vm: 'vB=aB;vU=aU;' }); // varying nomlari pastda almashtiriladi
   { const o = mB.onBeforeCompile; mB.onBeforeCompile = q => { o(q); q.fragmentShader = q.fragmentShader.replace(/\baB\b/g, 'vB').replace(/\baU\b/g, 'vU'); }; }
-  D.solid = {}; const BC = {}; const signs = [];
-  // havoda osilib qolgan qismlar: tagida bino bo'lmasa, yergacha tushiriladi
-  { const lowB = M.B.filter(b => b[0] <= 2.5), ins = (v, x, z) => { let c = false; for (let i = 0, j = v.length - 2; i < v.length; j = i, i += 2) if ((v[i + 1] > z) != (v[j + 1] > z) && x < (v[j] - v[i]) * (z - v[i + 1]) / (v[j + 1] - v[i + 1]) + v[i]) c = !c; return c; }; for (const b of M.B) if (b[0] > 2.5) { const v = b[3]; let cx = 0, cz = 0; const n = v.length / 2; for (let i = 0; i < v.length; i += 2) { cx += v[i] / n; cz += v[i + 1] / n; } let sup = 0; for (const o of lowB) { if (Math.abs(o[3][0] - cx) > 160 || Math.abs(o[3][1] - cz) > 160 || o[1] < b[0] - 2) continue; if (ins(o[3], cx, cz) || ins(o[3], v[0] * .98 + cx * .02, v[1] * .98 + cz * .02)) { sup = 1; break; } } if (!sup) b[0] = 0; } }
-  M.B.forEach(b => {
-    const [m, h, id] = b, e = b[3], x = e[0], z = e[1], k = ck(x, z), o = BC[k] || (BC[k] = { p: [], n: [], b: [], u: [], x: [] }), sol = m < 2.5 ? (D.solid[k] || (D.solid[k] = [])) : null;
-    for (let r = 3; r < b.length; r++) { const v = b[r], n = v.length / 2; for (let i = 0; i < n; i++) { const j = (i + 1) % n, ax = v[2 * i], az = v[2 * i + 1], bx = v[2 * j], bz = v[2 * j + 1], l = Math.hypot(bx - ax, bz - az); if (l < .1) continue; const nx = (bz - az) / l, nz = -(bx - ax) / l, q = o.p.length / 3; o.p.push(ax, m, az, bx, m, bz, bx, h, bz, ax, h, az); for (let t = 0; t < 4; t++) { o.n.push(nx, 0, nz); o.b.push(id / 255, h - m, m); } o.u.push(0, l, l, l, l, l, 0, l); o.x.push(q, q + 2, q + 1, q, q + 3, q + 2); if (sol) sol.push(ax, az, bx, bz, h); if (r == 3 && h > 5 && l > 11 && m < 1) signs.push([ax, az, bx, bz, nx, nz, l, h]); } }
-    const P2 = v => { const a = []; for (let i = 0; i < v.length; i += 2) a.push(new T.Vector2(v[i], v[i + 1])); return a; }; const con = P2(e), hol = b.slice(4).map(P2), tri = T.ShapeUtils.triangulateShape(con, hol), all = con.concat(...hol), q = o.p.length / 3; for (const a of all) { o.p.push(a.x, h, a.y); o.n.push(0, 1, 0); o.b.push(id / 255, h - m, m); o.u.push(0, 0); } for (const t of tri) o.x.push(q + t[0], q + t[1], q + t[2]);
-  });
-  for (const k in BC) { const o = BC[k], g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(o.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(o.n, 3)); g.setAttribute('aB', new T.Float32BufferAttribute(o.b, 3)); g.setAttribute('aU', new T.Float32BufferAttribute(o.u, 2)); g.setIndex(o.x); const m = new T.Mesh(g, mB); m.castShadow = m.receiveShadow = true; scene.add(m); }
+  D.solid = {};
+  // to'rt burchakli past uylarga nishab tom
+  function nishab(o, e, h, id, m) {
+    const P = [0, 1, 2, 3].map(i => [e[2 * i], e[2 * i + 1]]), d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); let A = d(P[0], P[1]), B = d(P[1], P[2]); if (B > A) { P.push(P.shift());[A, B] = [B, A]; } if (B > 15 || B < 3 || A > 45 || Math.abs(d(P[2], P[3]) - A) > A * .3 || Math.abs(d(P[3], P[0]) - B) > B * .3) return false;
+    const c = [(P[0][0] + P[1][0] + P[2][0] + P[3][0]) / 4, (P[0][1] + P[1][1] + P[2][1] + P[3][1]) / 4], q = P.map(p => { const l = d(p, c) || 1, k = 1 + .5 / l; return [c[0] + (p[0] - c[0]) * k, h - .12, c[1] + (p[1] - c[1]) * k]; }), t = h + Math.min(2.6, B * (.2 + (id % 7) * .018)), mid = (a, b) => [(a[0] + b[0]) / 2, (a[2] + b[2]) / 2], u = mid(q[3], q[0]), v = mid(q[1], q[2]), hip = id % 3 ? Math.min(.42, B * .45 / A) : .02, R1 = [u[0] + (v[0] - u[0]) * hip, t, u[1] + (v[1] - u[1]) * hip], R2 = [v[0] + (u[0] - v[0]) * hip, t, v[1] + (u[1] - v[1]) * hip];
+    for (const F of [[q[0], q[1], R2, R1], [q[1], q[2], R2], [q[2], q[3], R1, R2], [q[3], q[0], R1]]) { const a = F[0], b = F[1], w = F[2], ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = w[0] - a[0], vy = w[1] - a[1], vz = w[2] - a[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) * (ny < 0 ? -1 : 1) || 1, s = o.p.length / 3, L = Math.hypot(ux, uz); F.forEach((p, i) => { o.p.push(...p); o.n.push(nx / l, ny / l, nz / l); o.b.push(id / 255, h - m, m); o.u.push(i == 0 ? 0 : i == 1 ? L : i == 2 && F.length == 4 ? L * (1 - hip) : L * hip, -1); }); o.x.push(s, s + 1, s + 2); if (F.length == 4) o.x.push(s, s + 2, s + 3); }
+    return true;
+  }
+  function gumbaz(o, e, h, m) { const n = e.length / 2; let cx = 0, cz = 0, R = 0; for (let i = 0; i < n; i++) { cx += e[2 * i] / n; cz += e[2 * i + 1] / n; } for (let i = 0; i < n; i++) R += Math.hypot(e[2 * i] - cx, e[2 * i + 1] - cz) / n; const H = Math.min(R * .62, 22), s0 = o.p.length / 3, S = 8; for (let t = 0; t <= S; t++) { const a = t / S * Math.PI / 2, k = Math.cos(a), y = h + Math.sin(a) * H; for (let i = 0; i < n; i++) { const dx = e[2 * i] - cx, dz = e[2 * i + 1] - cz, l = Math.hypot(dx, dz) || 1; o.p.push(cx + dx * k, y, cz + dz * k); const ny = Math.max(.52, Math.sin(a)); const q = Math.sqrt(1 - ny * ny); o.n.push(dx / l * q, ny, dz / l * q); o.b.push(1, h - m, m); o.u.push(i / n * 40, -1); } } for (let t = 0; t < S; t++) for (let i = 0; i < n; i++) { const j = (i + 1) % n, a = s0 + t * n + i, b = s0 + t * n + j; o.x.push(a, b, b + n, a, b + n, a + n); } }
+  // bo'lakdagi binolar
+  function binolar(k, list, G) {
+    const o = { p: [], n: [], b: [], u: [], x: [] }, sol = [], signs = [];
+    for (const b of list) {
+      const m = b[0], h = b[1], id = b[2], e = b[3];
+      for (let r = 3; r < b.length; r++) { const v = b[r], n = v.length / 2; for (let i = 0; i < n; i++) { const j = (i + 1) % n, ax = v[2 * i], az = v[2 * i + 1], bx = v[2 * j], bz = v[2 * j + 1], l = Math.hypot(bx - ax, bz - az); if (l < .1) continue; const nx = (bz - az) / l, nz = -(bx - ax) / l, q = o.p.length / 3; o.p.push(ax, m, az, bx, m, bz, bx, h, bz, ax, h, az); for (let t = 0; t < 4; t++) { o.n.push(nx, 0, nz); o.b.push(id / 255, h - m, m); } o.u.push(0, l, l, l, l, l, 0, l); o.x.push(q, q + 2, q + 1, q, q + 3, q + 2); if (m < 2.5) sol.push(ax, az, bx, bz, h); if (r == 3 && h > 5 && l > 11 && m < 1) signs.push([ax, az, bx, bz, nx, nz, l, h]); } }
+      const P2 = v => { const a = []; for (let i = 0; i < v.length; i += 2) a.push(new T.Vector2(v[i], v[i + 1])); return a; }, con = P2(e), hol = b.slice(4).map(P2), all = con.concat(...hol), q = o.p.length / 3;
+      if (id == 255) gumbaz(o, e, h, m); else if (e.length == 8 && h < 8.5 && m < 1 && b.length == 4 && nishab(o, e, h, id, m)) continue; const tri = T.ShapeUtils.triangulateShape(con, hol); for (const a of all) { o.p.push(a.x, h, a.y); o.n.push(0, 1, 0); o.b.push(id / 255, h - m, m); o.u.push(0, 0); } for (const t of tri) o.x.push(q + t[0], q + t[1], q + t[2]);
+    }
+    D.solid[k] = sol; if (!o.x.length) return signs; const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(o.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(o.n, 3)); g.setAttribute('aB', new T.Float32BufferAttribute(o.b, 3)); g.setAttribute('aU', new T.Float32BufferAttribute(o.u, 2)); g.setIndex(o.x); const m = new T.Mesh(g, mB); m.castShadow = m.receiveShadow = true; G.add(m); return signs;
+  }
   // uzoqdagi binolar
   {
-    const n = far.length / 6, g = new T.BoxGeometry(1, 1, 1), A = new Float32Array(n * 4), o = new T.Object3D(); const mt = mat({ color: 0xffffff, roughness: .85 }, WALL, { ...bopt, vd: 'attribute vec4 aC;varying vec3 vB;varying vec2 vU;', vm: 'vB=vec3(aC.x,aC.y,0.);{float zz=step(.5,abs(normal.z));float l=mix(aC.w,aC.z,zz);vU=vec2(uv.x*l,l);}' });
-    { const f = mt.onBeforeCompile; mt.onBeforeCompile = q => { f(q); q.vertexShader = q.vertexShader; q.fragmentShader = q.fragmentShader.replace(/\baB\b/g, 'vB').replace(/\baU\b/g, 'vU'); }; mt.customProgramCacheKey = () => 'uzoq'; }
-    const m = new T.InstancedMesh(g, mt, n); for (let i = 0; i < n; i++) { const [x, z, a, b, h, r] = far.slice(i * 6, i * 6 + 6); o.position.set(x, h / 2, z); o.scale.set(a, h, b); o.rotation.y = r; o.updateMatrix(); m.setMatrixAt(i, o.matrix); A.set([(i * 37 % 255) / 255, h, a, b], i * 4); } g.setAttribute('aC', new T.InstancedBufferAttribute(A, 4)); m.frustumCulled = false; scene.add(m);
+    const U = M.U, n = U.length, CAP = lite ? 9000 : 26000, FR = lite ? 2600 : 5200, g = new T.BoxGeometry(1, 1, 1), A = new T.InstancedBufferAttribute(new Float32Array(CAP * 4), 4).setUsage(T.DynamicDrawUsage), mt = mat({ color: 0xffffff, roughness: .85 }, WALL, { ...bopt, vd: 'attribute vec4 aC;varying vec3 vB;varying vec2 vU;', vm: 'vB=vec3(aC.x,aC.y,0.);{float zz=step(.5,abs(normal.z));float l=mix(aC.w,aC.z,zz);vU=vec2(uv.x*l,l);}' });
+    { const f = mt.onBeforeCompile; mt.onBeforeCompile = q => { f(q); q.fragmentShader = q.fragmentShader.replace(/\baB\b/g, 'vB').replace(/\baU\b/g, 'vU'); }; mt.customProgramCacheKey = () => 'uzoq'; }
+    const m = new T.InstancedMesh(g, mt, CAP), a = m.instanceMatrix.array; m.instanceMatrix.setUsage(T.DynamicDrawUsage); g.setAttribute('aC', A); m.frustumCulled = false; m.count = 0; scene.add(m);
+    const X = new Float32Array(n), Z = new Float32Array(n), KK = new Uint32Array(n); U.forEach((u, i) => { X[i] = X0 + u[0] / 2; Z[i] = Z0 + u[1] / 2; KK[i] = ck(X[i], Z[i]); });
+    D.farUpd = (x, z) => { let c = 0; for (let i = 0; i < n && c < CAP; i++) { const dx = X[i] - x, dz = Z[i] - z; if (dx > FR || dx < -FR || dz > FR || dz < -FR || D.built[KK[i]]) continue; const u = U[i], h = u[4] / 2; if (dx * dx + dz * dz > FR * FR * (h > 25 ? 1 : .3)) continue; const w = u[2] / 2, l = u[3] / 2, r = u[5] / 100, co = Math.cos(r), si = Math.sin(r), o = c * 16; a[o] = co * w; a[o + 2] = -si * w; a[o + 5] = h; a[o + 8] = si * l; a[o + 10] = co * l; a[o + 12] = X[i]; a[o + 13] = h / 2; a[o + 14] = Z[i]; a[o + 15] = 1; A.array.set([(i * 37 % 255) / 255, h, w, l], c * 4); c++; } m.count = c; m.instanceMatrix.needsUpdate = A.needsUpdate = true; };
   }
 
   // ===== do'kon yozuvlari =====
-  onp("Do'konlar va chiroqlar", .5); await past();
+  onp("Do'konlar va chiroqlar", .5); await past(); let yozuv;
   {
     const W = [['NON · SOMSA', '#b3261e', '#fff'], ['DORIXONA', '#0f7a43', '#fff'], ['CHOYXONA', '#7a4a12', '#ffe9b0'], ['OSH MARKAZI', '#d97a00', '#fff'], ['SARTAROSHXONA', '#1d3f8a', '#fff'], ['GULLAR', '#b02a6b', '#fff'], ['KITOBLAR', '#274b3a', '#f4e7c3'], ['SUPERMARKET', '#e33b2e', '#fff'], ['MEBEL', '#3a3a3a', '#ffd98a'], ['KAFE', '#5b3423', '#fff'], ['TELEFONLAR', '#0c6fb8', '#fff'], ['OPTIKA', '#ffffff', '#1a57a5'], ['SHASHLIK', '#8c1c13', '#ffd54a'], ['KIYIMLAR', '#222', '#fff'], ['MUZQAYMOQ', '#38b6d8', '#fff'], ['AVTO QISMLAR', '#f2c200', '#222']];
     const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d'); x.textAlign = 'center'; x.textBaseline = 'middle'; W.forEach(([t, b, f], i) => { const X = (i % 2) * 512, Y = (i >> 1) * 128; x.fillStyle = b; x.fillRect(X, Y, 512, 128); x.fillStyle = f; let s = 74; do x.font = `700 ${s--}px "Golos Text",Arial,sans-serif`; while (x.measureText(t).width > 460); x.fillText(t, X + 256, Y + 68); });
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
-    // faqat katta yo'lga qaragan devorlar
-    const grid = {}; M.R.forEach(r => { if (r[0] > 6) return; const v = r[3]; for (let i = 0; i < v.length - 2; i += 2) { const l = Math.hypot(v[i + 2] - v[i], v[i + 3] - v[i + 1]); for (let s = 0; s <= l; s += 8) { const X = v[i] + (v[i + 2] - v[i]) * s / (l || 1), Z = v[i + 1] + (v[i + 3] - v[i + 1]) * s / (l || 1); grid[Math.round(X / 9) + '_' + Math.round(Z / 9)] = 1; } } });
-    const o = {}; signs.forEach(([ax, az, bx, bz, nx, nz, l, h], q) => { const mx = (ax + bx) / 2, mz = (az + bz) / 2; let ok = 0; for (const d of [9, 16, 23, 30]) for (const e of [0, 6, -6]) ok |= grid[Math.round((mx + nx * d - nz * e) / 9) + '_' + Math.round((mz + nz * d + nx * e) / 9)] ? 1 : 0; if (!ok) return; const N = Math.min(4, Math.floor(l / 14) || 1); for (let i = 0; i < N; i++) { if (rnd() < .3) continue; const u = (i + .5) / N, w = 5.2, H = 1.3, y = h > 9 ? 3.95 : Math.min(3.4, h - 1), dx = (bx - ax) / l, dz = (bz - az) / l, cx = ax + (bx - ax) * u + nx * .14, cz = az + (bz - az) * u + nz * .14, k = ck(cx, cz), g = o[k] || (o[k] = { p: [], n: [], u: [], x: [] }), b = g.p.length / 3, s = Math.floor(rnd() * 16), U = (s % 2) * .5, Y = 1 - ((s >> 1) + 1) / 8; for (const [a, e] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { g.p.push(cx + dx * a * w / 2, y + e * H - H / 2, cz + dz * a * w / 2); g.n.push(nx, 0, nz); g.u.push(U + (a < 0 ? .498 : .002), Y + e * .125); } g.x.push(b, b + 1, b + 2, b, b + 2, b + 3); } });
     const m = new T.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: .38, roughness: .5, side: 2 }); D.signM = m;
-    for (const k in o) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(o[k].p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(o[k].n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(o[k].u, 2)); g.setIndex(o[k].x); scene.add(new T.Mesh(g, m)); }
+    // faqat katta yo'lga qaragan devorlar
+    yozuv = (signs, G) => { const g = { p: [], n: [], u: [], x: [] }; for (const [ax, az, bx, bz, nx, nz, l, h] of signs) { const mx = (ax + bx) / 2, mz = (az + bz) / 2; let ok = 0; for (const d of [9, 17, 25]) if (!ok) ok = D.onRoad(mx + nx * d, mz + nz * d, 4, 6); if (!ok) continue; const N = Math.min(4, Math.floor(l / 14) || 1); for (let i = 0; i < N; i++) { if (rnd() < .3) continue; const u = (i + .5) / N, w = 5.2, H = 1.3, y = h > 9 ? 3.95 : Math.min(3.4, h - 1), dx = (bx - ax) / l, dz = (bz - az) / l, cx = ax + (bx - ax) * u + nx * .14, cz = az + (bz - az) * u + nz * .14, b = g.p.length / 3, s = Math.floor(rnd() * 16), U = (s % 2) * .5, Y = 1 - ((s >> 1) + 1) / 8; for (const [a, e] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { g.p.push(cx + dx * a * w / 2, y + e * H - H / 2, cz + dz * a * w / 2); g.n.push(nx, 0, nz); g.u.push(U + (a < 0 ? .498 : .002), Y + e * .125); } g.x.push(b, b + 1, b + 2, b, b + 2, b + 3); } } if (!g.x.length) return; const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(g.p, 3)); q.setAttribute('normal', new T.Float32BufferAttribute(g.n, 3)); q.setAttribute('uv', new T.Float32BufferAttribute(g.u, 2)); q.setIndex(g.x); G.add(new T.Mesh(q, m)); };
   }
 
   // ===== chiroq ustunlari =====
   D.lamps = [];
   {
-    const occ = {}; M.R.forEach(r => { if (r[0] > 5) return; const [c, w, ow, v] = r; let need = 14, n = v.length / 2; for (let i = 0; i < n - 1; i++) { const ax = v[2 * i], az = v[2 * i + 1], dx = v[2 * i + 2] - ax, dz = v[2 * i + 3] - az, l = Math.hypot(dx, dz); if (l < .1) continue; let s = need; for (; s < l; s += 32) for (const sd of ow ? [1] : [1, -1]) { const o = w / 2 + .9, x = ax + dx / l * s - dz / l * o * sd, z = az + dz / l * s + dx / l * o * sd; const q = Math.round(x / 13) + '_' + Math.round(z / 13); if (occ[q] || x < X0 || x > X1 || z < Z0 || z > Z1) continue; occ[q] = 1; D.lamps.push({ x, z, dx: dz / l * sd, dz: -dx / l * sd, f: 0 }); } need = s - l; } });
-    const on = {}; M.R.forEach(r => { }); // ustun yo'l ustida turmasin
-    const gr = {}; M.R.forEach(r => { if (r[0] > 7) return; const v = r[3]; for (let i = 0; i < v.length - 2; i += 2) { const k = []; const x0 = Math.min(v[i], v[i + 2]) - 12, x1 = Math.max(v[i], v[i + 2]) + 12, z0 = Math.min(v[i + 1], v[i + 3]) - 12, z1 = Math.max(v[i + 1], v[i + 3]) + 12; for (let a = Math.floor(x0 / 40); a <= Math.floor(x1 / 40); a++) for (let b = Math.floor(z0 / 40); b <= Math.floor(z1 / 40); b++) (gr[a + '_' + b] || (gr[a + '_' + b] = [])).push([v[i], v[i + 1], v[i + 2], v[i + 3], r[1] / 2]); } }); D.rg = gr;
-    D.onRoad = (x, z, pad = 0) => { for (const [a, b, c, d, w] of gr[Math.floor(x / 40) + '_' + Math.floor(z / 40)] || []) { const ex = c - a, ez = d - b, t = Math.max(0, Math.min(1, ((x - a) * ex + (z - b) * ez) / (ex * ex + ez * ez || 1))); if (Math.hypot(x - a - ex * t, z - b - ez * t) < w + pad) return true; } return false; };
-    D.lamps = D.lamps.filter(l => !D.onRoad(l.x, l.z, .4));
+    const LB = {}, CAP = lite ? 1100 : 2600; let lid = 0; D.lampBy = LB;
+    D.lampMk = k => { if (LB[k]) return; const o = LB[k] = [], occ = []; near9(k, q => { if (q != k && LB[q]) occ.push(...LB[q]); }); for (const [r, v] of PC[k] || []) { if (r[0] > 5) continue; const w = r[1], ow = r[2]; let need = 14; for (let i = 0; i < v.length - 2; i += 2) { const ax = v[i], az = v[i + 1], dx = v[i + 2] - ax, dz = v[i + 3] - az, l = Math.hypot(dx, dz); if (l < .1) continue; let s = need; for (; s < l; s += 32) for (const sd of ow ? [1] : [1, -1]) { const e = w / 2 + .9, x = ax + dx / l * s - dz / l * e * sd, z = az + dz / l * s + dx / l * e * sd; if (occ.some(q => Math.abs(q.x - x) < 12 && Math.abs(q.z - z) < 12) || D.onRoad(x, z, .4)) continue; const q = { id: lid++, x, z, dx: dz / l * sd, dz: -dx / l * sd, f: 0 }; occ.push(q); o.push(q); } need = s - l; } } };
     const G = []; const add = (g, m) => { g.applyMatrix4(m); G.push(g); }; add(new T.CylinderGeometry(.06, .11, 8.6, 7), new T.Matrix4().makeTranslation(0, 4.3, 0)); add(new T.CylinderGeometry(.045, .05, 2.3, 6), new T.Matrix4().makeRotationZ(1.35).setPosition(1.05, 8.75, 0)); add(new T.BoxGeometry(.75, .12, .3), new T.Matrix4().makeTranslation(2.3, 8.98, 0)); add(new T.CylinderGeometry(.17, .2, .9, 8), new T.Matrix4().makeTranslation(0, .45, 0));
     const g = birlash(G); const mt = mat({ color: 0x4a4d50, roughness: .5, metalness: .5 }, 'float t=step(8.85,vL.y)*step(1.9,vL.x)*step(vNW.y,-.5);EM=t*vec3(1.,.72,.40)*mix(2.,7.,nt);', { uni: TX, fd: 'uniform float nt;' });
-    const m = new T.InstancedMesh(g, mt, D.lamps.length), o = new T.Object3D(); D.lampM = m; D.lampSet = i => { const l = D.lamps[i]; o.position.set(l.x, 0, l.z); o.rotation.set(0, Math.atan2(-l.dz, l.dx), 0); if (l.f) { o.rotation.order = 'YZX'; o.rotation.set(0, l.fa, -Math.min(1.5, l.f)); } else o.rotation.order = 'XYZ'; o.updateMatrix(); m.setMatrixAt(i, o.matrix); }; D.lamps.forEach((_, i) => D.lampSet(i)); m.frustumCulled = false; m.castShadow = true; scene.add(m);
+    const m = new T.InstancedMesh(g, mt, CAP), o = new T.Object3D(); D.lampM = m; D.lampSet = l => { if (l.ix < 0) return; const i = l.ix; o.position.set(l.x, 0, l.z); o.rotation.set(0, Math.atan2(-l.dz, l.dx), 0); if (l.f) { o.rotation.order = 'YZX'; o.rotation.set(0, l.fa, -Math.min(1.5, l.f)); } else o.rotation.order = 'XYZ'; o.updateMatrix(); m.setMatrixAt(i, o.matrix); }; m.count = 0; m.frustumCulled = false; m.castShadow = true; scene.add(m);
     // nur dog'lari
     const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), q = x.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, '#fff'); q.addColorStop(.15, 'rgba(255,255,255,.55)'); q.addColorStop(.45, 'rgba(255,255,255,.12)'); q.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = q; x.fillRect(0, 0, 64, 64); D.glow = new T.CanvasTexture(c);
-    const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.Float32BufferAttribute(D.lamps.flatMap(l => [l.x + l.dx * 2.3, 8.9, l.z + l.dz * 2.3]), 3)); D.lampG = new T.Points(pg, new T.PointsMaterial({ map: D.glow, color: 0xffb060, size: 3.4, transparent: true, opacity: .5, depthWrite: false, blending: T.AdditiveBlending, fog: false })); D.lampG.frustumCulled = false; scene.add(D.lampG);
+    const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(new Float32Array(CAP * 3), 3)); D.lampG = new T.Points(pg, new T.PointsMaterial({ map: D.glow, color: 0xffb060, size: 3.4, transparent: true, opacity: .5, depthWrite: false, blending: T.AdditiveBlending, fog: false })); D.lampG.frustumCulled = false; scene.add(D.lampG);
     // tunda yerga tushgan yorug'lik
-    const lg = new T.PlaneGeometry(17, 17).rotateX(-Math.PI / 2), lm = new T.MeshBasicMaterial({ map: D.glow, color: 0xff9c4a, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, fog: false, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -16 }); const li = new T.InstancedMesh(lg, lm, D.lamps.length); D.lamps.forEach((l, i) => { o.rotation.set(0, 0, 0); o.position.set(l.x + l.dx * 2.6, .03, l.z + l.dz * 2.6); o.updateMatrix(); li.setMatrixAt(i, o.matrix); }); li.renderOrder = 7; li.frustumCulled = false; li.visible = false; scene.add(li); D.lampL = li;
+    const lg = new T.PlaneGeometry(17, 17).rotateX(-Math.PI / 2), lm = new T.MeshBasicMaterial({ map: D.glow, color: 0xff9c4a, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, fog: false, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -16 }); const li = new T.InstancedMesh(lg, lm, CAP); li.count = 0;
+    D.lampUpd = (x, z) => { for (const l of D.lamps) l.ix = -1; const c = []; for (const k in D.built) for (const l of LB[k] || []) { l.d = Math.hypot(l.x - x, l.z - z); if (l.d < 800) c.push(l); } if (c.length > CAP) { c.sort((a, b) => a.d - b.d); c.length = CAP; } D.lamps = c; const p = pg.attributes.position; c.forEach((l, i) => { l.ix = i; D.lampSet(l); p.setXYZ(i, l.x + l.dx * 2.3, l.f ? -50 : 8.9, l.z + l.dz * 2.3); o.rotation.set(0, 0, 0); o.position.set(l.x + l.dx * 2.6, l.f ? -5 : .03, l.z + l.dz * 2.6); o.updateMatrix(); li.setMatrixAt(i, o.matrix); }); m.count = li.count = c.length; pg.setDrawRange(0, c.length); p.needsUpdate = m.instanceMatrix.needsUpdate = li.instanceMatrix.needsUpdate = true; }; li.renderOrder = 7; li.frustumCulled = false; li.visible = false; scene.add(li); D.lampL = li;
   }
 
   // ===== daraxtlar =====
-  onp('15 000 daraxt ekiladi', .6); await past();
+  onp('Daraxtlar', .6); await past(); let daraxt;
   {
-    const TR = M.T, n = TR.length / 2, by = {}; const inf = new Float32Array(n * 4); for (let i = 0; i < n; i++) { const x = TR[2 * i], z = TR[2 * i + 1], s = 6.2 + 5.2 * rnd(); inf.set([x, z, s, rnd() * 6.283], i * 4); (by[ck(x, z)] || (by[ck(x, z)] = [])).push(i); } D.trees = inf; D.treeBy = by;
+    const by = {}, inf = new Float32Array(M.nt * 4); D.trees = inf; D.treeBy = by;
     // bitta daraxt modeli (balandligi 1 ga teng)
     const G = [], cards = []; const br = (a, b, r0, r1, sg = 5) => { const d = b.clone().sub(a), g = new T.CylinderGeometry(r1, r0, d.length(), sg, 1, true); g.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize())).setPosition(a.clone().add(b).multiplyScalar(.5))); G.push(g); };
     br(V(0, 0, 0), V(.01, .34, 0), .026, .018, 7); for (let i = 0; i < 5; i++) { const a = i * 1.257 + .4; br(V(.01, .30 + .02 * i, 0), V(Math.cos(a) * .2, .62, Math.sin(a) * .2), .013, .004); }
@@ -201,12 +222,49 @@ EM=lc*g*lit*mix(.55,1.5,nt)*(.35+.9*h1(c+9.))*(shop>.5?1.:mix(1.,.4,cu));C*=mix(
     const fp = [], fn = [], fu = [], fx = []; for (let k = 0; k < 2; k++) { const a = k * Math.PI / 2, b = fp.length / 3; for (const [u, v] of [[-.5, 0], [.5, 0], [.5, 1], [-.5, 1]]) { fp.push(Math.cos(a) * u, v, Math.sin(a) * u); const nn = V(Math.cos(a) * u * 1.6, v - .45, Math.sin(a) * u * 1.6).normalize(); fn.push(...nn); fu.push(u + .5, v); } fx.push(b, b + 1, b + 2, b, b + 2, b + 3); }
     const fg = new T.BufferGeometry(); fg.setAttribute('position', new T.Float32BufferAttribute(fp, 3)); fg.setAttribute('normal', new T.Float32BufferAttribute(fn, 3)); fg.setAttribute('uv', new T.Float32BufferAttribute(fu, 2)); fg.setIndex(fx);
     const NR = { value: V(0, 0, 0) }; const farM = mat({ map: rt.texture, alphaTest: .32, side: 2, roughness: .9 }, LF, { ...opt, uni: { ...opt.uni, nr: NR }, vd: opt.vd + 'uniform vec3 nr;', vm: 'vI=(instanceMatrix*vec4(0.,0.,0.,1.)).xz;if(distance(vI,nr.xy)<nr.z)transformed*=0.;' });
-    const o = new T.Object3D(); for (const k in by) { const l = by[k], m = new T.InstancedMesh(fg, farM, l.length); l.forEach((i, j) => { o.position.set(inf[i * 4], 0, inf[i * 4 + 1]); o.scale.setScalar(inf[i * 4 + 2]); o.rotation.y = inf[i * 4 + 3]; o.updateMatrix(); m.setMatrixAt(j, o.matrix); }); m.receiveShadow = true; m.computeBoundingSphere(); scene.add(m); }
+    const o = new T.Object3D(); daraxt = (k, G) => { const l = by[k]; if (!l || !l.length) return; const m = new T.InstancedMesh(fg, farM, l.length); l.forEach((i, j) => { o.position.set(inf[i * 4], 0, inf[i * 4 + 1]); o.scale.setScalar(inf[i * 4 + 2]); o.rotation.y = inf[i * 4 + 3]; o.updateMatrix(); m.setMatrixAt(j, o.matrix); }); m.receiveShadow = true; m.computeBoundingSphere(); G.add(m); };
     let lx = 1e9, lz = 1e9; D.treeUpd = (x, z, rad, force) => {
-      if (!force && Math.hypot(x - lx, z - lz) < 14) return; lx = x; lz = z; const c = []; const K = new Set(); for (const a of [-rad, 0, rad]) for (const b of [-rad, 0, rad]) K.add(ck(x + a, z + b)); for (const k of K) for (const i of by[k] || []) { const d = Math.hypot(inf[i * 4] - x, inf[i * 4 + 1] - z); if (d < rad) c.push([d, i]); } c.sort((a, b) => a[0] - b[0]); const r = c.length > NEAR ? c[NEAR][0] - .01 : rad; let q = 0; for (const [d, i] of c) { if (d >= r || q >= NEAR) break; o.position.set(inf[i * 4], 0, inf[i * 4 + 1]); o.scale.setScalar(inf[i * 4 + 2]); o.rotation.y = inf[i * 4 + 3]; o.updateMatrix(); near[0].setMatrixAt(q, o.matrix); near[1].setMatrixAt(q++, o.matrix); } near.forEach(m => { m.count = q; m.instanceMatrix.needsUpdate = true; }); NR.value.set(x, z, r);
+      if (!force && !D.treeNew && Math.hypot(x - lx, z - lz) < 14) return; D.treeNew = 0; lx = x; lz = z; const c = []; const K = new Set(); for (const a of [-rad, 0, rad]) for (const b of [-rad, 0, rad]) K.add(ck(x + a, z + b)); for (const k of K) for (const i of by[k] || []) { const d = Math.hypot(inf[i * 4] - x, inf[i * 4 + 1] - z); if (d < rad) c.push([d, i]); } c.sort((a, b) => a[0] - b[0]); const r = c.length > NEAR ? c[NEAR][0] - .01 : rad; let q = 0; for (const [d, i] of c) { if (d >= r || q >= NEAR) break; o.position.set(inf[i * 4], 0, inf[i * 4 + 1]); o.scale.setScalar(inf[i * 4 + 2]); o.rotation.y = inf[i * 4 + 3]; o.updateMatrix(); near[0].setMatrixAt(q, o.matrix); near[1].setMatrixAt(q++, o.matrix); } near.forEach(m => { m.count = q; m.instanceMatrix.needsUpdate = true; }); NR.value.set(x, z, r);
     };
   }
   onp('Teleminora va mehmonxona', .7); await past(); belgilar(scene, TX);
+
+  // ===== bo'laklab yuklash: faqat o'yinchi atrofidagi shahar xotirada turadi =====
+  const HD = D.HD = {}, RAD = lite ? 620 : 1000; D.built = {}; D.ver = 0; let off = {}, acc = 0; for (const k in M.rg) { off[k] = acc; acc += M.rg[k]; }
+  const hk = k => { const a = k % NX, b = (k - a) / NX; return Math.floor(a / RC) + '_' + Math.floor(b / RC); };
+  async function hudud(q) {
+    const H = HD[q] = { ok: 0, B: {}, S: {}, F: {} }, [i, j] = q.split('_').map(Number), ox = X0 + i * M.rs, oz = Z0 + j * M.rs; Object.assign(H, { ox, oz }); if (M.rg[q] === undefined) { H.ok = 1; return; }
+    let d; for (let t = 0; t < 4 && !d; t++) try { const r = await fetch(`sh/h_${q}.json`); if (r.ok) d = await r.json(); } catch { } finally { if (!d) await new Promise(r => setTimeout(r, 900)); }
+    if (HD[q] != H) return; if (!d) { delete HD[q]; return; }
+    for (const b of d.B) (H.B[b[0]] || (H.B[b[0]] = [])).push(b); for (const n of 'SF') for (const r of d[n]) (H[n][r[0]] || (H[n][r[0]] = [])).push([r[1] / 10, und(r, 2, ox, oz)]);
+    let x = 0, z = 0, e = off[q]; for (let t = 0; t < d.T.length; t += 2, e++) { x += d.T[t]; z += d.T[t + 1]; const X = ox + x / 5, Z = oz + z / 5, k = ck(X, Z), r = Math.abs(Math.sin(X * 12.9898 + Z * 78.233) * 43758.5453) % 1; D.trees.set([X, Z, 5.8 + 5.4 * r, r * 977 % 6.283], e * 4); (D.treeBy[k] || (D.treeBy[k] = [])).push(e); }
+    H.ok = 1; const t = await tex(`sh/h_${q}.jpg`, false); if (HD[q] != H) { t.dispose(); return; } t.wrapS = t.wrapT = T.ClampToEdgeWrapping; H.t = t;
+    const m = H.m = new T.Mesh(new T.PlaneGeometry(M.rs, M.rs, 3, 3).rotateX(-Math.PI / 2).translate(ox + M.rs / 2, 0, oz + M.rs / 2), yerM(t, ox, oz, M.rs, M.rs, 1)); L(m, 1);
+    const c = document.createElement('canvas'); c.width = c.height = 640; const y = c.getContext('2d', { willReadFrequently: true }); if (t.image) { y.drawImage(t.image, 0, 0, 640, 640); const I = y.getImageData(0, 0, 640, 640); H.w = new Uint8Array(409600); for (let a = 0; a < 409600; a++) H.w[a] = I.data[a * 4 + 2] > 150 && I.data[a * 4 + 1] < 130 ? 1 : 0; D.rang(I.data); y.putImageData(I, 0, 0); H.c = c; } D.ver++;
+  }
+  D.rang = q => { for (let j = 0; j < q.length; j += 4) { const o = q[j + 2] > 130 ? [58, 116, 158] : q[j + 1] > 120 ? [66, 92, 62] : q[j] > 120 ? [92, 84, 88] : [59, 52, 64]; q[j] = o[0]; q[j + 1] = o[1]; q[j + 2] = o[2]; } };
+  D.ground = ground;
+  D.water = (x, z) => { const H = HD[Math.floor((x - X0) / M.rs) + '_' + Math.floor((z - Z0) / M.rs)]; return !!(H && H.w && H.w[Math.floor((x - H.ox) / M.rs * 640) + 640 * Math.floor((z - H.oz) / M.rs * 640)]); };
+  const bdec = (H, b) => { if (!b.v) { const v = [b[1] / 10, b[2] / 10, b[3]]; for (let i = 4; i < b.length; i++) v.push(und(b[i], 0, H.ox, H.oz)); b.v = v; } return b.v; };
+  D.bino = k => { const H = HD[hk(k)]; return H && H.ok ? (H.B[k] || []).map(b => bdec(H, b)) : []; }; D.kichik = (k, n) => { const H = HD[hk(k)]; return H && H.ok ? H[n][k] || [] : []; };
+  function qur(k) {
+    const G = new T.Group(); G.matrixAutoUpdate = false; const P = PC[k] || [], add = (o, m, r) => { if (o.x.length) { const q = new T.Mesh(geo(o), m); q.renderOrder = r; q.receiveShadow = true; G.add(q); } };
+    let o = lenta(); for (const [r, v, s, l, a, b] of P) ribbon(o, v, r[1] + SW * 2, 0, a, b, s, l); add(o, mYol, 2);
+    o = lenta(); for (const [w, v] of D.kichik(k, 'F')) ribbon(o, v, Math.max(2.4, w), 0, true, true); add(o, mYol, 3);
+    o = lenta(); for (const [w, v] of D.kichik(k, 'S')) ribbon(o, v, w, 0, true, true); for (const [r, v, s, l, a, b] of P) if (r[0] > 4) ribbon(o, v, r[1], r[2], a, b, s, l); add(o, mRoad, 4);
+    o = lenta(); for (const [r, v, s, l, a, b] of P) if (r[0] <= 4) ribbon(o, v, r[1], r[2], a, b, s, l); add(o, mRoad, 5);
+    yozuv(binolar(k, D.bino(k), G), G); daraxt(k, G); D.lampMk(k); D.built[k] = G; scene.add(G);
+  }
+  const sok = k => { const G = D.built[k]; if (!G) return; scene.remove(G); G.traverse(m => { if (m.isInstancedMesh) m.dispose(); else if (m.geometry) m.geometry.dispose(); }); delete D.built[k]; delete D.solid[k]; delete SGm[k]; D.drop && D.drop(k); };
+  let wx = 1e9, wz = 1e9, want = [], dirty = 0, dT = 0;
+  const cd = (k, x, z) => Math.hypot(X0 + (k % NX + .5) * CH - x, Z0 + (Math.floor(k / NX) + .5) * CH - z);
+  /** har kadrda: kerakli hududlarni so'rash, eng ko'pi n ta bo'lak qurish */
+  D.stream = (x, z, n = 1, t = 0) => {
+    if (Math.hypot(x - wx, z - wz) > 45) { wx = x; wz = z; want = []; const a = Math.floor((x - X0) / CH), b = Math.floor((z - Z0) / CH), r = Math.ceil(RAD / CH); for (let i = Math.max(0, a - r); i <= Math.min(NX - 1, a + r); i++) for (let j = Math.max(0, b - r); j <= Math.min(NZ - 1, b + r); j++) { const k = i + NX * j; if (cd(k, x, z) < RAD) want.push(k); } want.sort((p, q) => cd(p, x, z) - cd(q, x, z)); for (const k in D.built) if (cd(+k, x, z) > RAD + 300) { sok(+k); dirty = 1; } for (const q in HD) { const H = HD[q]; if (Math.hypot(H.ox + M.rs / 2 - x, H.oz + M.rs / 2 - z) > 4600) { if (H.m) { scene.remove(H.m); H.m.geometry.dispose(); H.m.material.dispose(); H.t.dispose(); } delete HD[q]; const [i, j] = q.split('_').map(Number); for (let u = 0; u < RC; u++) for (let v = 0; v < RC; v++) delete D.treeBy[i * RC + u + NX * (j * RC + v)]; } } }
+    let c = 0; for (const k of want) { if (D.built[k]) continue; const q = hk(k); if (!HD[q]) hudud(q); if (!HD[q].ok) continue; if (c++ >= n) break; qur(k); dirty = 1; D.ver++; }
+    if (dirty && t >= dT) { dirty = 0; dT = t + .6; D.farUpd(x, z); D.lampUpd(x, z); D.treeNew = 1; }
+  };
+  D.left = (x, z, r = 260) => want.filter(k => !D.built[k] && cd(k, x, z) < r).length + (Math.hypot(x - wx, z - wz) > 200 ? 1 : 0);
   return D;
 }
 

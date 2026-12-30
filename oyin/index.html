@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Toshkent ko‘chalari</title>
-<meta name="claude:search" content="Browser 3D open-world driving game set on the real streets of central Tashkent at dusk. The player drives and walks around the city, takes taxi passengers, races to the TV tower, delivers bread and escapes the police. Warm sunset city view, minimap, speedometer, wanted stars. Also known as: Toshkent o‘yini, ochiq dunyo o‘yini, GTA-like city game, shahar mashina simulyatori.">
+<meta name="claude:search" content="Browser 3D open-world driving game set on the real streets of the whole city of Tashkent at dusk. The player drives and walks around the city, takes taxi passengers, races to the TV tower, delivers bread and escapes the police. Warm sunset city view, minimap, speedometer, wanted stars. Also known as: Toshkent o‘yini, ochiq dunyo o‘yini, GTA-like city game, shahar mashina simulyatori.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;700&family=Unbounded:wght@800&display=swap">
 <link rel="stylesheet" href="uslub.css">
@@ -28,7 +28,7 @@
     <button data-k="KeyF" class="ha">KIRISH</button><button data-k="KeyT" class="tx">TAKSI</button><button data-k="KeyM" class="xr">XARITA</button><button data-k="KeyH" class="m sg">SIGNAL</button><button data-k="KeyC" class="km">KAMERA</button>
   </div>
 </div>
-<div id="xarita" hidden><canvas></canvas><p>Xaritani bosing — yo‘l ko‘rsatiladi. <button id="xy">Yopish</button></p></div>
+<div id="xarita" hidden><canvas></canvas><div id="xz"><button id="xk" aria-label="Kattalashtirish">+</button><button id="xm" aria-label="Kichraytirish">−</button></div><div id="xt"><span id="xi">Suring, kattalashtiring. Joyni bosib tanlang.</span><span id="xp" hidden><b id="xn"></b><button id="xg">Yo‘l ko‘rsat</button><button id="xb">Shu yerga ko‘chish</button></span><button id="xy">Yopish</button></div></div>
 <main id="bosh">
   <div class="ich">
     <h1>Toshkent ko‘chalari</h1>
@@ -41,7 +41,7 @@
     <dl id="tug">
       <div><dt>W A S D</dt><dd>haydash, yurish</dd></div><div><dt>F</dt><dd>mashinaga kirish, chiqish</dd></div><div><dt>Probel</dt><dd>qo‘l tormozi, sakrash</dd></div><div><dt>Shift</dt><dd>yugurish</dd></div><div><dt>T</dt><dd>taksi ishi</dd></div><div><dt>M</dt><dd>xarita</dd></div><div><dt>H · R · C</dt><dd>signal, radio, kamera</dd></div><div><dt>N</dt><dd>kecha va oqshom</dd></div><div><dt>Esc</dt><dd>pauza</dd></div>
     </dl>
-    <details><summary>Manbalar</summary><p>Xarita: © OpenStreetMap contributors (ODbL). Mashinalar: “Chevrolet Spark M300” va “Daewoo Matiz M300”, iMasterProX, Sketchfab (CC BY 4.0, soddalashtirilgan); “Car Concept”, Eric Chadwick va Darmstadt Graphics Group, Khronos glTF (CC BY 4.0, soddalashtirilgan). Yuzalar, osmon va barglar: Poly Haven (CC0). Odamlar: MakeHuman (CC0), harakatlar: Mixamo. Texnologiya: three.js, Jolt Physics, Recast Navigation, meshoptimizer (MIT). Bu mustaqil havaskor o‘yin, hech bir kompaniya bilan bog‘liq emas.</p></details>
+    <details><summary>Manbalar</summary><p>Xarita: © OpenStreetMap contributors, Overture Maps Foundation (ODbL), Microsoft ML Buildings. Mashinalar (Sketchfab, CC BY 4.0, soddalashtirilgan va shakli o‘zgartirilgan): “Chevrolet Damas”, own.guest; “Daewoo - Nexia\Cielo”, SevKa; “Chevrolet Malibu Premier 2022”, Type_S; “2009 Chevrolet Aveo”, creativelion (Gentra uchun); “Chevrolet Cruze 2011”, alexnazario63 (Cobalt uchun); “Chevrolet Aveo Sonic 2012”, _the.render.box_ (Spark uchun); “Citroen C1”, 3DDomino (Matiz uchun); “Old Car - VAZ 2107”, prephonat; “Car Concept”, Eric Chadwick va Darmstadt Graphics Group, Khronos glTF. Motor tovushlari (freesound.org, CC0): Chippy569, AlexanderChe, craigsmith, jackthemurray. Yuzalar, osmon va barglar: Poly Haven (CC0). Odamlar: MakeHuman (CC0), harakatlar: Mixamo. Texnologiya: three.js, Jolt Physics, Recast Navigation, meshoptimizer (MIT). Bu mustaqil havaskor o‘yin, hech bir kompaniya bilan bog‘liq emas.</p></details>
   </div>
 </main>
 <script type="module" src="oyin.js"></script>
