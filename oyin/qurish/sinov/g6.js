@@ -1,0 +1,2 @@
+await p.click('#start');await ev(`__o.W.play=false`);console.log(await ev(`(()=>{const o=__o,R=[];for(const [k,s] of [[[],3],[['ShiftLeft'],3]]){o.K.KeyW=true;for(const q of k)o.K[q]=true;sim(1);const x=o.me.x,z=o.me.z,f=o.me.ph;sim(s);const d=hy(o.me.x-x,o.me.z-z);R.push((d/s).toFixed(2)+' m/s, qadam '+(d/(o.me.ph-f)).toFixed(2)+' m, daq '+Math.round((o.me.ph-f)*2/s*60)+', ogish '+o.me.lp.toFixed(3));o.K.KeyW=o.K.ShiftLeft=false;sim(.8);R.push('toxtash '+o.me.sp.toFixed(2))}
+o.press('KeyG');sim(.6);R.push('havoga musht ok '+(o.me.mu&&o.me.mu.h));return R.join(' | ')})()`));

@@ -1,0 +1,3 @@
+const fs=require('fs');await p.click('#start');await ev(`__o.W.play=false`);
+const r=await ev(`(()=>{const o=__o,out=[];const M=o.MO,x=o.me.x+3,z=o.me.z+4,ry=o.W.own.ry;const f=[Math.sin(ry),Math.cos(ry)],s=[f[1],-f[0]];
+for(const [sp,k] of [[1.6,'a'],[6,'a'],[1.4,'d']])for(const v of [0,1]){o.draw(1/60);M.manBegin();for(let i=0;i<8;i++){const d=(i-3.5)*1.05;const X=v?x+s[0]*d:x+f[0]*d,Z=v?z+s[1]*d:z+f[1]*d;M.man(k,X,0,Z,ry,i/8,sp,0)}M.manEnd();const q=o.cam,D=v?f:s;q.position.set(x+D[0]*7.4,1.1,z+D[1]*7.4);q.lookAt(x,.95,z);q.fov=40;q.updateProjectionMatrix();q.updateMatrixWorld();o.R.render(o.S,q);out.push(o.R.domElement.toDataURL('image/jpeg',.88))}return out})()`);r.forEach((u,i)=>fs.writeFileSync('g_y'+i+'.jpg',Buffer.from(u.split(',')[1],'base64')));

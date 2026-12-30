@@ -1,0 +1,4 @@
+const fs=require('fs');await p.click('#start');await ev(`__o.W.play=false`);
+const r=await ev(`(()=>{const o=__o,out=[];const M=o.MO,x=o.me.x+6,z=o.me.z+9,ry=o.W.own.ry;const f=[Math.sin(ry),Math.cos(ry)],s=[f[1],-f[0]];
+const rows=[['mu1',[0,.16,.3,.4,.5,.7]],['teg',[.1,.25,.4,.6,.8,.95]],['yiq',[.1,.28,.45,.62,.8,1]],['sak',[0,.5,1,0,.5,1]]];
+for(const [k,U] of rows){o.draw(1/60);M.manBegin();U.forEach((u,i)=>{const d=(i-2.5)*1.55;const X=x+s[0]*d,Z=z+s[1]*d;if(k=='yiq')M.man('b',X,0,Z,ry+Math.PI/2,0,0,0,u);else M.man('a',X,0,Z,ry+Math.PI/2+(k=='sak'&&i>2?-1.5:0),0,0,0,0,{k,u,m:1})});M.manEnd();const q=o.cam;q.position.set(x+f[0]*7,1.3,z+f[1]*7);q.lookAt(x,.8,z);q.fov=42;q.updateProjectionMatrix();q.updateMatrixWorld();o.R.render(o.S,q);out.push(o.R.domElement.toDataURL('image/jpeg',.88))}return out})()`);r.forEach((u,i)=>fs.writeFileSync('g_k'+i+'.jpg',Buffer.from(u.split(',')[1],'base64')));

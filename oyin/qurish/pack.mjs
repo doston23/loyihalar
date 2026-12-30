@@ -16,6 +16,6 @@ function go(f,lods){const A={};for(const k in I[f])A[k]=rd(f,k);let n=A.p.length
   if(k=='j')D.a[k]=['u1',w,1,...enc(c,u)];else{const[z,m]=f32(c);D.a[k]=['i2',w,m,...enc(z,u)]}}
  D.i=Buffer.from(E.encodeIndexSequence(new Uint8Array(all.buffer),all.length,4)).toString('base64');D.ic=all.length;for(const k of['jp','rb'])if(A[k])D[k]=[...A[k]].map(v=>+v.toFixed(5));out[f]=D;console.log(f,'nuqta',u,'uchburchak',(A.i?A.i.length:I[f].p[1][0])/3,'->',L.map(l=>l.length/3).join(' / '))}
 for(const k of ['damas','nexia','malibu','gentra','cobalt','spark','matiz','jiguli']){go(k,[[k=='jiguli'?20000:30000,.02]]);go(k+'_o',[[1500,.02]]);go(k+'_f',[[6500,.05],[1100,.4,1]]);go(k+'_g',[[2200,.04],[420,.2],[64,1,1]])}
-go('sport',[[26000,.02],[1600,.3,1]]);go('sport_g',[[2600,.05],[90,1,1]]);
+go('sport',[[26000,.02],[1600,.3,1]]);go('sport_g',[[4200,.03],[120,1,1]]);
 for(const c of 'abcdem')go('odam_'+c,[[c=='a'?9000:4200,.04],[900,.5,1]]);
 fs.writeFileSync('../web/modellar.json',JSON.stringify(out));console.log((fs.statSync('../web/modellar.json').size/1e6).toFixed(2),'MB')

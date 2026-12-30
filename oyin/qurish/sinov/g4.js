@@ -1,0 +1,7 @@
+const fs=require('fs');await p.click('#start');await p.waitForTimeout(3500);await ev(`__o.W.play=false`);
+const r=await ev(`(()=>{const o=__o,out=[],W=o.W;const c=W.peds.filter(q=>q.on&&!q.fly);let b=null,bd=1e9;for(const q of c){const d=Math.hypot(q.x-o.me.x,q.z-o.me.z);if(d<bd){bd=d;b=q}}
+o.me.x=b.x+Math.sin(b.ry)*1.3;o.me.z=b.z+Math.cos(b.ry)*1.3;o.F.man.set(o.me.x,.05,o.me.z);o.me.ry=b.ry+Math.PI+.4;W.play=true;const L=[];const snap=()=>{o.G.free=3;o.G.yaw=o.me.ry+1.7;o.G.pit=.05;for(let i=0;i<4;i++)o.draw(.05);out.push(o.R.domElement.toDataURL('image/jpeg',.88))};
+o.G.yaw=o.me.ry+1.7;for(let h=0;h<3;h++){o.press('KeyG');for(let i=0;i<13;i++)o.sim(1/60);snap();for(let i=0;i<22;i++)o.sim(1/60);L.push('hp '+b.hp+' teg '+(+(b.teg||0)).toFixed(2)+' fly '+!!b.fly+' yulduz '+W.stars+' masofa '+Math.hypot(b.x-o.me.x,b.z-o.me.z).toFixed(2));if(h==0)snap()}
+for(let i=0;i<50;i++)o.sim(1/60);snap();window._b=b;console.log(L.join(' | '));return out})()`);r.forEach((u,i)=>fs.writeFileSync('g_u'+i+'.jpg',Buffer.from(u.split(',')[1],'base64')));
+// real vaqtda turib ketish va sakrab ko'chmaslik
+console.log(await p.evaluate(()=>new Promise(k=>{const b=window._b,o=__o;let mx=0,x=b.x,z=b.z,t=performance.now(),lie=0,m=0;const T=setInterval(()=>{const d=Math.hypot(b.x-x,b.z-z);mx=Math.max(mx,d);x=b.x;z=b.z;lie=Math.max(lie,b.lie);if(performance.now()-t>17000){clearInterval(T);k('eng katta siljish/100ms '+mx.toFixed(2)+' lie max '+lie.toFixed(2)+' hozir '+b.lie+' fly '+!!b.fly+' sp '+b.sp.toFixed(1))}},100)})));

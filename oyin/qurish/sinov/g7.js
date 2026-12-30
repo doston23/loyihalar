@@ -1,0 +1,4 @@
+await p.click('#start');await p.waitForTimeout(3000);await ev(`__o.W.play=true`);
+await ev(`(()=>{const o=__o,W=o.W;o.press('KeyG');o.sim(1/60);console.log('havoga musht '+!!o.me.mu);for(let i=0;i<80;i++)o.sim(1/60);let b=null,bd=1e9;for(const q of W.peds){const d=Math.hypot(q.x-o.me.x,q.z-o.me.z);if(q.on&&d<bd){bd=d;b=q}}o.me.x=b.x+1.2;o.me.z=b.z;o.F.man.set(o.me.x,.05,o.me.z);o.me.ry=-1.57;for(let h=0;h<3;h++){o.press('KeyG');for(let i=0;i<36;i++)o.sim(1/60)}window._b=b;window._m=0;window._x=[b.x,b.z];W.play=false})()`);
+for(let k=0;k<100;k++){await ev(`(()=>{__o.W.play=true;for(let i=0;i<6;i++){__o.sim(1/60);const b=_b;_m=Math.max(_m,Math.hypot(b.x-_x[0],b.z-_x[1]));_x=[b.x,b.z]}__o.W.play=false})()`);await p.waitForTimeout(25)}
+console.log(await p.evaluate(()=>`turdi ${!_b.fly} lie ${_b.lie} tezlik ${_b.sp.toFixed(1)} kadrda eng katta siljish ${_m.toFixed(3)} m`));
