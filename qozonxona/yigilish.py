@@ -39,7 +39,7 @@ def grid(step,w):
     for i in(0,1):v=n.math('ABSOLUTE',n.math('SUBTRACT',n.math('FRACT',n.math('DIVIDE',s.outputs[i],step)),.5));g=n.math('GREATER_THAN',v,.5-w/step);r=n.math('MAXIMUM',r,g) if i else g
     return r
 g=n.math('ADD',n.math('MULTIPLY',grid(.25,.004),.3),grid(1.25,.007))
-n.p(Base_Color=n.mix(bp.outputs[0],rgb('83888d'),rgb('0c2233')),Roughness=n.math('ADD',.5,n.math('MULTIPLY',n.noise(1.2,6),.12)),Specular_IOR_Level=.35,Emission_Color=n.mix(g,rgb('0a2a40'),rgb('2f7ba3')),Emission_Strength=n.math('MULTIPLY',bp.outputs[0],.3));FLR=n.end()
+n.p(Base_Color=n.mix(bp.outputs[0],rgb('868b92'),rgb('0c2233')),Roughness=n.math('ADD',.5,n.math('MULTIPLY',n.noise(1.2,6),.12)),Specular_IOR_Level=.35,Emission_Color=n.mix(g,rgb('0a2a40'),rgb('2f7ba3')),Emission_Strength=n.math('MULTIPLY',bp.outputs[0],.3));FLR=n.end()
 m=B('yer');m.box(FLR,120,120,.1,0,0,GZ-.05);m.end()
 # --- qismlar: (obyekt, boshlanish, davomiylik, siljish, burilish, markaz)
 PARTS=[];rr=random.Random(11)
@@ -86,50 +86,67 @@ for a,x in enumerate(PX):
         if b in(1,3) and a in(0,3):
             z=h+.02;m.box(FRG,.02,.13,.3,x+(-.05 if a==0 else .05),y,z+.02);m.lathe(FRG,[(.03,-.01),(.065,-.01),(.065,.01),(.03,.01),(.03,-.01)],MX.Translation((x+(-.05 if a==0 else .05),y,z+.2))@AX['X'],24)
         part(m,4.3+a*.18+b*.1,.8,fly((x-2.5)*1.4,(y-3)*.5,3),spin(.9))
-for a,x in enumerate(PX):bar(FRG,(x,0,roofz(x)-.07),(x,D,roofz(x)-.07),.1,.1,5.4+a*.1,.8,fly((x-2.5)*1.5,0,3))
+for a,x in enumerate(PX):bar(FRG,(x,0,roofz(x)-.07),(x,D,roofz(x)-.07),.1,.1,17.0+a*.125,.8,fly((x-2.5)*1.5,0,3))
 for a,x in enumerate((.05,W-.05)):bar(FRG,(x,.1,1.25),(x,D-.1,1.25),.05,.06,5.7+a*.1,.7,fly((x-2.5)*2,0,.5))
 bar(FRG,(.1,D-.05,1.25),(W-.1,D-.05,1.25),.05,.06,5.8,.7,fly(0,5,.5))
 for k in range(8):
     y=.05+k*(D-.1)/7
-    for a,(x0,x1) in enumerate(((.05,2.44),(2.56,W-.05))):bar(FRG,(x0,y,roofz(x0)-.05),(x1,y,roofz(x1)-.05),.05,.06,6.0+k*.1+a*.07,.7,fly(-3+a*6,0,2.6))
-for a,x in enumerate((1.25,3.75)):bar(FRG,(x,.05,roofz(x)-.05),(x,D-.05,roofz(x)-.05),.05,.05,6.8+a*.1,.6,fly(0,-3,3))
+    for a,(x0,x1) in enumerate(((.05,2.44),(2.56,W-.05))):bar(FRG,(x0,y,roofz(x0)-.05),(x1,y,roofz(x1)-.05),.05,.06,17.4+k*.125+a*.06,.7,fly(-3+a*6,0,2.6))
+for a,x in enumerate((1.25,3.75)):bar(FRG,(x,.05,roofz(x)-.05),(x,D-.05,roofz(x)-.05),.05,.05,18.5+a*.125,.6,fly(0,-3,3))
 # 3) qozonlar: to'q sariq qoplama, qora old eshik va tutun qutisi
 FL=[];QZ=[(.86,2.86,6.1,1.52,1.78,.46),(3.26,3.36,5.7,1.25,1.42,.4)]  # o'q x, old y, orqa y, eni, balandligi, mo'ri diametri
 im=bpy.data.images.load(HERE+'/logo.png');lm=bpy.data.materials.new('logo');lm.use_nodes=True;t_=lm.node_tree;p_=next(n for n in t_.nodes if n.type=='BSDF_PRINCIPLED');ti=t_.nodes.new('ShaderNodeTexImage');ti.image=im;t_.links.new(ti.outputs[0],p_.inputs['Base Color']);t_.links.new(ti.outputs[1],p_.inputs['Alpha']);p_.inputs['Roughness'].default_value=.3
-def boiler(q,t):
-    x,y0,y1,w,h,df=q;m=B('qozon');a,b=y0+.42,y1-.52;zc=.06+h/2
-    m.box(BLB,w-.16,y1-y0-.1,.1,x,(y0+y1)/2,.07);m.box(ORG,w,b-a,h-.06,x,(a+b)/2,zc+.03);m.box(BLB,w-.1,b-a+.06,.03,x,(a+b)/2,h+.075)
-    for y in(a+(b-a)*.5,):m.box(BLB,w+.004,.006,h-.08,x,y,zc+.03)
-    m.box(BLB,w-.1,.5,h-.1,x,b+.24,zc)          # orqa tutun qutisi
-    m.box(BLB,w-.12,.24,h-.12,x,a-.1,zc);m.box(BLB,w-.02,.12,h-.02,x,a-.28,zc) # old eshik
+INNER=[]   # qozon ichi: qoplama yopilgach yashiriladi
+def boiler(q,L):   # tag -> o't quvuri -> halqalar -> tutun quvurlari -> qoplama -> eshik -> boltlar; L: birinchi qism tushishi
+    x,y0,y1,w,h,df=q;a,b=y0+.42,y1-.52;zc=.06+h/2;yc=(a+b)/2;P=lambda m,l,off,rot=(0,0,0),bev=.006:part(m,l-.6,.8,off,rot,bev);IN=lambda *k,**e:INNER.append(P(*k,**e));zo=.62*h/1.78+.1;R_=w*.37
+    m=B('qozon-tag');m.box(BLB,w-.16,y1-y0-.1,.1,x,(y0+y1)/2,.07);[m.box(BLK,w-.2,.08,.12,x,y,.17) for y in np.linspace(a+.15,b-.15,4)];P(m,L,(0,-5,1.5))
+    m=B('ot-quvur');m.lathe(MET,[(R_*.72,0),(R_*.72,b-a-.1),(R_*.66,b-a-.1),(R_*.66,0),(R_*.72,0)],MX.Translation((x,a+.05,zo))@AX['Y'],48);IN(m,L+.25,(0,-6,.6),(0,2.5,0))
+    n_=9
+    for j in range(n_):
+        y=a+.12+j*(b-a-.24)/(n_-1);m=B('halqa');mt=BRS if j%3==1 else CST;m.lathe(mt,[(R_*.76,-.03),(R_*1.02,-.03),(R_*1.06,0),(R_*1.02,.03),(R_*.76,.03),(R_*.76,-.03)],MX.Translation((x,y,zo))@AX['Y'],52)
+        for u in np.linspace(0,2*math.pi,18,endpoint=False):m.lathe(MET,[(.0001,-.042),(.02,-.042),(.02,.042),(.0001,.042)],MX.Translation((x+R_*.9*math.cos(u),y,zo+R_*.9*math.sin(u)))@AX['Y'],8)
+        sg=1 if (j%2==0)==(x<2.5) else -1;IN(m,L+.5+j*.125,(sg*rr.uniform(2.2,3.6),-rr.uniform(3,5.5),rr.uniform(.8,3)),(rr.uniform(-2.5,2.5),0,rr.uniform(-2.5,2.5)),bev=.002)
+    for g in range(4):
+        m=B('tutun-quvur')
+        for c_ in range(7):px=x-w*.36+w*.72*c_/6;pz=zo+R_*1.12+.09+g*.1;m.tube(BRS if g==1 else MET,(px,a,pz),(px,b,pz),.034,k=16) if pz<h-.02 else None
+        if m.v:IN(m,L+1.625+g*.125,(0,-6.5,.5+g*.3))
+    for sx,l in((1,2.0),(-1,2.125)):
+        m=B('qoplama');m.box(ORG,.05,b-a,h-.06,x+sx*(w/2-.025),yc,zc+.03);m.box(BLB,.052,.006,h-.08,x+sx*(w/2-.022),a+(b-a)*.5,zc+.03);m.box(CAB,.012,.2,.14,x+sx*(w/2+.005),a+.25,h-.2);P(m,L+l,(sx*3.2 if (sx>0)==(x>2.5) else 0,-3 if (sx>0)==(x>2.5) else -7,1.5),(0,sx*.6,0))
+        me=bpy.data.meshes.new('belgi');s_=h*.2;c=V((x+sx*(w/2+.004),a+(b-a)*.27,zc+.12));me.from_pydata([(0,-sx*s_,-s_),(0,sx*s_,-s_),(0,sx*s_,s_),(0,-sx*s_,s_)],[],[(0,1,2,3)]);uv=me.uv_layers.new()
+        for l_,u_ in enumerate(((0,0),(1,0),(1,1),(0,1))):uv.data[l_].uv=u_
+        me.materials.append(lm);o=bpy.data.objects.new('belgi',me);col.objects.link(o);o.location=c;PARTS.append((o,L+2.65,.8,V((sx*2.5,-1,1)),(0,0,2),c))
+    m=B('qoplama');m.box(ORG,w,b-a,.05,x,yc,h+.035);m.box(BLB,w-.1,b-a+.06,.03,x,yc,h+.075)
+    for y in(a+.12,b-.12):m.lathe(BLK,[(.045,-.015),(.1,-.015),(.1,.015),(.045,.015),(.045,-.015)],MX.Translation((x,y,h+.16))@AX['Y'],24);m.box(BLK,.2,.03,.06,x,y,h+.09)
+    P(m,L+2.25,(0,-5.5,1.2),(.5,0,0))
+    m=B('tutun-quti');m.box(BLB,w-.1,.5,h-.1,x,b+.24,zc);m.lathe(BLK,[(df/2+.05,-.02),(df/2+.05,.03),(df/2-.01,.03)],MX.Translation((x,b+.49,h*.7))@AX['Y'],40);m.lathe(WHT,[(.0001,0),(df/2,0),(df/2,.02),(.0001,.02)],MX.Translation((x,b+.49,h*.26+.06))@AX['Y']@MX.Scale(.55,4),32);P(m,L+2.25,(0,5,1.5),(0,0,.8),.012)
+    m=B('qozon-eshik');m.box(BLB,w-.12,.24,h-.12,x,a-.1,zc);m.box(BLB,w-.02,.12,h-.02,x,a-.28,zc)
     for sx in(-1,1):
         for z in(.3,.72):m.box(BLK,.09,.2,.16,x+sx*(w/2-.02),a-.2,z*h+.06);m.tube(CHR,(x+sx*(w/2-.02),a-.32,z*h+.06),(x+sx*(w/2-.02),a-.02,z*h+.06),.018)
-    m.lathe(BLK,[(df/2+.05,-.02),(df/2+.05,.03),(df/2-.01,.03)],MX.Translation((x,b+.49,h*.7))@AX['Y'],40);m.lathe(WHT,[(.0001,0),(df/2,0),(df/2,.02),(.0001,.02)],MX.Translation((x,b+.49,h*.26+.06))@AX['Y']@MX.Scale(.55,4),32)
-    for y in(a+.12,b-.12):m.lathe(BLK,[(.045,-.015),(.1,-.015),(.1,.015),(.045,.015),(.045,-.015)],MX.Translation((x,y,h+.16))@AX['Y'],24);m.box(BLK,.2,.03,.06,x,y,h+.09)
-    m.box(CAB,.012,.2,.14,x+w/2+.005,a+.25,h-.2);m.box(CAB,.012,.2,.14,x-w/2-.005,a+.25,h-.2)
-    part(m,t,1.2,(3.2 if x>2 else -3.6,0,0) if 0 else (0,-7.5,.05),(0,0,0),.012)
-    for sx in(1,-1):  # firma belgisi yon qoplamada
-        me=bpy.data.meshes.new('belgi');s_=h*.2;X_=x+sx*(w/2+.004);c=V((X_,a+(b-a)*.27,zc+.12));me.from_pydata([(0,-sx*s_,-s_),(0,sx*s_,-s_),(0,sx*s_,s_),(0,-sx*s_,s_)],[],[(0,1,2,3)]);uv=me.uv_layers.new()
-        for l_,u_ in enumerate(((0,0),(1,0),(1,1),(0,1))):uv.data[l_].uv=u_
-        me.materials.append(lm);o=bpy.data.objects.new('belgi',me);col.objects.link(o);o.location=c;PARTS.append((o,t,1.2,V((0,-7.5,.05)),(0,0,0),c))
+    P(m,L+2.5,(0,-5,1.4),(-.7,0,.6),.012)
+    for g in range(4):   # eshik boltlari
+        m=B('bolt');sx=-1 if g%2 else 1
+        for z in np.linspace(.14,.86,5):zz=(z*.5+(.5 if g>1 else 0))*h*.94+.09;m.lathe(CHR,[(.0001,.0),(.03,0),(.03,-.028),(.0001,-.034)],MX.Translation((x+sx*(w/2-.07),a-.34,zz))@AX['Y'],6)
+        P(m,L+2.625+g*.125,(sx*.8,-3,.5),(0,4,0),0)
     zf=.62*h/1.78+.1;r0=.26*w/1.52;l0=(b-a)*.72
     for r,l,cc,st in((r0,l0,'ff4a08',2.2),(r0*.72,l0*.84,'ff8416',7),(r0*.45,l0*.34,'4f9dff',9)):
         mm=emis('olov',cc,st);mm.node_tree.nodes.new('ShaderNodeValue');T_=mm.node_tree;o_=next(n for n in T_.nodes if n.type=='OUTPUT_MATERIAL');em=o_.inputs[0].links[0].from_socket;ly=T_.nodes.new('ShaderNodeLayerWeight');ly.inputs[0].default_value=.35;tr_=T_.nodes.new('ShaderNodeBsdfTransparent');mi=T_.nodes.new('ShaderNodeMixShader');T_.links.new(ly.outputs[1],mi.inputs[0]);T_.links.new(em,mi.inputs[1]);T_.links.new(tr_.outputs[0],mi.inputs[2]);T_.links.new(mi.outputs[0],o_.inputs[0])
         m=B('olov');m.lathe(mm,[(.0001,0)]+[(r*(math.sin(math.pi*min(1,.14+u*.86))**.7)*(1+.07*math.sin(u*19+r*40))+.001,u*l) for u in np.linspace(0,1,30)],MX.Translation((0,0,0))@AX['Y'],36);o=m.end();o.location=(x,a-.1,zf);o.visible_shadow=False;FL.append(o)
     for u in(.25,.6):l=bpy.data.lights.new('ol','POINT');l.color=(1,.42,.12);l.shadow_soft_size=.25;o=bpy.data.objects.new('ol',l);col.objects.link(o);o.location=(x,a+(b-a)*u,zf+.25);o['e']=130*w/1.5;FL.append(o)
-for q,t in zip(QZ,(7.9,8.6)):boiler(q,t)
+for q,t in zip(QZ,(6.5,6.625)):boiler(q,t)
 # 4) gaz gorelkalari: flanes, quyma bo'yin, kulrang halqa, qizil baraban, qora dvigatel
 def burner(q,t,s_):
     x,y0,_,w,h,_=q;zf=.62*h/1.78+.1;M=MX.Translation((x,y0+.08,zf))@MX.Rotation(math.pi/2,4,'X')@MX.Scale(s_,4);m=B('gorelka');bx=lambda mt,a,b,c,p:m.add(mt,[M@(V(p)+V((i_*a/2,j_*b/2,k_*c/2))) for k_ in(-1,1) for j_ in(-1,1) for i_ in(-1,1)],[(0,2,3,1),(4,5,7,6),(0,1,5,4),(2,6,7,3),(0,4,6,2),(1,3,7,5)])
     bx(CST,.44,.44,.03,(0,0,.035));bx(GAS,.47,.47,.012,(0,0,.016));m.lathe(CST,[(.17,.05),(.15,.1),(.15,.24),(.2,.3),(.2,.34)],M,40)
+    part(m,t-.35,.9,(-.6,-3.4,1.2),(0,2.4,.6),.004);m=B('gorelka-baraban');bx=lambda mt,a,b,c,p:m.add(mt,[M@(V(p)+V((i_*a/2,j_*b/2,k_*c/2))) for k_ in(-1,1) for j_ in(-1,1) for i_ in(-1,1)],[(0,2,3,1),(4,5,7,6),(0,1,5,4),(2,6,7,3),(0,4,6,2),(1,3,7,5)])
     m.lathe(CST,[(.0001,.33),(.3,.33),(.33,.36),(.33,.44),(.3,.47)],M@MX.Translation((0,-.02,0)),56);m.lathe(BRR,[(.29,.46),(.29,.78),(.27,.86),(.2,.9),(.0001,.905)],M@MX.Translation((0,-.02,0)),56)
     for k in range(6):m.lathe(BLK,[(.292,.52+k*.035),(.296,.522+k*.035),(.296,.53+k*.035),(.292,.532+k*.035)],M@MX.Translation((0,-.02,0)),56)
+    part(m,t,.9,(.7,-3.8,.9),(0,2.6,.5),.004);m=B('gorelka-motor')
     bx(BLK,.26,.02,.3,(0,.27,.64));bx(SCR,.1,.006,.06,(-.04,.283,.7));m.lathe(LEDG,[(.0001,.004),(.012,.004)],M@MX.Translation((.06,.282,.7))@MX.Rotation(-math.pi/2,4,'X'),12)
     M2=M@MX.Translation((-.3,-.16,.3))@MX.Rotation(0,4,'Y');m.lathe(BLK,[(.0001,.0),(.1,0),(.1,.3),(.08,.33),(.0001,.33)],M2,32)
     for k in range(10):m.lathe(BLK,[(.1,.03+k*.026),(.112,.032+k*.026),(.112,.04+k*.026),(.1,.042+k*.026)],M2,32)
     bx(CAB,.13,.1,.12,(-.12,.2,.2));m.tube(BRS,M@V((.12,.1,.19)),M@V((.36,.1,.19)),.05*s_,k=20)
-    part(m,t,.9,(.6,-3.6,.9),(0,1.2,.4),.006);return M@V((.36,.1,.19))
-G0=[burner(q,t,s_) for q,t,s_ in zip(QZ,(10.0,10.5),(1.05,.92))]
+    part(m,t+.25,.9,(-1.6,-3,1.4),(1.2,0,1.6),.004);return M@V((.36,.1,.19))
+G0=[burner(q,t,s_) for q,t,s_ in zip(QZ,(9.85,10.35),(1.05,.92))]
 # 5) gaz: katta sariq kollektor va har gorelkaga tushuvchi yo'l
 YG,ZG=1.575,2.12
 m=B('gaz-koll');m.tube(GAS,(-.22,YG,ZG),(4.35,YG,ZG),.13,k=40);m.lathe(GAS,[(.13,0),(.11,.05),(.06,.075),(.0001,.08)],MX.Translation((4.35,YG,ZG))@AX['X'],36);flg(m,GAS,(-.2,YG,ZG),'X',.18)
@@ -229,11 +246,11 @@ for k in range(7):
         y0,y1=-.2+k*(D+.4)/7,-.2+(k+1)*(D+.4)/7;rz=lambda x:RG-(RG-EV)*abs(x-W/2)/(W/2);m=B('tom');st=[]
         for j in range(4):y=y0+j*(y1-y0)/4;s_=(y1-y0)/4;st+=[(y+.002,.1),(y+s_*.6,.1),(y+s_*.7,.135),(y+s_*.9,.135)]
         st.append((y1-.002,.1));m.add(RFT,[V((x,y,rz(x)+z)) for y,z in st for x in(x0,x1)],[(2*i,2*i+1,2*i+3,2*i+2) for i in range(len(st)-1)])
-        c=[V((x,y,rz(x)+z)) for z in(.0,.098) for y in(y0+.002,y1-.002) for x in(x0,x1)];m.add(WOL,c,[(4,5,7,6),(0,1,5,4),(2,6,7,3)]);m.add(TRM,c,[(0,4,6,2)] if a==0 else [(1,3,7,5)]);m.add(INP,[p-V((0,0,.003)) for p in c[:4]],[(0,2,3,1)]);part(m,22.9+k*.1+a*.05,.75,(-2+4*a,0,3.4),(0,.5-a,0),0,lambda p:p.y)
+        c=[V((x,y,rz(x)+z)) for z in(.0,.098) for y in(y0+.002,y1-.002) for x in(x0,x1)];m.add(WOL,c,[(4,5,7,6),(0,1,5,4),(2,6,7,3)]);m.add(TRM,c,[(0,4,6,2)] if a==0 else [(1,3,7,5)]);m.add(INP,[p-V((0,0,.003)) for p in c[:4]],[(0,2,3,1)]);part(m,22.55+k*.1+a*.05,.75,(-2+4*a,0,3.4),(0,.5-a,0),0,lambda p:p.y)
 m=B('konyok');[m.prism(TRM,[(x0,RG+.12-(RG-EV)/2.5*.2+.02),(W/2,RG+.16),(x1,RG+.12-(RG-EV)/2.5*.2+.02),(W/2,RG+.14)],-.22,D+.22) for x0,x1 in((W/2-.2,W/2+.2),)]
 for y in(-.21,D+.21):
     for x0,x1 in((-.25,W/2),(W/2,W+.25)):m.add(TRM,[V((x,y+d_,roofz(x)+z)) for d_ in(-.012,.012) for x in(x0,x1) for z in(-.06,.13)],[(0,2,3,1),(4,5,7,6),(1,3,7,5),(0,4,6,2)])
-part(m,23.8,.6,(0,0,3),(0,0,0),0)
+part(m,23.55,.6,(0,0,3),(0,0,0),0)
 # --- chizma: haqiqiy plan (MTU-3000.11.EP) polga chiziladi
 m=B('chizma');U=[];ZL=GZ+.012
 def wire(pts,t,r=.011,d=.5):
@@ -268,13 +285,36 @@ for s_,x,y,a,z in(('2500',1.25,-.38,0,.24),('2500',3.75,-.38,0,.24),('5000',2.5,
 def area(p,sz,e,c,to):
     l=bpy.data.lights.new('a','AREA');l.shape='RECTANGLE';l.size,l.size_y=sz;l.energy=e;l.color=c;o=bpy.data.objects.new('a',l);col.objects.link(o);o.location=p;o.rotation_euler=(V(to)-V(p)).to_track_quat('-Z','Y').to_euler();o.visible_camera=False;return o,e
 C0=V((2.5,3.2,.9));LG=[area((2,-3.5,9.5),(7,4),1150,(1,.97,.93),C0),area((10.5,8.5,5.5),(1.6,7),800,(.62,.8,1),C0),area((-7.5,8,5),(1.4,7),620,(.7,.85,1),C0),area((8.5,-7,3.4),(6,3),420,(1,.93,.85),C0),area((-6.5,-6,3.2),(6,3),380,(1,.95,.88),C0)]
-sp=bpy.data.lights.new('sp','SPOT');sp.spot_size=math.radians(68);sp.spot_blend=1;sp.shadow_soft_size=1;so=bpy.data.objects.new('sp',sp);col.objects.link(so);so.location=(3,1,14);so.rotation_euler=(C0-so.location).to_track_quat('-Z','Y').to_euler();LG.append((so,3600))
+sp=bpy.data.lights.new('sp','SPOT');sp.spot_size=math.radians(50);sp.spot_blend=1;sp.shadow_soft_size=.45;so=bpy.data.objects.new('sp',sp);col.objects.link(so);so.location=(3,1,14);so.rotation_euler=(C0-so.location).to_track_quat('-Z','Y').to_euler();LG.append((so,9000))
 w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;t=w.node_tree;t.nodes.clear();q_=t.nodes.new;lp=q_('ShaderNodeLightPath');tc=q_('ShaderNodeTexCoord');sx=q_('ShaderNodeSeparateXYZ');mr=q_('ShaderNodeMapRange');mr.inputs[1].default_value=-.2;mr.inputs[2].default_value=1;mr.inputs[3].default_value=.1;mr.inputs[4].default_value=.7
 a=q_('ShaderNodeBackground');a.inputs[0].default_value=(.8,.9,1,1);b=q_('ShaderNodeBackground');b.inputs[0].default_value=rgb('0b0e12');b.inputs[1].default_value=.42;mx=q_('ShaderNodeMixShader');ow=q_('ShaderNodeOutputWorld');K=t.links.new
 K(tc.outputs['Generated'],sx.inputs[0]);K(sx.outputs[2],mr.inputs[0]);K(mr.outputs[0],a.inputs[1]);K(lp.outputs['Is Glossy Ray'],mx.inputs[0]);K(b.outputs[0],mx.inputs[1]);K(a.outputs[0],mx.inputs[2]);K(mx.outputs[0],ow.inputs[0])
+HEAVY={'gorelka-baraban','gaz-koll','qizil','kulrang','kollektor','nasos','filtr','bak','suv','shkaf','mori-yol','mori-asos','konyok','eshik'}
+WARM=('gorelka','qozon','qoplama','gaz','mori','olov','tutun-quti')
+q_=[]
+for o,t0,d,off,rot,c in PARTS:
+    nm=o.name.split('.')[0];g=.25 if nm in HEAVY else .125;L=round((t0+d*.75)/g)*g;q_.append((o,L,1.35,off,rot,c,nm,(1,.16,.07) if nm.startswith(WARM) else (.22,.72,1)))
+PARTS=q_;INN={o.name for o in INNER}
+def path(k):   # 1: uzoqda, 0: joyida
+    if k<.68:u=k/.68;return .24+.76*(1-u)**2.2
+    u=(k-.68)/.32;return .24*(1-u**2.6)
+for mt in list(bpy.data.materials):   # joyiga tushganda chaqnash: kuchi obyekt rangida
+    t=mt.node_tree;o=next((n for n in t.nodes if n.type=='OUTPUT_MATERIAL'),None) if t else None
+    if not o or not o.inputs[0].links or mt.name.split('.')[0] in('studiya','chizma','chizma-yozuv','olov','ekran','led','led2'):continue
+    src=o.inputs[0].links[0].from_socket;q=t.nodes.new;K=t.links.new;oi=q('ShaderNodeObjectInfo');lw=q('ShaderNodeLayerWeight');lw.inputs[0].default_value=.4
+    def M_(op,*k):
+        n_=q('ShaderNodeMath');n_.operation=op
+        for i_,v in enumerate(k):
+            if isinstance(v,(int,float)):n_.inputs[i_].default_value=v
+            else:K(v,n_.inputs[i_])
+        return n_.outputs[0]
+    tc_=q('ShaderNodeTexCoord');sx_=q('ShaderNodeSeparateXYZ');K(tc_.outputs['Generated'],sx_.inputs[0]);a_,b_,c_=[M_('ABSOLUTE',M_('MULTIPLY_ADD',sx_.outputs[i_],2,-1)) for i_ in range(3)]
+    sec=M_('SUBTRACT',M_('ADD',M_('ADD',a_,b_),c_),M_('ADD',M_('MAXIMUM',M_('MAXIMUM',a_,b_),c_),M_('MINIMUM',M_('MINIMUM',a_,b_),c_)))   # quti qirralari
+    eg=M_('POWER',M_('MAXIMUM',M_('MULTIPLY_ADD',sec,12,-11),0),2);tot=M_('ADD',M_('ADD',M_('MULTIPLY',eg,9),M_('MULTIPLY',lw.outputs[1],.7)),.05);ml=tot.node
+    em=q('ShaderNodeEmission');ad=q('ShaderNodeAddShader');K(lw.outputs[1],ml.inputs[0]);K(ml.outputs[0],em.inputs[1]);K(oi.outputs['Color'],em.inputs[0]);K(src,ad.inputs[0]);K(em.outputs[0],ad.inputs[1]);K(ad.outputs[0],o.inputs[0])
 # --- kamera: (soniya, azimut, balandlik burchagi, masofa, nishon)
 TP=(-90,88.5,16.8,(2.25,2.75,0))
-CAMK=[(0,)+TP,(1.9,-90,87,16.4,(2.3,2.75,0)),(4.2,-72,52,15.5,(2.4,3.2,.6)),(7,-52,36,15.2,(2.5,3.1,1)),(9.6,-62,30,12.5,(2.4,3,.9)),(11.0,-63,20,5.9,(2.75,2.2,1.0)),(12.6,-66,23,7.2,(2.5,2.2,1.2)),(14.2,-56,32,11.5,(3,2.6,1.3)),(16.2,-66,24,8.2,(3.2,1.6,1.1)),(18.2,-84,30,13.5,(2.5,3,1.4)),(20.2,-66,24,17,(2.5,3.9,2.4)),(23.2,-124,22,17.5,(2.4,3.9,2.1)),(25.0,-138,17,17.2,(2.3,4.1,1.9)),(27.8,-146,18,16.0,(2.2,4.35,1.7)),(30.4,)+TP,(31.5,)+TP]
+CAMK=[(0,)+TP,(1.9,-90,87,16.4,(2.3,2.75,0)),(4.2,-72,52,15.5,(2.4,3.2,.6)),(6.0,-58,44,13.8,(2.5,3.3,.8)),(7.6,-64,42,9.4,(2.2,4.1,.8)),(9.2,-72,32,9.2,(2.2,3.4,.9)),(10.9,-84,19,6.6,(2.1,2.2,1.0)),(12.6,-72,23,7.4,(2.4,2.2,1.2)),(14.2,-56,32,11.5,(3,2.6,1.3)),(16.2,-66,24,8.2,(3.2,1.6,1.1)),(18.2,-84,30,13.5,(2.5,3,1.4)),(20.2,-66,24,17,(2.5,3.9,2.4)),(23.2,-124,22,17.5,(2.4,3.9,2.1)),(25.0,-138,17,17.2,(2.3,4.1,1.9)),(27.8,-146,18,16.0,(2.2,4.35,1.7)),(30.4,)+TP,(31.5,)+TP]
 def camera(t):
     i=max(0,min(len(CAMK)-2,sum(t>=k[0] for k in CAMK)-1));K=[CAMK[max(0,min(len(CAMK)-1,i+j))] for j in(-1,0,1,2)];h=K[2][0]-K[1][0];u=clamp((t-K[1][0])/h)
     P0,P1,P2,P3=[np.array((k[1],k[2],k[3],*k[4]),float) for k in K];m1=(P2-P0)/max(1e-6,K[2][0]-K[0][0])*h;m2=(P3-P1)/max(1e-6,K[3][0]-K[1][0])*h
@@ -285,12 +325,13 @@ def camera(t):
 cd.lens=36*1750/1080;cd.shift_x=0;cd.shift_y=-.05;cd.dof.aperture_fstop=5.6
 def pose(f0):
     t=f0/FPS
-    for o,t0,d,off,rot,c in PARTS:
-        o.animation_data_clear();o.hide_render=t<t0-.02 or t>30.25 or bool(os.environ.get('FAQAT_CHIZMA'))
+    for o,L,d,off,rot,c,nm,gc in PARTS:
+        o.animation_data_clear();o.hide_render=t<L-d or t>30.25 or (o.name in INN and t>10.6) or bool(os.environ.get('FAQAT_CHIZMA'))
         if o.hide_render:continue
-        for f in((f0-1,f0,f0+1) if t<t0+d+.1 else(f0,)):
-            e=(1-clamp((f/FPS-t0)/d))**2.4;o.location=c+off*e;o.rotation_euler=[r*e for r in rot]
-            if t<t0+d+.1:o.keyframe_insert('location',frame=f);o.keyframe_insert('rotation_euler',frame=f)
+        mv=t<L+.06;g=math.exp(-(t-L)*6.5) if t>=L-.001 else 0;g=0 if g<.02 else g*1.5;o.color=(gc[0]*g,gc[1]*g,gc[2]*g,1)
+        for f in((f0-1,f0,f0+1) if mv else(f0,)):
+            e=path(clamp((f/FPS-L+d)/d));o.location=c+off*e;o.rotation_euler=[r*e for r in rot]
+            if mv:o.keyframe_insert('location',frame=f);o.keyframe_insert('rotation_euler',frame=f)
     cam.animation_data_clear();pe=None
     for f in(f0-1,f0,f0+1):
         p,e,d=camera(f/FPS)
@@ -301,19 +342,19 @@ def pose(f0):
     for s_,v in BPV:s_.default_value=v*(.35+.65*b)
     WT.outputs[0].default_value=t+.25 if t<20 else 2.4;WO.outputs[0].default_value=wv;wo_.hide_render=wv<.02
     for i,o in enumerate(TX):o.hide_render=wv<.6 or t<1.1+i*.06
-    x=ease(clamp((t-24.9)/.9))*(1-ease(clamp((t-28.6)/.7)));fl=clamp((t-25.6)/.16)*(1-ease(clamp((t-28.8)/.6)));fk=1+.1*math.sin(t*31)+.07*math.sin(t*53)
+    x=ease(clamp((t-24.9)/.9))*(1-ease(clamp((t-28.6)/.7)));fl=clamp((t-25.5)/.12)*(1-ease(clamp((t-28.8)/.6)));fk=1+.1*math.sin(t*31)+.07*math.sin(t*53)
     for v,k in XR:v.outputs[0].default_value=x*k
     for i,o in enumerate(FL):
         o.hide_render=fl<=0
         if o.type=='LIGHT':o.data.energy=o['e']*fl*fk
         else:k=1+.05*math.sin(t*37+i*2);o.scale=(k,1+.06*math.sin(t*29+i),k)
     ov.outputs[0].default_value=fl*1.4
-    for o,e in LG:o.data.energy=e*(1-.6*b)*(1-.5*x)
+    for o,e in LG:o.data.energy=e*(1-.6*b)*(1-.5*x)*(1 if e>5000 else .62)
     sc.frame_set(f0)
 r=sc.render;r.engine='CYCLES';c=sc.cycles;c.device='CPU';c.samples=int(A[3]);r.resolution_x,r.resolution_y=1080,1920;r.resolution_percentage=int(A[2]);c.use_adaptive_sampling=True;c.adaptive_threshold=E_('ATH','.04');c.use_denoising=True;c.denoiser='OPENIMAGEDENOISE';c.max_bounces=5;c.diffuse_bounces=int(E_('DB','2'));c.glossy_bounces=3;c.transparent_max_bounces=32;c.sample_clamp_indirect=3;c.caustics_reflective=c.caustics_refractive=False;r.use_persistent_data=True
 r.use_motion_blur=not os.environ.get('XIRASIZ');r.motion_blur_shutter=.5;sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast';sc.view_settings.exposure=E_('EXP','0');r.image_settings.file_format='PNG'
 if os.environ.get('VAQT'):  # ovoz uchun: har qism qachon joyiga tushadi
-    import json;json.dump([[round(t+d*.75,3),o.name.split('.')[0],round(o.location.x,2),round(o.dimensions.length,2)] for o,t,d,*_ in PARTS],open(os.environ['VAQT'],'w'));sys.exit()
+    import json;json.dump([[p[1],p[6],round(p[5].x,2),round(p[0].dimensions.length,2)] for p in PARTS],open(os.environ['VAQT'],'w'));sys.exit()
 for a in A[4].split(','):
     a=a.split('-')
     for i in range(int(a[0]),int(a[-1])+1):
