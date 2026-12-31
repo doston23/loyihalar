@@ -2,7 +2,8 @@
 import sys,math
 Dq='/tmp/claude-0/s/154332433481/scratchpad/qor/'
 s=open(Dq+'sahna.py').read().replace("bpy.ops.render.render(write_still=True)","").replace("N=1500;","N=1100;").replace("'b_LOD0'","'c_LOD0'")
-sys.argv=['sahna.py','old','1080','1920','96'];exec(s)
+KUL='kulrang' in sys.argv
+sys.argv=['sahna.py','old','1080','1920','96']+(['g'] if KUL else []);exec(s)
 # kamera: 12 s, old burchakdan faraga yaqinlashib boradi
 sc.render.fps=24;sc.frame_start=1;sc.frame_end=288
 nish=bpy.data.objects.new('nishon',None);sc.collection.objects.link(nish);co.rotation_euler=(0,0,0)
@@ -31,6 +32,14 @@ for a in list(bpy.data.images):
 sc.render.compositor_device='GPU'
 for q in bpy.data.meshes:
     if 'Col' in q.color_attributes:q.color_attributes.remove(q.color_attributes['Col'])
+if KUL:  # butunlay rangsiz: hamma narsa bitta neytral kulrang
+    g.links.new(rl.outputs[0],ou.inputs[0]);bg.inputs[0].default_value=(.3,.3,.3,1)
+    inp(c0:=bpy.data.materials['loy'].node_tree.nodes['Principled BSDF'],Base_Color=(.2,.2,.2,1))
+    for o in sc.objects:
+        if o.type=='MESH':
+            for i in range(len(o.data.materials)):o.data.materials[i]=bpy.data.materials['loy']
+    for m in bpy.data.materials:m.diffuse_color=(.4,.4,.4,1)
+    sc.view_settings.look='None';sc.view_settings.exposure=.4
 bpy.ops.outliner.orphans_purge(do_recursive=True);bpy.ops.file.pack_all()
 print('rasm',[(a.name,*a.size,a.packed_file.size>>10 if a.packed_file else 'YOQ') for a in bpy.data.images])
-bpy.ops.wm.save_as_mainfile(filepath=Dq+'Spark_qorli_ormon.blend',compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=Dq+('Spark_kulrang.blend' if KUL else 'Spark_qorli_ormon.blend'),compress=True)
