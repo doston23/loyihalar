@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage();await p.goto('file://'+__dirname+'/pdf/p.html');await p.evaluate(()=>document.fonts.ready);
+console.log(await p.evaluate(()=>[...document.querySelectorAll('section')].map((s,i)=>{const f=s.querySelector('footer'),l=s.querySelector('.pr,pre,.how p:last-of-type');return f&&l?i+':'+Math.round(f.getBoundingClientRect().top-l.getBoundingClientRect().bottom):i+':-'}).join(' ')));
+await p.pdf({path:'pdf/Raketa_10_prompt_doston.visuals.pdf',width:'540px',height:'960px',printBackground:true,preferCSSPageSize:true});await b.close()})()
