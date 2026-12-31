@@ -1,18 +1,5 @@
-"Raketa yasa" dedim, Claude quti berdi 😅
+Komentga RAKETA deb yozing, 10 ta tayyor promptni yuboraman 🚀
 
-Keyin 10 ta so'z bilan aniq aytdim. Natija: kosmodrom, olov, tutun va orbitaga chiqish.
-
-1. High-poly model
-2. Metal shader
-3. Launch pad
-4. Volumetric light
-5. Fire simulation
-6. Smoke simulation
-7. Camera shake
-8. Tracking shot
-9. Atmosphere shader
-10. Mission HUD
-
-10 ta tayyor prompt kerakmi? Izohga RAKETA deb yozing, yuboraman 🚀
+"Raketa yasa" dedim, Claude quti berdi 😅 10 ta so'z qo'shdim, raketa orbitaga chiqdi.
 
 #claude #threejs #suniyintellekt #ai #dostonvisuals
