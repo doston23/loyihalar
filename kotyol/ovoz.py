@@ -18,11 +18,11 @@ for t, k in d['tovush']:
 t = np.arange(N)/SR
 def bump(c, w): return np.exp(-((t-c)/w)**2)
 wn = g.normal(size=N); wh = lp(wn, 700)-lp(wn, 120); wh /= wh.std()
-for c, w, v in ((2.9,.25,.05),(6.7,.3,.06),(11.9,.25,.05),(14.4,.3,.07),(19.5,.3,.05),(22.9,.25,.07),(26.5,.3,.06),(28.7,.3,.06),(32.8,.3,.08),(33.4,.35,.14),(37.95,.3,.14)): L += (wh*bump(c, w)*v)[:, None]
-fire = lp(g.normal(size=N), 160); fire /= fire.std(); env = np.interp(t, [33, 34.2, 37.7, 38.3, d['T']-.6, d['T']], [0, 1, 1, .55, .75, .3])
+for c in d['shuv']: L += (wh*bump(c, .3)*.07)[:, None]
+fire = lp(g.normal(size=N), 160); fire /= fire.std(); env = np.interp(t, [*d['olov'], d['T']-.6, d['T']], [0, 1, 1, .55, .75, .3])
 fire = fire*(1+.35*np.sin(2*np.pi*3.1*t)*np.sin(2*np.pi*1.3*t))*.17+.07*np.sin(2*np.pi*52*t)
 cr = np.zeros(N)
-for c in g.uniform(33.6, d['T']-.1, 260): i = int(c*SR); n = 700; cr[i:i+n] += (g.normal(size=n)*np.exp(-np.arange(n)/90)*g.uniform(.05, .28))[:max(0, N-i)]
+for c in g.uniform(d['olov'][0], d['T']-.1, 160): i = int(c*SR); n = 700; cr[i:i+n] += (g.normal(size=n)*np.exp(-np.arange(n)/90)*g.uniform(.05, .28))[:max(0, N-i)]
 L += ((fire+cr)*env)[:, None]
 L = np.tanh(L*1.35); L *= .89/np.abs(L).max()
 w = wave.open(sys.argv[2], 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((L*32767).astype('<i2').tobytes()); w.close()
