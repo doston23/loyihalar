@@ -61,7 +61,7 @@ def Af(n):
 X=lambda s:rd(B+f'S/{s}.jpg')
 CUT=[K[i]-.06 for i in range(6,11)]
 def film(f):  # yakuniy harakatli kadrlar 72..277
-    f=min(f,277);q='bir' if f<144 else 'faraa' if f<192 else 'orqa';lo={'bir':72,'faraa':144,'orqa':192}[q]
+    f=min(f,307);q='bir' if f<144 else 'faraa' if f<192 else 'orqa';lo={'bir':72,'faraa':144,'orqa':192}[q]
     if NAM:f=lo+(f-lo)//4*4
     return rd(VD+f'{q}_{f:04d}.jpg')
 def asos(n):
