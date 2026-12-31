@@ -36,22 +36,26 @@ def qorla(m,lo,hi,sc1,dona=0.,kuch=1.,yon=0.):
         z=nd(t,'ShaderNodeSeparateXYZ');t.links.new(P,z.inputs[0]);q=mth(t,'MULTIPLY',ramp(t,z.outputs[2],.42,.1),ramp(t,noise(t,P,22,8,.8),.5,.6));f=mth(t,'MAXIMUM',f,mth(t,'MULTIPLY',q,yon))
     b=qor_bsdf(t,g);mx=nd(t,'ShaderNodeMixShader');t.links.new(f,mx.inputs[0]);t.links.new(old,mx.inputs[1]);t.links.new(b.outputs[0],mx.inputs[2]);t.links.new(mx.outputs[0],out.inputs[0])
 # ---------- mashina
-bpy.ops.import_scene.gltf(filepath=D+'../mod/aveo12.glb');s=4.04/7827;CAR=[]
+bpy.ops.import_scene.gltf(filepath=D+'../sk/u2013.glb');s=.001;CAR=[]
 for o in list(sc.objects):
     if o.type=='MESH':
-        m=o.matrix_world.copy();o.parent=None;o.matrix_world=Matrix.Translation((0,0,-.035))@Matrix.Scale(s,4)@Matrix.Translation((-117,130,103))@m;CAR.append(o)
+        m=o.matrix_world.copy();o.parent=None;o.matrix_world=Matrix.Translation((-.0075,0,.7467-.035))@Matrix.Scale(s,4)@Matrix.Rotation(math.pi/2,4,'Z')@m;CAR.append(o)
 M={m.name:m for m in bpy.data.materials}
 def P(n):return next(x for x in M[n].node_tree.nodes if x.type=='BSDF_PRINCIPLED')
 if not GREY:
-    b=P('body');inp(b,Base_Color=(.002,.0024,.0036,1),Metallic=0,Roughness=.4,Coat_Weight=1,Coat_Roughness=.025,Coat_IOR=1.6)
+    b=P('body');inp(b,Base_Color=(.002,.0024,.0036,1),Metallic=0,Roughness=.4,Coat_Weight=1,Coat_Roughness=.025,Coat_IOR=1.45)
     t=M['body'].node_tree;g=nd(t,'ShaderNodeNewGeometry');bu=nd(t,'ShaderNodeBump');inp(bu,Strength=.12,Distance=.002);v=nd(t,'ShaderNodeTexVoronoi');inp(v,Scale=140);t.links.new(g.outputs['Position'],v.inputs['Vector']);t.links.new(ramp(t,v.outputs['Distance'],.34,.12),bu.inputs['Height']);t.links.new(bu.outputs[0],b.inputs['Coat Normal'])
     inp(P('black'),Base_Color=(.012,.012,.013,1),Roughness=.5);inp(P('black_m'),Base_Color=(.012,.012,.014,1),Roughness=.45)
     inp(P('chrome'),Base_Color=(.75,.76,.78,1),Metallic=1,Roughness=.1);inp(P('silver'),Base_Color=(.2,.205,.215,1),Metallic=1,Roughness=.27)
     inp(P('gold'),Base_Color=(.75,.45,.08,1),Metallic=1,Roughness=.2);inp(P('material'),Base_Color=(.018,.018,.019,1),Roughness=.72);inp(P('plate'),Base_Color=(.8,.8,.8,1),Roughness=.4)
-    inp(P('r_glass'),Base_Color=(.5,.005,.005,1),Roughness=.08,Alpha=1,Emission_Color=(1,.02,.01,1),Emission_Strength=1.2);inp(P('refract'),Emission_Color=(1,.96,.88,1),Emission_Strength=5)
-    for n,a in(('glass',.12),('d_gass',.72)):
+    inp(P('r_glass'),Base_Color=(.5,.005,.005,1),Roughness=.08,Alpha=1,Emission_Color=(1,.02,.01,1),Emission_Strength=1.2);inp(P('material_15'),Base_Color=(.03,.03,.033,1),Roughness=.8);inp(P('o_glass'),Base_Color=(.7,.25,.01,1),Roughness=.1);inp(P('stripes'),Base_Color=(.8,.8,.8,1),Roughness=.2)
+    for q in('dash','door','stwheel'):
+        t=M[q].node_tree;b=P(q)
+        for l in list(b.inputs['Base Color'].links):t.links.remove(l)
+        inp(b,Base_Color=(.03,.03,.033,1),Roughness=.7)
+    for n,a in(('glass',.12),('d_glass',.6)):
         t=M[n].node_tree;out=next(x for x in t.nodes if x.type=='OUTPUT_MATERIAL');tr=nd(t,'ShaderNodeBsdfTransparent');c=1-a;tr.inputs[0].default_value=(c,c,c*1.02,1);gl=nd(t,'ShaderNodeBsdfGlossy');gl.inputs['Roughness'].default_value=.015;fr=nd(t,'ShaderNodeFresnel');fr.inputs[0].default_value=1.5;mx=nd(t,'ShaderNodeMixShader');t.links.new(mth(t,'ADD',fr.outputs[0],.03),mx.inputs[0]);t.links.new(tr.outputs[0],mx.inputs[1]);t.links.new(gl.outputs[0],mx.inputs[2]);t.links.new(mx.outputs[0],out.inputs[0])
-    qorla(M['body'],.9,.985,2.3,.55,1,.6);qorla(M['black_m'],.75,.95,4,.5,.9,.6);qorla(M['material'],.6,.9,9,.0,.5,.85);qorla(M['silver'],.5,.9,14,.0,.4,.35);qorla(M['chrome'],.7,.95,6,.35,.8,.3);qorla(M['d_gass'],.35,.75,2.6,.75,.75);qorla(M['glass'],.75,.95,5,.25,.4)
+    qorla(M['body'],.93,.992,2.3,.4,.9,.5);qorla(M['black_m'],.75,.95,4,.5,.9,.6);qorla(M['material'],.6,.9,9,.0,.5,.85);qorla(M['silver'],.5,.9,14,.0,.4,.35);qorla(M['chrome'],.7,.95,6,.35,.8,.3);qorla(M['d_glass'],.35,.75,2.6,.6,.42);qorla(M['glass'],.75,.95,5,.25,.4)
 # ---------- qorli yer: notekis to'r, g'ildirak izlari, uyum
 def fbm(x,y,f,o,seed):
     r=np.random.default_rng(seed);z=np.zeros_like(x);a=1.
@@ -70,11 +74,11 @@ yd=np.abs(gy);base=.16*fbm(gx,gy,.35,4,1)+.05*fbm(gx,gy,1.7,4,2)+.55*sm(yd,2.6,6
 flat=1-sm(yd,1.1,2.3);base=base*(1-.8*flat);det=(tx(gx,gy,1.9)-.5)*.10+(tx(gy*1.3+.4,gx*1.3,3.1)-.5)*.09+.018*fbm(gx,gy,9,4,5)
 # iz: mashina ortida ikkita, oldinda bitta eski yo'l izi
 wob=.05*fbm(gx,gx*0,.25,2,8);TR=np.zeros_like(gx);tread=np.zeros_like(gx)
-for y0 in(.755,-.755):
-    q=np.abs(gy-y0-wob*sm(gx,2.2,5));k=(1-sm(q,.10,.135))*sm(gx,-1.32,-1.22);r=np.exp(-((q-.19)/.05)**2)*sm(gx,-1.45,-1.2);TR=np.maximum(TR,k);det+=r*(.03+.05*np.maximum(fbm(gx,gy,14,3,6),-.1));tread+=k*np.where(((gx*1+np.abs(gy-y0)*.8)/.045)%1<.5,.012,0)
+for y0 in(.671,-.671):
+    q=np.abs(gy-y0-wob*sm(gx,2.2,5));k=(1-sm(q,.10,.135))*sm(gx,-1.2,-1.1);r=np.exp(-((q-.19)/.05)**2)*sm(gx,-1.33,-1.08);TR=np.maximum(TR,k);det+=r*(.03+.05*np.maximum(fbm(gx,gy,14,3,6),-.1));tread+=k*np.where(((gx*1+np.abs(gy-y0)*.8)/.045)%1<.5,.012,0)
 h=base+det;h=h*(1-TR*.85)+TR*(-.075+tread)
 # mashina tagida qor balandroq turmasin
-u=(1-sm(np.abs(gx),1.9,2.35))*(1-sm(yd,.86,1.05))*(1-TR);h=np.minimum(h,h*(1-u)+u*.02)
+u=(1-sm(np.abs(gx),1.72,2.1))*(1-sm(yd,.8,1.0))*(1-TR);h=np.minimum(h,h*(1-u)+u*.02)
 # poyabzal izlari
 r=np.random.default_rng(3)
 for i in range(26):
@@ -104,8 +108,8 @@ if not GREY:
         x=random.uniform(-60,62);y=random.choice((-1,1))*random.uniform(5,34)
         if -9<x<12 and abs(y)<8.5:continue
         qoy(F(random.choice(('a_LOD1','b_LOD1','c_LOD1'))),x,y,hz(x,y)-.3,random.random()*6.28,random.uniform(.6,1.15))
-    for i in range(9):
-        x,y=random.uniform(-3,5),random.choice((-1,1))*random.uniform(1.3,3.4);qoy(list(Bt.values())[i%3],x,y,hz(x,y)+.01,random.random()*6.28,random.uniform(.25,.7),1.57)
+    for i in range(7):
+        x,y=random.uniform(2,8),random.choice((-1,1))*random.uniform(2.6,4.2);qoy(list(Bt.values())[i%3],x,y,hz(x,y)+.01,random.random()*6.28,random.uniform(.25,.7),1.57)
     # uchayotgan qor zarralari
     me=bpy.data.meshes.new('z');import bmesh;bm=bmesh.new();bmesh.ops.create_icosphere(bm,subdivisions=1,radius=1);bm.to_mesh(me);bm.free();me.materials.append(bpy.data.materials['qor_yer']);z=bpy.data.objects.new('z',me)
     for i in range(700):q=qoy(z,random.uniform(-6.5,6),random.uniform(-4,4),random.uniform(.1,4),0,random.uniform(.0018,.005))
@@ -113,7 +117,7 @@ else:
     c=bpy.data.materials.new('loy');c.use_nodes=True;inp(c.node_tree.nodes['Principled BSDF'],Base_Color=(.12,.12,.125,1),Roughness=.55)
     for o in CAR+[yer]:
         for i in range(len(o.data.materials)):
-            if o is yer or o.data.materials[i].name not in('glass','d_gass'):o.data.materials[i]=c
+            if o is yer or o.data.materials[i].name not in('glass','d_glass'):o.data.materials[i]=c
 # ---------- yorug'lik
 w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;t=w.node_tree;bg=t.nodes['Background']
 if GREY:bg.inputs[0].default_value=(.16,.16,.17,1);bg.inputs[1].default_value=1.
@@ -123,13 +127,15 @@ def quyosh(az,el,kuch,rang,bur):
     l=bpy.data.lights.new('s','SUN');l.energy=kuch;l.color=rang;l.angle=math.radians(bur);o=bpy.data.objects.new('s',l);sc.collection.objects.link(o);d=Vector((math.cos(az)*math.cos(el),math.sin(az)*math.cos(el),math.sin(el)));o.rotation_euler=d.to_track_quat('Z','Y').to_euler()
 quyosh(math.radians(14),math.radians(24),1.1 if GREY else 7.5,(1,1,1) if GREY else (1,.83,.62),1.2)
 if not GREY:
-    for y in(-.62,.62):  # yoqilgan faralar
-        for x0,dy,p in((-1.63,0,9),):
-            l=bpy.data.lights.new('f','SPOT');l.energy=60;l.spot_size=1.3;l.spot_blend=.6;l.color=(1,.93,.8);l.shadow_soft_size=.05;o=bpy.data.objects.new('f',l);sc.collection.objects.link(o);o.location=(-2.03,y,.68);o.rotation_euler=Vector((-1,0,-.12)).to_track_quat('-Z','Y').to_euler()
+    em=bpy.data.materials.new('chiroq');em.use_nodes=True;inp(em.node_tree.nodes['Principled BSDF'],Emission_Color=(1,.93,.8,1),Emission_Strength=60)
+    for y in(-1,1):  # yoqilgan faralar
+        for x,yy,z,R in((-1.47,.605,.745,.024),(-1.525,.555,.305,.02)):
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=R,location=(x,y*yy,z));bpy.context.object.data.materials.append(em)
+        l=bpy.data.lights.new('f','SPOT');l.energy=50;l.spot_size=1.3;l.spot_blend=.6;l.color=(1,.93,.8);l.shadow_soft_size=.05;o=bpy.data.objects.new('f',l);sc.collection.objects.link(o);o.location=(-1.86,y*.6,.7);o.rotation_euler=Vector((-1,0,-.12)).to_track_quat('-Z','Y').to_euler()
 # ---------- kamera
 c=bpy.data.cameras.new('c');co=bpy.data.objects.new('c',c);sc.collection.objects.link(co);sc.camera=co
-P0,Q,L,FS={'old':((-6.6,-2.1,1.15),(-.2,.1,1.35),40,4),'yaqin':((-3.35,-1.75,.85),(-1.5,-.35,.62),50,2.8),'orqa':((5.4,-2.3,1.25),(.2,.05,1.1),38,4)}[K]
-co.location=P0;co.rotation_euler=(Vector(Q)-co.location).to_track_quat('-Z','Y').to_euler();c.sensor_fit='VERTICAL';c.sensor_height=36;c.lens=L;c.dof.use_dof=not GREY;c.dof.focus_distance=(Vector((-1.9 if K!='orqa' else 1.9,-.5,.7))-co.location).length;c.dof.aperture_fstop=FS
+P0,Q,L,FS={'old':((-6.2,-2.25,1.12),(-.1,.08,1.36),42,4),'yaqin':((-3.05,-1.6,.88),(-1.4,-.4,.68),50,2.8),'orqa':((5.1,-2.5,1.25),(.2,.05,1.12),40,4)}[K]
+co.location=P0;co.rotation_euler=(Vector(Q)-co.location).to_track_quat('-Z','Y').to_euler();c.sensor_fit='VERTICAL';c.sensor_height=36;c.lens=L;c.dof.use_dof=not GREY;c.dof.focus_distance=(Vector((-1.65 if K!='orqa' else 1.75,-.5,.7))-co.location).length;c.dof.aperture_fstop=FS
 r=sc.render;r.engine='CYCLES';sc.cycles.samples=SPP;sc.cycles.use_adaptive_sampling=True;sc.cycles.adaptive_threshold=.03;sc.cycles.use_denoising=True;sc.cycles.max_bounces=8;sc.cycles.transparent_max_bounces=16;sc.cycles.sample_clamp_indirect=6;sc.cycles.caustics_reflective=False;sc.cycles.caustics_refractive=False;r.use_persistent_data=False
 r.resolution_x=W;r.resolution_y=H;sc.view_layers[0].use_pass_z=True;r.image_settings.media_type='MULTI_LAYER_IMAGE';r.image_settings.file_format='OPEN_EXR_MULTILAYER';r.image_settings.color_depth='16';r.filepath=D+f'r_{K}{"_g" if GREY else ""}.exr'
 if '--saqla' in sys.argv:bpy.ops.wm.save_as_mainfile(filepath=D+'sahna.blend',compress=True)
