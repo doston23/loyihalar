@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><canvas id=c width=1080 height=1920></canvas><script>
+// Muqova: go(rasm, logo) -> jpeg. Instagram to'rida y 240–1680 ko'rinadi
+const x=c.getContext('2d'),load=s=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src=s});
+window.go=async(a,l)=>{const A=await load(a),G=await load(l);await document.fonts.load('800 92px Inter');const D=70;x.fillStyle='#000';x.fillRect(0,0,1080,1920);x.drawImage(A,0,D);
+ x.save();x.globalCompositeOperation='screen';x.globalAlpha=.45;x.filter='brightness(.75) contrast(2.4) blur(26px)';x.drawImage(A,0,D);x.restore();
+ const g=x.createLinearGradient(0,1130,0,1920);g.addColorStop(0,'rgba(8,12,18,0)');g.addColorStop(.35,'rgba(8,12,18,.85)');g.addColorStop(1,'rgba(8,12,18,.97)');x.fillStyle=g;x.fillRect(0,1130,1080,790);
+ x.drawImage(G,790,285,210,210);x.shadowColor='rgba(0,0,0,.7)';x.shadowBlur=26;const L=(s,y,k,z)=>{x.font=`800 ${z}px Inter`;const w=x.measureText(s).width;if(w>920)x.font=`800 ${z*920/w}px Inter`;x.fillStyle=k;x.fillText(s,80,y)};
+ L('Chizmadan',1435,'#fff',120);L('tayyor qozonxonagacha',1550,'#ff8a2b',120);L('33 soniyada ko‘ring',1636,'#cfe6f5',54);return c.toDataURL('image/jpeg',.94).split(',')[1]}</script>

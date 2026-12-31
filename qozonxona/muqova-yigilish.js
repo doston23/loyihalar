@@ -1,0 +1,2 @@
+// node muqova-yigilish.js <kadr.png>
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch(),g=await b.newPage();g.on('pageerror',e=>console.log(String(e)));await g.goto('file://'+__dirname+'/muqova-yigilish.html');const u=f=>'data:image/png;base64,'+fs.readFileSync(f,'base64');fs.writeFileSync(__dirname+'/muqova-yigilish.jpg',Buffer.from(await g.evaluate(([a,l])=>go(a,l),[u(process.argv[2]),u(__dirname+'/logo.png')]),'base64'));await b.close()})()
