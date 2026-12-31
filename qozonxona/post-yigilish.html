@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf-8><canvas id=c width=1080 height=1920></canvas><script>
+// Yig'ilish videosi ustidagi yozuv va nur: frame(kadr, 1-qator, 2-qator) -> jpeg
+const x=c.getContext('2d'),load=s=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src=s});
+window.frame=async(src,a,b,o=1)=>{await document.fonts.load('800 92px Inter');const i=await load(src);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.filter='none';x.drawImage(i,0,0,1080,1920);
+ x.globalCompositeOperation='screen';x.globalAlpha=.4;x.filter='brightness(.75) contrast(2.4) blur(22px)';x.drawImage(i,0,0,1080,1920);x.filter='none';x.globalAlpha=1;x.globalCompositeOperation='source-over';
+ const g=x.createLinearGradient(0,1250,0,1920);g.addColorStop(0,'rgba(8,12,18,0)');g.addColorStop(.45,'rgba(8,12,18,.62)');g.addColorStop(1,'rgba(8,12,18,.85)');x.fillStyle=g;x.fillRect(0,1250,1080,670);
+ x.globalAlpha=o;x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=24;const l=(s,y,k)=>{if(!s)return;x.font='800 92px Inter';const w=x.measureText(s).width;if(w>912)x.font=`800 ${92*912/w}px Inter`;x.fillStyle=k;x.fillText(s,84,y)};l(a,1460,'#fff');l(b,1564,'#ff8a2b');x.shadowBlur=0;x.globalAlpha=1;return c.toDataURL('image/jpeg',.93).split(',')[1]}</script>
