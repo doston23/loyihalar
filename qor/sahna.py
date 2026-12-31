@@ -56,6 +56,21 @@ if not GREY:
     for n,a in(('glass',.12),('d_glass',.6)):
         t=M[n].node_tree;out=next(x for x in t.nodes if x.type=='OUTPUT_MATERIAL');tr=nd(t,'ShaderNodeBsdfTransparent');c=1-a;tr.inputs[0].default_value=(c,c,c*1.02,1);gl=nd(t,'ShaderNodeBsdfGlossy');gl.inputs['Roughness'].default_value=.015;fr=nd(t,'ShaderNodeFresnel');fr.inputs[0].default_value=1.5;mx=nd(t,'ShaderNodeMixShader');t.links.new(mth(t,'ADD',fr.outputs[0],.03),mx.inputs[0]);t.links.new(tr.outputs[0],mx.inputs[1]);t.links.new(gl.outputs[0],mx.inputs[2]);t.links.new(mx.outputs[0],out.inputs[0])
     qorla(M['body'],.93,.992,2.3,.4,.9,.5);qorla(M['black_m'],.75,.95,4,.5,.9,.6);qorla(M['material'],.6,.9,9,.0,.5,.85);qorla(M['silver'],.5,.9,14,.0,.4,.35);qorla(M['chrome'],.7,.95,6,.35,.8,.3);qorla(M['d_glass'],.35,.75,2.6,.6,.42);qorla(M['glass'],.75,.95,5,.25,.4)
+# ---------- davlat raqami (raqam.py chizgan rasm)
+import os
+if not GREY and os.path.exists(D+'raqam.png'):
+    for o in CAR:
+        if o.data.materials[0].name=='plate':o.hide_render=True
+    m=bpy.data.materials.new('raqam');m.use_nodes=True;t=m.node_tree;b=t.nodes['Principled BSDF'];inp(b,Roughness=.38,Coat_Weight=.3)
+    i=nd(t,'ShaderNodeTexImage');i.image=bpy.data.images.load(D+'raqam.png');t.links.new(i.outputs[0],b.inputs['Base Color']);j=nd(t,'ShaderNodeTexImage');j.image=bpy.data.images.load(D+'raqam_b.png');j.image.colorspace_settings.name='Non-Color'
+    bu=nd(t,'ShaderNodeBump');inp(bu,Strength=.8,Distance=.0012);t.links.new(j.outputs[0],bu.inputs['Height']);t.links.new(bu.outputs[0],b.inputs['Normal']);qorla(m,.5,.9,12,.35,.6,.3)
+    rm=bpy.data.materials.new('ramka');rm.use_nodes=True;inp(rm.node_tree.nodes['Principled BSDF'],Base_Color=(.01,.01,.011,1),Roughness=.45)
+    for x,z,yon,qiya in((-1.835,.455,-1,-.06),(1.768,.752,1,.28)):   # old, orqa
+        A=Matrix.Translation((x,0,z))@Matrix.Rotation(math.pi/2*yon,4,'Z')@Matrix.Rotation(math.pi/2-qiya,4,'X')
+        me=bpy.data.meshes.new('raqam');w,h=.255,.055;me.from_pydata([(-w,-h,.004),(w,-h,.004),(w,h,.004),(-w,h,.004)],[],[(0,1,2,3)]);u=me.uv_layers.new()
+        for q,c in enumerate(((0,0),(1,0),(1,1),(0,1))):u.data[q].uv=c
+        me.materials.append(m);o=bpy.data.objects.new('raqam',me);sc.collection.objects.link(o);o.matrix_world=A
+        bpy.ops.mesh.primitive_cube_add(size=1);o=bpy.context.object;o.data.materials.append(rm);o.matrix_world=A@Matrix.Translation((0,0,-.003))@Matrix.Diagonal((.525,.124,.012,1));f=o.modifiers.new('b','BEVEL');f.width=.004;f.segments=2
 # ---------- qorli yer: notekis to'r, g'ildirak izlari, uyum
 def fbm(x,y,f,o,seed):
     r=np.random.default_rng(seed);z=np.zeros_like(x);a=1.
