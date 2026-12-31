@@ -273,8 +273,8 @@ w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;t=w.node_tree;t.nodes.cle
 a=q_('ShaderNodeBackground');a.inputs[0].default_value=(.8,.9,1,1);b=q_('ShaderNodeBackground');b.inputs[0].default_value=rgb('0b0e12');b.inputs[1].default_value=.42;mx=q_('ShaderNodeMixShader');ow=q_('ShaderNodeOutputWorld');K=t.links.new
 K(tc.outputs['Generated'],sx.inputs[0]);K(sx.outputs[2],mr.inputs[0]);K(mr.outputs[0],a.inputs[1]);K(lp.outputs['Is Glossy Ray'],mx.inputs[0]);K(b.outputs[0],mx.inputs[1]);K(a.outputs[0],mx.inputs[2]);K(mx.outputs[0],ow.inputs[0])
 # --- kamera: (soniya, azimut, balandlik burchagi, masofa, nishon)
-TP=(-90,88.5,16.8,(2.25,3.65,0))
-CAMK=[(0,)+TP,(1.9,-90,87,16.2,(2.3,3.6,0)),(4.2,-72,52,15.5,(2.4,3.2,.6)),(7,-52,36,15.2,(2.5,3.1,1)),(9.6,-62,30,12.5,(2.4,3,.9)),(11.0,-63,20,5.9,(2.75,2.2,1.0)),(12.6,-66,23,7.2,(2.5,2.2,1.2)),(14.2,-56,32,11.5,(3,2.6,1.3)),(16.2,-66,24,8.2,(3.2,1.6,1.1)),(18.2,-84,30,13.5,(2.5,3,1.4)),(20.2,-66,24,17,(2.5,3.9,2.4)),(23.2,-124,22,17.5,(2.4,3.9,2.1)),(25.0,-138,17,16.5,(2.3,3.6,1.9)),(27.8,-148,17,14.2,(2.2,3.4,1.6)),(30.4,)+TP,(31.5,)+TP]
+TP=(-90,88.5,16.8,(2.25,2.75,0))
+CAMK=[(0,)+TP,(1.9,-90,87,16.4,(2.3,2.75,0)),(4.2,-72,52,15.5,(2.4,3.2,.6)),(7,-52,36,15.2,(2.5,3.1,1)),(9.6,-62,30,12.5,(2.4,3,.9)),(11.0,-63,20,5.9,(2.75,2.2,1.0)),(12.6,-66,23,7.2,(2.5,2.2,1.2)),(14.2,-56,32,11.5,(3,2.6,1.3)),(16.2,-66,24,8.2,(3.2,1.6,1.1)),(18.2,-84,30,13.5,(2.5,3,1.4)),(20.2,-66,24,17,(2.5,3.9,2.4)),(23.2,-124,22,17.5,(2.4,3.9,2.1)),(25.0,-138,17,17.2,(2.3,4.1,1.9)),(27.8,-146,18,16.0,(2.2,4.35,1.7)),(30.4,)+TP,(31.5,)+TP]
 def camera(t):
     i=max(0,min(len(CAMK)-2,sum(t>=k[0] for k in CAMK)-1));K=[CAMK[max(0,min(len(CAMK)-1,i+j))] for j in(-1,0,1,2)];h=K[2][0]-K[1][0];u=clamp((t-K[1][0])/h)
     P0,P1,P2,P3=[np.array((k[1],k[2],k[3],*k[4]),float) for k in K];m1=(P2-P0)/max(1e-6,K[2][0]-K[0][0])*h;m2=(P3-P1)/max(1e-6,K[3][0]-K[1][0])*h
@@ -286,7 +286,7 @@ cd.lens=36*1750/1080;cd.shift_x=0;cd.shift_y=-.05;cd.dof.aperture_fstop=5.6
 def pose(f0):
     t=f0/FPS
     for o,t0,d,off,rot,c in PARTS:
-        o.animation_data_clear();o.hide_render=t<t0-.02 or t>30.2
+        o.animation_data_clear();o.hide_render=t<t0-.02 or t>30.25 or bool(os.environ.get('FAQAT_CHIZMA'))
         if o.hide_render:continue
         for f in((f0-1,f0,f0+1) if t<t0+d+.1 else(f0,)):
             e=(1-clamp((f/FPS-t0)/d))**2.4;o.location=c+off*e;o.rotation_euler=[r*e for r in rot]
@@ -310,8 +310,10 @@ def pose(f0):
     ov.outputs[0].default_value=fl*1.4
     for o,e in LG:o.data.energy=e*(1-.6*b)*(1-.5*x)
     sc.frame_set(f0)
-r=sc.render;r.engine='CYCLES';c=sc.cycles;c.device='CPU';c.samples=int(A[3]);r.resolution_x,r.resolution_y=1080,1920;r.resolution_percentage=int(A[2]);c.use_adaptive_sampling=True;c.adaptive_threshold=.04;c.use_denoising=True;c.denoiser='OPENIMAGEDENOISE';c.max_bounces=5;c.diffuse_bounces=2;c.glossy_bounces=3;c.transparent_max_bounces=32;c.sample_clamp_indirect=3;c.caustics_reflective=c.caustics_refractive=False;r.use_persistent_data=True
-r.use_motion_blur=True;r.motion_blur_shutter=.5;sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast';sc.view_settings.exposure=E_('EXP','0');r.image_settings.file_format='PNG'
+r=sc.render;r.engine='CYCLES';c=sc.cycles;c.device='CPU';c.samples=int(A[3]);r.resolution_x,r.resolution_y=1080,1920;r.resolution_percentage=int(A[2]);c.use_adaptive_sampling=True;c.adaptive_threshold=E_('ATH','.04');c.use_denoising=True;c.denoiser='OPENIMAGEDENOISE';c.max_bounces=5;c.diffuse_bounces=int(E_('DB','2'));c.glossy_bounces=3;c.transparent_max_bounces=32;c.sample_clamp_indirect=3;c.caustics_reflective=c.caustics_refractive=False;r.use_persistent_data=True
+r.use_motion_blur=not os.environ.get('XIRASIZ');r.motion_blur_shutter=.5;sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast';sc.view_settings.exposure=E_('EXP','0');r.image_settings.file_format='PNG'
+if os.environ.get('VAQT'):  # ovoz uchun: har qism qachon joyiga tushadi
+    import json;json.dump([[round(t+d*.75,3),o.name.split('.')[0],round(o.location.x,2),round(o.dimensions.length,2)] for o,t,d,*_ in PARTS],open(os.environ['VAQT'],'w'));sys.exit()
 for a in A[4].split(','):
     a=a.split('-')
     for i in range(int(a[0]),int(a[-1])+1):
