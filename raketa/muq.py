@@ -1,5 +1,7 @@
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 W,H=1080,1920;a=Image.open('muq/k.jpg').convert('RGB');b=Image.open('muq/o.jpg').convert('RGB')
+from PIL import ImageChops
+a=ImageChops.offset(a,250,0);b=ImageChops.offset(b,-275,0)
 import numpy as np
 v=np.asarray(a).astype(float)/255;v=np.clip((v-.06)/.94,0,1);v=v*(1-.35*(1-v)*v*2.0)**1;L_=v.mean(2,keepdims=True);v=np.clip(v**.82*1.1,0,1);a=Image.fromarray((v*255).astype('uint8'))
 x0,x1=610,470 # qiya chiziq: tepa, past
@@ -12,7 +14,7 @@ F=lambda s,k=8:ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-'+('Ext
 def tx(xy,t,s,f=(255,255,255),k=8,an='mm',sh=190):
     global im
     L=Image.new('L',(W,H),0);ImageDraw.Draw(L).text(xy,t,font=F(s,k),fill=255,anchor=an);B=L.filter(ImageFilter.GaussianBlur(16)).point(lambda v:min(sh,int(v*1.6)));im.paste((8,18,22),(0,0),B);im.paste(f,(0,0),L)
-tx((W/2,365),'Raketa yasa',170)
-tx((235,900),'Oldin',66);tx((845,900),'Keyin',66)
+tx((W/2,345),'Raketa yasa',158)
+tx((255,1530),'Oldin',66);tx((800,1530),'Keyin',66)
 tx((W/2,1625),'@doston.visuals',50)
 im.save('muq/muqova.jpg',quality=95);im.crop((0,240,W,1680)).resize((540,720)).save('muq/tor.jpg')
