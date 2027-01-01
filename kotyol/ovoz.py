@@ -6,8 +6,38 @@ P = {  # chastota, so'nish(s), kuch, shovqin
  'gisht':(1700,.018,.22,.9),'yumshoq':(0,.05,.16,1),'gup':(620,.16,.34,.5),'klik':(1200,.08,.25,.4)}
 def lp(x, fc): # bir qutbli past chastota filtri (FFT orqali)
     X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1/SR); return np.fft.irfft(X/(1+(f/fc)**2), len(x))
+# Katta detallar: plastina/obechayka modalari (zich, noharmonik), 2-4 ta mayda tegish, oldidan sirg'alish, oxirida qulf 'chiq'i.
+# f0, tomonlar nisbati, modalar soni, so'nish(s, 500 Hz da), yorqinlik (kichik = jarangdor), kuch, tegishlar oralig'i, sirg'alish, qulf
+KATTA = {
+ 'obechayka':(210, .55, 46, .42, .42, .62, .030, .10, .10),   # qalin prokat quvur: to'la, uzunroq jarang
+ 'plita':    (165, .90, 40, .24, .35, .72, .016, .07, .20),   # qalin plita/eshik: zich, qisqa, og'ir
+ 'list':     ( 95, .70, 90, .30, .30, .62, .034, .16, .12),   # yupqa panel: keng, shildiragan 'tshaq'
+ 'profil':   (330, .25, 26, .16, .60, .42, .014, .05, .10),   # rama, burchaklik: quruq temir
+ 'quti':     (290, .80, 50, .13, .40, .40, .018, .08, .14)}   # kichik tunuka korpus
+gk = np.random.default_rng(11)
+def katta(k):
+    f0, asp, nm, dec, br, v, gap, sl, lk = KATTA[k]; pre = int(.20*SR); n = pre+int(1.5*SR); s = np.zeros(n)
+    fs = np.sort([f0*(a*a+(b*asp)**2) for a in range(1, 14) for b in range(1, 14)])*gk.uniform(.94, 1.07)
+    fs = fs[(fs > 130) & (fs < 11000)]; fs = fs[np.unique(np.geomspace(1, len(fs), nm*2).astype(int)-1)][:nm*2]*1.0
+    x = np.arange(n-pre)/SR; body = np.zeros(n-pre)
+    for f in fs:
+        a = (f/400)**-br*gk.uniform(.35, 1)*min(1, (f/340)**2); body += a*np.sin(2*np.pi*f*gk.uniform(.985, 1.015)*x+gk.uniform(0, 6.3))*np.exp(-x/(dec*(500/f)**.45*gk.uniform(.7, 1.2)))
+    body /= np.sqrt((body[:int(.05*SR)]**2).mean())*3.2
+    q = gk.normal(size=n-pre); body += .55*(q-lp(q, 900))*np.exp(-x/.008)+.5*(lp(q, 900)-lp(q, 180))*np.exp(-x/.022)   # tegish zarbasi
+    for j, a in enumerate((1, .5, .32, .18) if k in ('list', 'obechayka') else (1, .4)):    # list bir vaqtda emas, burchakma-burchak tegadi
+        i = pre+int(j*gap*gk.uniform(.8, 1.3)*SR); s[i:] += a*body[:n-i]
+    y = np.arange(n)/SR; r = gk.normal(size=n); r = lp(r, 6500)-lp(r, 1400); r /= r.std()       # sirg'alib kelish
+    s += sl*r*(1+.5*np.sin(2*np.pi*47*y+3*np.sin(2*np.pi*5*y)))*np.where(y < .2, (y/.2)**2, np.exp(-(y-.2)/.03))
+    return s*np.minimum((n-np.arange(n))/(.2*SR), 1)*v, pre, lk
+def qoy(s, i, p):
+    a = max(0, -i); s = s[a:max(a, N-i)]; i = max(i, 0); L[i:i+len(s), 0] += s*np.sqrt(1-p)*1.3; L[i:i+len(s), 1] += s*np.sqrt(p)*1.3
 last = {}
-for t, k in d['tovush']:
+for t, k, dur in d['tovush']:
+    if k in KATTA:
+        if t-last.get(k, -9) < .07: continue
+        last[k] = t; s, pre, lk = katta(k); p = gk.uniform(.4, .6); hit = t-.30*dur      # ko'zga joyiga o'tirgan payt (sekinlashib kelgani uchun t dan oldin)
+        qoy(s, int(hit*SR)-pre, p); x = np.arange(int(.12*SR))/SR
+        qoy(lk*sum(np.sin(2*np.pi*f*x)*np.exp(-x/z) for f, z in ((2350, .020), (3910, .014), (6120, .009))), int((t-.04)*SR), p); continue
     if t <= .05 or t-last.get(k, -9) < .028: continue   # bir paytdagi yuzlab tovush qo'shilib ketmasin
     last[k] = t; f, dec, v, nz = P[k]; n = int(min(dec*7, 1.5)*SR); x = np.arange(n)/SR; f *= g.uniform(.88, 1.14)
     if k == 'yumshoq':      # mato/paxta: faqat yumshoq shitirlash, zarbasiz

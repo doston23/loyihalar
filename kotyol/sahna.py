@@ -154,7 +154,7 @@ def add(me, m, home, t, off, dur=.8, spin=(0,0,0), count=True, snd=None, cut=Non
         if not any(spin): o.rotation_euler = e
         vis(o, [(0, False), (max(t0, 0)*FPS, True)] if t0 > 0 else [(0, True)])
     else: o.location = loc; o.rotation_euler = e
-    if count: PARTS.append(o); SND.append((round(max(t, 0), 3), snd or 'klik'))
+    if count: PARTS.append(o); SND.append((round(max(t, 0), 3), snd or 'klik', dur))
     o['cut'] = cut or ''
     return o
 def vis(o, ks):
@@ -207,9 +207,9 @@ for k, i in enumerate(seq):
     y, z, r_, a = TUBES[i]; add(fer, BRASS, T((X0-.010,y,z)) @ RXN, .12+k*.034, Vector((-.55,0,0))+out(a,.25), .5, (0,2.5,0), snd='tik', cut=mid(y))
 # 2) olov trubasi, orqa tubi, ankerlar (2.8..5)
 for k in range(3):
-    x = -.98+k*.57; add(ring(.342,.352,x,x+.565,128,bevel=.003), STEEL, T((0,0,AX)) @ RX, 3.0+k*.35, (2.6,0,0), .8, snd='gup', cut='bool')
+    x = -.98+k*.57; add(ring(.342,.352,x,x+.565,128,bevel=.003), STEEL, T((0,0,AX)) @ RX, 3.0+k*.35, (2.6,0,0), .8, snd='obechayka', cut='bool')
     if k: add(ring(.351,.357,x-.006,x+.006,96,bevel=.002), DARK, T((0,0,AX)) @ RX, 3.2+k*.35, (2.0,0,0), .6, snd='kling', cut='bool')
-add(lathe([(0,.73),(.355,.73),(.355,.745),(0,.745)],128,bevel=.003), CAST, T((0,0,AX)) @ RX, 4.0, (1.8,0,0), .7, (0,0,2), snd='gup', cut='bool')
+add(lathe([(0,.73),(.355,.73),(.355,.745),(0,.745)],128,bevel=.003), CAST, T((0,0,AX)) @ RX, 4.0, (1.8,0,0), .7, (0,0,2), snd='plita', cut='bool')
 stay = cyl(.012,.165,16); ST = [(0,0)]+[(.13*math.cos(tau*i/6+pi/6),.13*math.sin(tau*i/6+pi/6)) for i in range(6)]+[(.26*math.cos(tau*i/12+pi/12),.26*math.sin(tau*i/12+pi/12)) for i in range(12)]
 NUTB = cyl(.022,.014,6,.002)
 for i, (y, z) in enumerate(ST):
@@ -219,12 +219,12 @@ for i, (y, z) in enumerate(ST):
 tube = ring(.0225,.0255,0,X1-X0+.02,24,bevel=.001)
 for k, i in enumerate(seq):
     y, z, r_, a = TUBES[i]; add(tube, STEEL, T((X0-.005,y,z)) @ RX, 5.2+k*.04, Vector((2.5,0,0))+out(a,.35), .85, snd='truba', cut=mid(y))
-add(tubesheet(False), CAST, (X1,0,0), 8.6, (1.6,0,.3), .8, (0,.5,0), snd='gup', cut='bool')
+add(tubesheet(False), CAST, (X1,0,0), 8.6, (1.6,0,.3), .8, (0,.5,0), snd='plita', cut='bool')
 for k, i in enumerate(seq):
     y, z, r_, a = TUBES[i]; add(fer, BRASS, T((X1+.010,y,z)) @ RX, 8.9+k*.012, Vector((.7,0,0))+out(a,.2), .5, snd='tik', cut=mid(y))
 # 4) suv ko'ylagi: 3 ta bochka, payvand halqalari, suv yo'naltirgich (10.2..11.8)
 for k in range(3):
-    x = -.96+k*.62; add(ring(.592,.604,x+.001,x+.618,128,bevel=.002), CAST, T((0,0,AX)) @ RX, 10.4+k*.35, (0,0,1.9), .8, snd='gup', cut='bool')
+    x = -.96+k*.62; add(ring(.592,.604,x+.001,x+.618,128,bevel=.002), CAST, T((0,0,AX)) @ RX, 10.4+k*.35, (0,0,1.9), .8, snd='obechayka', cut='bool')
     add(ring(.603,.609,x-.004+.008,x+.012,96,bevel=.002), DARK, T((0,0,AX)) @ RX, 10.65+k*.35, (0,0,1.3), .6, snd='kling', cut='bool')
 def nozzle(x, r, top, m, t, fr_):
     add(ring(r-.008,r,0,top-1.355,48,bevel=.002), m, (x,0,1.355), t, (0,0,1.1), .7, snd='truba', cut='bool')
@@ -239,16 +239,16 @@ for k, i in enumerate(seq):
 # 6) rama va oyoqlar (14..15.2)
 def cham(L):  # shveller
     return prism([(-.05,0),(.05,0),(.05,.012),(-.038,.012),(-.038,.088),(.05,.088),(.05,.10),(-.05,.10)], L, .002)
-for s_ in (-1, 1): add(cham(2.0), ANTH, T((-1.0,s_*.60,0)) @ R(pi/2,'Y') @ R(pi/2,'Z') @ (R(pi,'Y') @ T((0,0,-2.0)) if s_ > 0 else Matrix.Identity(4)), 14.2, (0,s_*.4,-1.0), .7, snd='gup', cut='keep')
-for i, x in enumerate((-.93,-.3,.3,.89)): add(box(.08,1.12,.08,.004,(0,0,.05)), ANTH, (x,0,0), 14.45+i*.08, (0,0,-.9), .6, snd='gup', cut='bool')
+for s_ in (-1, 1): add(cham(2.0), ANTH, T((-1.0,s_*.60,0)) @ R(pi/2,'Y') @ R(pi/2,'Z') @ (R(pi,'Y') @ T((0,0,-2.0)) if s_ > 0 else Matrix.Identity(4)), 14.2, (0,s_*.4,-1.0), .7, snd='profil', cut='keep')
+for i, x in enumerate((-.93,-.3,.3,.89)): add(box(.08,1.12,.08,.004,(0,0,.05)), ANTH, (x,0,0), 14.45+i*.08, (0,0,-.9), .6, snd='profil', cut='bool')
 for x in (-1.03,.90):
     for s_ in (-1,1):
-        add(merge((box(.15,.16,.012),T((0,0,-.046))),(box(.15,.012,.09),T((0,-.074*-s_,0))),(box(.012,.15,.09),T((-.069,0,0))),(box(.012,.15,.09),T((.069,0,0)))), ANTH, (x,s_*.60,.052), 14.6, (0,s_*.3,-.8), .6, snd='gup', cut='keep')
+        add(merge((box(.15,.16,.012),T((0,0,-.046))),(box(.15,.012,.09),T((0,-.074*-s_,0))),(box(.012,.15,.09),T((-.069,0,0))),(box(.012,.15,.09),T((.069,0,0)))), ANTH, (x,s_*.60,.052), 14.6, (0,s_*.3,-.8), .6, snd='profil', cut='keep')
         for d in (-.045,.045): add(BOLT, STEEL, (x+d,s_*.63,.018), 14.85, (0,s_*.3,-.5), .45, (0,0,8), snd='bolt', cut='keep')
 # egar (saddle) plitalari
 for i, x in enumerate((-.6,0,.6)):
     pts = [(-.40,0),(.40,0)]+[(.606*math.sin(b),AX-.10-.606*math.cos(b)) for b in [.62-1.24*q/14 for q in range(15)]]
-    add(prism(pts,.016,.002), DARK, T((x,0,.10)) @ R(pi/2,'Z') @ FX, 14.7+i*.08, (0,0,-.9), .6, snd='gup', cut='bool')
+    add(prism(pts,.016,.002), DARK, T((x,0,.10)) @ R(pi/2,'Z') @ FX, 14.7+i*.08, (0,0,-.9), .6, snd='profil', cut='bool')
 # 7) shpilkalar, mineral paxta, bandaj (15.2..18)
 pin = cyl(.004,.085,8,0); wsh = ring(.004,.020,0,.002,16,bevel=0)
 for r_ in range(5):
@@ -266,22 +266,22 @@ for x in (-.94,0,.94):
     for s_ in (-1,1): add(box(.03,.012,1.40,.002), GREY, (x,s_*.684,.81), 18.3+abs(x)*.1, (0,s_*.9,0), .5, snd='kling')
 for z in (.13,1.49):
     for s_ in (-1,1): add(box(1.90,.012,.03,.002), GREY, (0,s_*.684,z), 18.55, (0,s_*.9,.2), .5, snd='kling')
-add(box(1.944,.010,1.36,.003), ORANGE, (0,.70,.78), 19.0, (0,1.6,.2), .7, snd='gup')
-add(box(1.944,.010,1.36,.003), ORANGE, (0,-.70,.78), 19.3, (0,-1.9,.2), .8, snd='gup')
+add(box(1.944,.010,1.36,.003), ORANGE, (0,.70,.78), 19.0, (0,1.6,.2), .7, snd='list')
+add(box(1.944,.010,1.36,.003), ORANGE, (0,-.70,.78), 19.3, (0,-1.9,.2), .8, snd='list')
 lid = prism([(-.713,1.466),(-.703,1.466),(-.703,1.522),(.703,1.522),(.703,1.466),(.713,1.466),(.713,1.532),(-.713,1.532)],1.95,.003,-.975); lid.transform(R(pi/2,'Z') @ FX)
 lid = boolean(lid, holes([(T((-.68,0,1.527)),.092),(T((.41,0,1.527)),.068)]))
-add(lid, ORANGE, (0,0,0), 19.75, (0,0,1.4), .8, snd='gup', cut='bool')
+add(lid, ORANGE, (0,0,0), 19.75, (0,0,1.4), .8, snd='list', cut='bool')
 SCR = merge((lathe([(0,0),(.013,0),(.012,.004),(.006,.007),(0,.0075)],20),Matrix.Identity(4)),(ring(.011,.018,-.001,.0015,20,bevel=.0005),Matrix.Identity(4)))
 for s_ in (-1,1):
     M = FX if s_ < 0 else R(-pi/2,'X')
     for i, (x, z) in enumerate([(-.905,.125),(.035,.125),(.92,.125),(-.905,1.497),(.035,1.497),(.92,1.497)]):
         add(SCR, STEEL, T((x,s_*(.713 if z > 1 else .705),z)) @ M, 20.0+i*.05, (0,s_*.6,0), .45, (0,8,0), snd='bolt')
 # 9) orqa: tutun qutisi, mo'ri, drenaj (20.8..23.4)
-add(ring(.585,.60,0,.10,96), DARK, T((.91,0,AX)) @ RX, 20.9, (1.3,0,0), .7, snd='gup', cut='bool')
-add(box(.03,1.40,.30,.004), ANTH, (.985,0,.25), 21.0, (1.2,0,-.2), .6, snd='gup', cut='bool')
+add(ring(.585,.60,0,.10,96), DARK, T((.91,0,AX)) @ RX, 20.9, (1.3,0,0), .7, snd='profil', cut='bool')
+add(box(.03,1.40,.30,.004), ANTH, (.985,0,.25), 21.0, (1.2,0,-.2), .6, snd='profil', cut='bool')
 for i in range(4):
     for j in range(3): add(box(.05,.29,.36,.012), FIBER, (1.025,-.45+i*.30,.55+j*.37), 21.1+(i*3+j)*.035, (1.1,(i-1.5)*.3,(j-1)*.3), .55, (0,0,1), snd='yumshoq', cut='bool')
-add(boolean(box(.09,1.30,1.21,.006), holes([(T((0,.36,.29)) @ RX,.125)])), ANTH, (1.055,0,.905), 21.8, (1.7,0,0), .8, snd='gup', cut='bool')
+add(boolean(box(.09,1.30,1.21,.006), holes([(T((0,.36,.29)) @ RX,.125)])), ANTH, (1.055,0,.905), 21.8, (1.7,0,0), .8, snd='plita', cut='bool')
 for y in (-.62,.62):
     for j in range(5): add(SCR, STEEL, T((1.101,y,.34+j*.28)) @ RX, 22.1+j*.05, (.6,0,0), .45, (8,0,0), snd='bolt')
 add(ring(.117,.125,0,.16,64,bevel=.002), ANTH, T((1.06,.36,1.195)) @ RX, 22.3, (1.3,0,0), .7, snd='truba')
@@ -291,11 +291,11 @@ add(cyl(.026,.12,24), BRASS, T((.97,.05,.17)) @ RX, 22.7, (.8,0,0), .5, snd='tru
 add(VB, STEEL, T((1.12,.05,.17)) @ RX, 22.9, (.9,0,0), .5, (6,0,0), snd='kling')
 add(box(.015,.13,.02,.004,(0,-.045,0)), CABLE, (1.145,.05,.235), 23.1, (.5,0,.5), .5, snd='tik')
 # 10) old: burilish kamerasi, eshik (23.6..27)
-add(ring(.60,.63,0,.20,128), ANTH, T((-1.18,0,AX)) @ RX, 23.8, (-1.5,0,0), .7, snd='gup', cut='bool')
+add(ring(.60,.63,0,.20,128), ANTH, T((-1.18,0,AX)) @ RX, 23.8, (-1.5,0,0), .7, snd='profil', cut='bool')
 add(ring(.60,.625,0,.022,96,bevel=.008), WOOL, T((-1.20,0,AX)) @ RX, 24.0, (-1.3,0,0), .6, snd='yumshoq', cut='bool')
 for z in (.31,1.38):
     for s_ in (-1,1):
-        add(merge((box(.20,.016,.22),T((0,.07,0))),(box(.20,.16,.014),T((0,0,.103))),(box(.20,.16,.014),T((0,0,-.103)))) , ANTH, (-1.08,s_*.60,z), 24.1, (-.8,s_*.7,0), .6, snd='gup', cut='keep')
+        add(merge((box(.20,.016,.22),T((0,.07,0))),(box(.20,.16,.014),T((0,0,.103))),(box(.20,.16,.014),T((0,0,-.103)))) , ANTH, (-1.08,s_*.60,z), 24.1, (-.8,s_*.7,0), .6, snd='profil', cut='keep')
         add(cyl(.016,.24,20), DARK, T((-1.12,s_*.60,z-.12)), 24.35, (0,s_*.4,.7), .5, snd='truba', cut='keep')
         add(merge((cyl(.013,.30,16),T((0,0,-.15))),(cyl(.026,.05,24),T((0,0,.13))),(cyl(.022,.03,6),T((0,0,0)))), STEEL if s_<0 else DARK, T((-1.17,s_*.60,z)) @ RXN, 24.45, (-.8,s_*.4,0), .55, (8,0,0), snd='bolt', cut='keep')
         for d in (-.055,.055): add(merge((box(.05,.05,.03),T((0,0,0))),(cyl(.018,.05,16),T((0,0,-.025)))), DARK, (-1.12,s_*.60,z+d), 24.5, (0,s_*.6,0), .45, snd='bolt', cut='keep')
@@ -307,7 +307,7 @@ for i in range(6):
 add(ring(.12,.19,0,.13,64,bevel=.01), BRICK, T((-1.35,0,AX)) @ RX, 25.6, (-1.1,0,0), .6, snd='gisht', cut='bool')
 door = boolean(box(.26,1.34,1.29,.008), holes([(T((0,0,AX-.865)) @ RX,.128)])); bm = bmesh.new()
 bmesh.ops.create_cone(bm, cap_ends=True, segments=96, radius1=.625, radius2=.625, depth=.28, matrix=T((.13,0,AX-.865)) @ RX @ T((0,0,-.0)))
-door = boolean(door, bm); add(door, ANTH, (-1.37,0,.865), 26.3, (-1.8,0,0), .9, (0,0,.7), snd='gup', cut='bool')
+door = boolean(door, bm); add(door, ANTH, (-1.37,0,.865), 26.3, (-1.8,0,0), .9, (0,0,.7), snd='plita', cut='bool')
 for y in (-.60,.60):
     for z in (.33,1.42): add(merge((cyl(.030,.05,28),T((0,0,.0))),(cyl(.016,.03,20),T((0,0,.045)))), BLACK, T((-1.50,y,z)) @ RXN, 26.5, (-.8,y*.5,0), .5, (6,0,0), snd='bolt', cut='keep')
 # 11) gorelka (27..31)
@@ -333,13 +333,13 @@ VC = (-2.03, .56)
 def ang(c, r, a0, a1, k): return [(c[0]+r*math.cos(a0+(a1-a0)*i/k), c[1]+r*math.sin(a0+(a1-a0)*i/k)) for i in range(k+1)]
 vol = [(-1.83,.87),(-1.98,.865)]+ang(VC,.285,pi*.62,pi*1.62,26)+[(-1.83,.36),(-1.80,.50),(-1.83,.64)]
 VOL = lambda y: T((0,y,0)) @ FX
-add(prism(vol,.012,.003), GREY, VOL(.13), 29.0, (-.4,1.2,0), .6, snd='gup', cut='keep')
+add(prism(vol,.012,.003), GREY, VOL(.13), 29.0, (-.4,1.2,0), .6, snd='quti', cut='keep')
 rim = boolean(prism(vol,.15,.004), (lambda b: (bmesh.ops.transform(b, matrix=Matrix.Identity(4), verts=b.verts), b)[1])(holes([(T((*VC,.07)),.262)])))
-add(rim, GREY, VOL(.118), 29.15, (-.9,.6,0), .7, snd='gup', cut='keep')
+add(rim, GREY, VOL(.118), 29.15, (-.9,.6,0), .7, snd='quti', cut='keep')
 add(cyl(.20,.008,64), STEEL, VOL(.10) @ T((*VC,0)), 29.3, (-.5,-1,0), .5, snd='kling', cut='keep')
 for i in range(28): add(box(.045,.003,.09,.0005,(.18,0,.05)), STEEL, VOL(.092) @ T((*VC,0)) @ R(tau*i/28,'Z') @ T((.18,0,0)) @ R(.6,'Z') @ T((-.18,0,0)), 29.35+i*.018, (.5*math.cos(tau*i/28),-.7,.5*math.sin(tau*i/28)), .45, snd='tik', cut='keep')
 add(ring(.145,.21,0,.006,64,bevel=.001), STEEL, VOL(-.0) @ T((*VC,0)), 29.95, (0,-.9,0), .5, snd='kling', cut='keep')
-add(prism(vol,.010,.003), GREY, VOL(-.032), 30.1, (0,-1.1,.2), .6, snd='gup', cut='keep')
+add(prism(vol,.010,.003), GREY, VOL(-.032), 30.1, (0,-1.1,.2), .6, snd='quti', cut='keep')
 MC = (-1.905,.44)
 add(cyl(.095,.21,48), GREY, VOL(-.045) @ T((*MC,0)), 30.25, (0,-1.2,-.2), .6, (0,3,0), snd='gup', cut='keep')
 for i in range(20): add(box(.018,.004,.17,.001,(.101,0,.10)), GREY, VOL(-.05) @ T((*MC,0)) @ R(tau*i/20,'Z'), 30.35+i*.015, (.3*math.cos(tau*i/20),-.6,.3*math.sin(tau*i/20)), .4, snd='tik', cut='keep')
@@ -347,7 +347,7 @@ gr = [(T((.028*(i+(j%2)*.5),.025*j,0)),.009) for i in range(-4,5) for j in range
 add(boolean(cyl(.112,.045,56,.008), holes(gr)), GREY, VOL(-.24) @ T((*MC,0)), 30.65, (0,-.8,0), .5, (0,4,0), snd='kling', cut='keep')
 add(cyl(.09,.01,40,0), BLACK, VOL(-.235) @ T((*MC,0)), 30.5, (0,-.8,0), .5, snd='tik', cut='keep')
 cov = [(-1.82,.86),(-1.98,.855)]+ang(VC,.300,pi*.62,pi*1.18,16)+[(-2.285,.325),(-2.18,.315),(-2.10,.47),(-1.99,.60),(-1.82,.645)]
-add(prism(cov,.17,.022), ORANGE, VOL(-.046), 30.95, (-.5,-1.4,.3), .7, (0,1.2,0), snd='gup', cut='keep')
+add(prism(cov,.17,.022), ORANGE, VOL(-.046), 30.95, (-.5,-1.4,.3), .7, (0,1.2,0), snd='quti', cut='keep')
 add(prism([(-2.12,.62),(-1.96,.73),(-1.92,.66),(-2.08,.55)],.002,0), WHITE, VOL(-.2165), 31.15, (0,-.5,0), .4, snd='tik', cut='keep')
 for x, z in ((-1.85,.83),(-1.85,.67),(-2.24,.36),(-2.10,.80)): add(SCR, STEEL, VOL(-.217) @ T((x,z,0)), 31.2, (0,-.5,0), .4, (0,8,0), snd='bolt', cut='keep')
 add(merge((box(.09,.05,.07,.006),Matrix.Identity(4)),(cyl(.014,.05,16),T((-.03,0,-.07)))), BLACK, (-2.25,.16,.80), 31.1, (-.6,.3,.2), .5, snd='tik', cut='keep')
@@ -385,7 +385,7 @@ add(merge((cyl(.010,.07,16),T((0,0,0))),(cyl(.017,.02,6),T((0,0,.02))),(box(.035
 EX, EZ, EY = -.4475, 1.2075, -.706
 W_, H_ = .505, .505
 def e(x, y, z): return (EX+x, EY-y, EZ+z)
-add(merge((box(W_,.006,H_,.002),T((0,-.003,0))),(box(W_,.15,.005,.001),T((0,-.075,H_/2))),(box(W_,.15,.005,.001),T((0,-.075,-H_/2))),(box(.005,.15,H_,.001),T((W_/2,-.075,0))),(box(.005,.15,H_,.001),T((-W_/2,-.075,0)))), PLASTIC, e(0,0,0), 34.1, (0,-1.5,0), .6, snd='gup')
+add(merge((box(W_,.006,H_,.002),T((0,-.003,0))),(box(W_,.15,.005,.001),T((0,-.075,H_/2))),(box(W_,.15,.005,.001),T((0,-.075,-H_/2))),(box(.005,.15,H_,.001),T((W_/2,-.075,0))),(box(.005,.15,H_,.001),T((-W_/2,-.075,0)))), PLASTIC, e(0,0,0), 34.1, (0,-1.5,0), .6, snd='quti')
 add(box(.45,.004,.45,.001), STEEL, e(0,.012,0), 34.35, (0,-1.1,0), .5, snd='kling')
 for j in range(3): add(box(.40,.010,.034,.001), STEEL, e(0,.022,.13-j*.13), 34.5+j*.05, (.8,-.4,0), .45, snd='kling')
 brk = merge((box(.0165,.055,.080,.002),Matrix.Identity(4)),(box(.0165,.02,.042,.002),T((0,-.034,0)))); lev = box(.010,.016,.013,.002)
@@ -397,7 +397,7 @@ for i in range(24): add(box(.0125,.045,.045,.001), [PLASTIC,CABLE,YELLOW,PLASTIC
 for i in range(14):
     x = -.165+i*.0245; add(sweep([Vector(e(x,.05,.088)),Vector(e(x,.075,.072)),Vector(e(x+.004,.080,.060)),Vector(e(x+.006,.06,.043))],.003,8), [RED,CABLE,BLACK][i%3], (0,0,0), 35.3+i*.02, (0,-.5,0), .35, snd='tik')
     add(sweep([Vector(e(x,.06,-.043)),Vector(e(x,.085,-.065)),Vector(e(x+.003,.080,-.09)),Vector(e(x+.004,.06,-.108))],.003,8), [BLACK,RED,CABLE][i%3], (0,0,0), 35.4+i*.02, (0,-.5,0), .35, snd='tik')
-add(merge((box(W_+.004,.022,H_+.004,.006),Matrix.Identity(4))), PLASTIC, e(0,.162,0), 36.3, (-1.0,-.9,0), .7, (0,0,-1.8), snd='gup')
+add(merge((box(W_+.004,.022,H_+.004,.006),Matrix.Identity(4))), PLASTIC, e(0,.162,0), 36.3, (-1.0,-.9,0), .7, (0,0,-1.8), snd='quti')
 add(prism([(-.045,-.026),(.045,-.026),(0,.052)],.002,.0004), YELLOW, T(e(.015,.1735,-.01)) @ FX, 36.5, (0,-.5,0), .35, snd='tik')
 add(prism([(.006,.032),(-.012,.0),(-.001,.002),(-.006,-.018),(.013,.010),(.002,.008)],.002,0), BLACK, T(e(.015,.1755,-.008)) @ FX, 36.6, (0,-.5,0), .35, snd='tik')
 add(merge((cyl(.017,.012,28),Matrix.Identity(4)),(box(.036,.007,.012,.002),T((0,0,.014)))), STEEL, T(e(.19,.173,-.01)) @ FX, 36.6, (0,-.6,0), .4, (0,6,0), snd='bolt')
