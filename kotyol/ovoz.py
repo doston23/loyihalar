@@ -1,6 +1,9 @@
 # Tovush: har bir detal joyiga tushganda metall "chiq", oxirida olov guvillashi. python ovoz.py voqealar.json chiqish.wav
 import json, sys, numpy as np, wave
-d = json.load(open(sys.argv[1])); SR = 48000; N = int(d['T']*SR); L = np.zeros((N, 2)); g = np.random.default_rng(5)
+d = json.load(open(sys.argv[1])); OX = float(sys.argv[3]) if len(sys.argv) > 3 else 0; T0 = d['T']   # OX: logo sahnasi uzunligi (s)
+if OX:   # chizma chizilishi, logo zarbasi, yozuvlar
+    d['T'] += OX; d['shuv'] += [T0+.5]; d['tovush'] += [[T0+.12+i*.045, 'tik', .3] for i in range(18)]+[[T0+1.42, 'boom', 0], [T0+1.80, 'klik', .3], [T0+2.25, 'bolt', .3], [T0+2.53, 'bolt', .3], [T0+2.85, 'tik', .3]]
+SR = 48000; N = int(d['T']*SR); L = np.zeros((N, 2)); g = np.random.default_rng(5)
 P = {  # chastota, so'nish(s), kuch, shovqin
  'tik':(5200,.035,.10,.3),'bolt':(3600,.05,.14,.4),'kling':(1500,.22,.30,.25),'truba':(1900,.20,.24,.15),
  'gisht':(1700,.018,.22,.9),'yumshoq':(0,.05,.16,1),'gup':(620,.16,.34,.5),'klik':(1200,.08,.25,.4)}
@@ -63,10 +66,10 @@ t = np.arange(N)/SR
 def bump(c, w): return np.exp(-((t-c)/w)**2)
 wn = g.normal(size=N); wh = lp(wn, 700)-lp(wn, 120); wh /= wh.std()
 for c in d['shuv']: L += (wh*bump(c, .3)*.07)[:, None]
-fire = lp(g.normal(size=N), 160); fire /= fire.std(); env = np.interp(t, [*d['olov'], d['T']-.6, d['T']], [0, 1, 1, .55, .75, .3])
+fire = lp(g.normal(size=N), 160); fire /= fire.std(); env = np.interp(t, [*d['olov'], T0-.6, T0, T0+(1.3 if OX else .01)], [0, 1, 1, .55, .75, .3, 0 if OX else .3])
 fire = fire*(1+.35*np.sin(2*np.pi*3.1*t)*np.sin(2*np.pi*1.3*t))*.17+.07*np.sin(2*np.pi*52*t)
 cr = np.zeros(N)
-for c in g.uniform(d['olov'][0], d['T']-.1, 160): i = int(c*SR); n = 700; cr[i:i+n] += (g.normal(size=n)*np.exp(-np.arange(n)/90)*g.uniform(.05, .28))[:max(0, N-i)]
+for c in g.uniform(d['olov'][0], T0-.1, 160): i = int(c*SR); n = 700; cr[i:i+n] += (g.normal(size=n)*np.exp(-np.arange(n)/90)*g.uniform(.05, .28))[:max(0, N-i)]
 L += ((fire+cr)*env)[:, None]
 L = np.tanh(L*1.35); L *= .89/np.abs(L).max()
 w = wave.open(sys.argv[2], 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((L*32767).astype('<i2').tobytes()); w.close()
