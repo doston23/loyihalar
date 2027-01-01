@@ -219,7 +219,7 @@ for i, (y, z) in enumerate(ST):
 tube = ring(.0225,.0255,0,X1-X0+.02,24,bevel=.001)
 for k, i in enumerate(seq):
     y, z, r_, a = TUBES[i]; add(tube, STEEL, T((X0-.005,y,z)) @ RX, 5.2+k*.04, Vector((2.5,0,0))+out(a,.35), .85, snd='truba', cut=mid(y))
-add(tubesheet(False), CAST, (X1,0,0), 8.6, (1.6,0,.3), .8, (0,.5,0), snd='plita', cut='bool')
+add(tubesheet(False), CAST, (X1,0,0), 8.6, (1.6,0,.3), .8, (0,.5,0), snd='boom', cut='bool')
 for k, i in enumerate(seq):
     y, z, r_, a = TUBES[i]; add(fer, BRASS, T((X1+.010,y,z)) @ RX, 8.9+k*.012, Vector((.7,0,0))+out(a,.2), .5, snd='tik', cut=mid(y))
 # 4) suv ko'ylagi: 3 ta bochka, payvand halqalari, suv yo'naltirgich (10.2..11.8)
@@ -281,7 +281,7 @@ add(ring(.585,.60,0,.10,96), DARK, T((.91,0,AX)) @ RX, 20.9, (1.3,0,0), .7, snd=
 add(box(.03,1.40,.30,.004), ANTH, (.985,0,.25), 21.0, (1.2,0,-.2), .6, snd='profil', cut='bool')
 for i in range(4):
     for j in range(3): add(box(.05,.29,.36,.012), FIBER, (1.025,-.45+i*.30,.55+j*.37), 21.1+(i*3+j)*.035, (1.1,(i-1.5)*.3,(j-1)*.3), .55, (0,0,1), snd='yumshoq', cut='bool')
-add(boolean(box(.09,1.30,1.21,.006), holes([(T((0,.36,.29)) @ RX,.125)])), ANTH, (1.055,0,.905), 21.8, (1.7,0,0), .8, snd='plita', cut='bool')
+add(boolean(box(.09,1.30,1.21,.006), holes([(T((0,.36,.29)) @ RX,.125)])), ANTH, (1.055,0,.905), 21.8, (1.7,0,0), .8, snd='boom', cut='bool')
 for y in (-.62,.62):
     for j in range(5): add(SCR, STEEL, T((1.101,y,.34+j*.28)) @ RX, 22.1+j*.05, (.6,0,0), .45, (8,0,0), snd='bolt')
 add(ring(.117,.125,0,.16,64,bevel=.002), ANTH, T((1.06,.36,1.195)) @ RX, 22.3, (1.3,0,0), .7, snd='truba')
@@ -307,7 +307,7 @@ for i in range(6):
 add(ring(.12,.19,0,.13,64,bevel=.01), BRICK, T((-1.35,0,AX)) @ RX, 25.6, (-1.1,0,0), .6, snd='gisht', cut='bool')
 door = boolean(box(.26,1.34,1.29,.008), holes([(T((0,0,AX-.865)) @ RX,.128)])); bm = bmesh.new()
 bmesh.ops.create_cone(bm, cap_ends=True, segments=96, radius1=.625, radius2=.625, depth=.28, matrix=T((.13,0,AX-.865)) @ RX @ T((0,0,-.0)))
-door = boolean(door, bm); add(door, ANTH, (-1.37,0,.865), 26.3, (-1.8,0,0), .9, (0,0,.7), snd='plita', cut='bool')
+door = boolean(door, bm); add(door, ANTH, (-1.37,0,.865), 26.3, (-1.8,0,0), .9, (0,0,.7), snd='boom', cut='bool')
 for y in (-.60,.60):
     for z in (.33,1.42): add(merge((cyl(.030,.05,28),T((0,0,.0))),(cyl(.016,.03,20),T((0,0,.045)))), BLACK, T((-1.50,y,z)) @ RXN, 26.5, (-.8,y*.5,0), .5, (6,0,0), snd='bolt', cut='keep')
 # 11) gorelka (27..31)

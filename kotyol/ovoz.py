@@ -11,6 +11,7 @@ def lp(x, fc): # bir qutbli past chastota filtri (FFT orqali)
 KATTA = {
  'obechayka':(210, .55, 46, .42, .42, .62, .030, .10, .10),   # qalin prokat quvur: to'la, uzunroq jarang
  'plita':    (165, .90, 40, .24, .35, .72, .016, .07, .20),   # qalin plita/eshik: zich, qisqa, og'ir
+ 'boom':     (165, .90, 40, .24, .35, .72, .016, .07, .20),   # old/orqa qalin metall: plita zarbasi + chuqur 'boom' (pastda)
  'list':     ( 95, .70, 90, .30, .30, .62, .034, .16, .12),   # yupqa panel: keng, shildiragan 'tshaq'
  'profil':   (330, .25, 26, .16, .60, .42, .014, .05, .10),   # rama, burchaklik: quruq temir
  'quti':     (290, .80, 50, .13, .40, .40, .018, .08, .14)}   # kichik tunuka korpus
@@ -29,6 +30,11 @@ def katta(k):
     y = np.arange(n)/SR; r = gk.normal(size=n); r = lp(r, 6500)-lp(r, 1400); r /= r.std()       # sirg'alib kelish
     s += sl*r*(1+.5*np.sin(2*np.pi*47*y+3*np.sin(2*np.pi*5*y)))*np.where(y < .2, (y/.2)**2, np.exp(-(y-.2)/.03))
     return s*np.minimum((n-np.arange(n))/(.2*SR), 1)*v, pre, lk
+def boom():   # kinodagidek chuqur zarba: 125 -> 46 Hz pasayadi, uzun dum; obertonlari telefon karnayida ham eshitilsin uchun
+    n = int(2.2*SR); x = np.arange(n)/SR; f = 46+79*np.exp(-x/.07); ph = 2*np.pi*np.cumsum(f)/SR
+    b = np.tanh(2.6*np.sin(ph)*np.exp(-x/.40))*.8+.35*np.sin(2*ph+.4)*np.exp(-x/.30)+.25*np.sin(3*ph)*np.exp(-x/.18)
+    r = gk.normal(size=n); r = lp(r, 260)-lp(r, 50); r /= r.std(); b += .22*r*np.exp(-x/.42)*np.minimum(x/.03, 1)   # bo'shliqdagi gumburlash
+    return .52*b*np.minimum(x/.003, 1)*np.minimum((n-np.arange(n))/(.3*SR), 1)
 def qoy(s, i, p):
     a = max(0, -i); s = s[a:max(a, N-i)]; i = max(i, 0); L[i:i+len(s), 0] += s*np.sqrt(1-p)*1.3; L[i:i+len(s), 1] += s*np.sqrt(p)*1.3
 last = {}
@@ -36,7 +42,9 @@ for t, k, dur in d['tovush']:
     if k in KATTA:
         if t-last.get(k, -9) < .07: continue
         last[k] = t; s, pre, lk = katta(k); p = gk.uniform(.4, .6); hit = t-.30*dur      # ko'zga joyiga o'tirgan payt (sekinlashib kelgani uchun t dan oldin)
-        qoy(s, int(hit*SR)-pre, p); x = np.arange(int(.12*SR))/SR
+        qoy(s, int(hit*SR)-pre, p)
+        if k == 'boom': qoy(boom(), int(hit*SR), .5)
+        x = np.arange(int(.12*SR))/SR
         qoy(lk*sum(np.sin(2*np.pi*f*x)*np.exp(-x/z) for f, z in ((2350, .020), (3910, .014), (6120, .009))), int((t-.04)*SR), p); continue
     if t <= .05 or t-last.get(k, -9) < .028: continue   # bir paytdagi yuzlab tovush qo'shilib ketmasin
     last[k] = t; f, dec, v, nz = P[k]; n = int(min(dec*7, 1.5)*SR); x = np.arange(n)/SR; f *= g.uniform(.88, 1.14)
