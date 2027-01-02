@@ -167,6 +167,10 @@ def kadr(F):
         else: o[:,:W-x]=p[:,:W-x]; ex=W-x
         o[:,max(0,ex-1):ex+1]=np.minimum(1,o[:,max(0,ex-1):ex+1]*.4+.55)
     rs=np.random.RandomState(F); gr=cv2.GaussianBlur(rs.randn(H,W).astype(np.float32),(0,0),.7); o=o+gr[...,None]*.014*(1-np.abs(o.mean(-1,keepdims=True)*2-1)*.6)
+    # kino kashetka (2.39:1): yakuniy rang bilan birga yopiladi
+    if k in('final','keldi'):
+        h=int((H-W/2.39)/2*(1 if k=='keldi' else sm((F-t0-4)/16))); o=o.copy()
+        if h: o[:h]=0; o[H-h:]=0
     if lab: la=min(1,(F-t0+1)/5); m=label(lab)*.88*la; y=H-76; o[y:y+60]=o[y:y+60]*(1-cv2.GaussianBlur(label(lab),(0,0),5)[...,None]*.5)*(1-m)+m
     fade=min(1,(F+1)/8) if F<8 else 1
     if F>NF-16: fade=max(0,(NF-F)/16)
