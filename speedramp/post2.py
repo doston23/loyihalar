@@ -3,14 +3,18 @@ import cv2,numpy as np,sys,os,glob
 from multiprocessing import Pool
 from PIL import Image,ImageDraw,ImageFont
 cv2.setNumThreads(1);F=np.float32;I,TU,O=sys.argv[1:4];W=int(sys.argv[4]) if len(sys.argv)>4 else 720;H=W*16//9;q_=W/720;os.makedirs(O,exist_ok=True)
-SH=[22,21,21,22,24,16,22,24,19,32,24];ST=np.cumsum([0]+SH);N=int(ST[-1]);TC=78;FZ=50
+NL=[('yomgir',22,1),('orqa',21,1),('old34',22,0),('fara',22,1),('kapot',20,0),('spark',22,0),('qiya',22,0),('chiroq',43,0),('yon',22,0),('truba',24,0)]   # oxirgisi: o'rtaga oraliq kadr (10.5)
+KN=[]
+for n_,m_,e_ in NL:KN+=[f'{n_}_{j:02d}' for j in range(11)]+([f'{n_}_10.5'] if e_ else [])+[f'{n_}_{j:02d}' for j in range(11,m_)]
+SH=[m_+e_ for _,m_,e_ in NL]+[18];TB=len(KN);ST=np.cumsum([0]+SH);N=int(ST[-1]);TC=80;FZ=60   # referens musiqasi: pauza 7.97 s, birinchi zarb 8.63 s
 yy,xx=np.mgrid[0:H,0:W].astype(F)
-ZAX=sorted(glob.glob(I+'/[0-9]*.jpg'))
 def oqi(p,w=W,h=H,fl=1):
     a=cv2.imread(p,fl);return (a if a.shape[1]==w else cv2.resize(a,(w,h),interpolation=3)).astype(F)/255
 def kadr(i):
-    p=(f'{TU}/{i:03d}.jpg' if i>=223 else f'{I}/{i:03d}.jpg')
-    if not os.path.exists(p):p=min(ZAX,key=lambda z:abs(int(os.path.basename(z)[:3])-i))   # faqat sinov uchun
+    if i>=TB:return oqi(f'{TU}/{223+i-TB:03d}.jpg')
+    p=f'{I}/{KN[i]}.jpg'
+    if not os.path.exists(p):   # faqat sinov uchun: eng yaqin kadr
+        n_,j_=KN[i].split('_');Z=glob.glob(f'{I}/{n_}_*.jpg');p=min(Z,key=lambda z:abs(float(z[:-4].split('_')[-1])-float(j_)))
     return oqi(p)
 def prog(u):return .5+.5*np.sign(u-.5)*(.22*abs(2*u-1)+.78*abs(2*u-1)**4)
 def chiz(im,P,ku=1.15,da=.8):   # P: x,y,x2,y2,radius -> sindiruvchi tomchi yoki iz
@@ -50,7 +54,7 @@ NIQ=None
 def niqob():
     global NIQ
     if NIQ is None:
-        p=I+'/x224.png';p=p if os.path.exists(p) else I+'/224.png';a=oqi(p,fl=-1);al=a[...,3:];NIQ=(np.clip(rang(a[...,:3]/np.maximum(al,1e-3))*1.12,0,1),al[...,0])
+        p=I+'/niqob_00.png';a=oqi(p,fl=-1);al=a[...,3:];NIQ=(np.clip(rang(a[...,:3]/np.maximum(al,1e-3))*1.12,0,1),al[...,0])
     return NIQ
 def es(u):u=np.clip(u,0,1);return 1-(1-u)**3
 def sil(u):u=np.clip(u,0,1);return u*u*(3-2*u)
@@ -58,7 +62,7 @@ ANG=[20,90,0,-15,60,0,15,0,0,-10,0]
 def mashina(i):
     k=int(np.searchsorted(ST,i,'right')-1);a=i-ST[k];b=ST[k+1]-1-i;im=kadr(i);r=np.random.default_rng(i)
     if k==10:   # tunnel
-        im=rang(im*1.15,.6);im=oxir(im,i,.2);im=im+np.array([1.,.98,.95],F)*max(0,(a-19)/4)**1.5;return im
+        im=rang(im*1.15,.6);im=oxir(im,i,.2);im=im+np.array([1.,.98,.95],F)*max(0,(a-13)/4)**1.5;return im
     im=tomchi(im,k,a/(SH[k]-1),SH[k]-1)
     if k in(2,3,7) and a<6:
         A=[.05,.042,.026,.014,.007,.003][a]*W;im=cv2.remap(im,(xx+A*.5*np.sin(yy/H*13+a)).astype(F),(yy+A*np.sin(xx/W*15+a*1.3)).astype(F),1,borderMode=cv2.BORDER_REFLECT_101)
@@ -74,9 +78,9 @@ def mashina(i):
         for cx,cy,fr in((.52,.44,9),(.20,.60,12)):
             if a>=fr:
                 s1=int(s*(1 if fr==9 else .62));x0=int(cx*W-s1/2);y0=int(cy*H-s1/2);x0=max(0,x0);z=im[y0:y0+s1,x0:x0+s1];im[y0:y0+s1,x0:x0+s1]=(1-np.clip(z,0,1))*np.array([.90,.96,1.0],F)
-    if k==4 and a>=8:       # keyingi mashina qirqimi pastdan ko'tariladi
-        im=im*(1-.50*sil((a-8)/5));c,al=niqob();e=es((a-8)/9);sc=1+.55*(1-e);M=np.array([[sc,0,(1-sc)*W/2-.10*W*(1-e)],[0,sc,(1-sc)*H/2+.62*H*(1-e)]],F)
-        c=cv2.warpAffine(c,M,(W,H),flags=1);al=cv2.warpAffine(al,M,(W,H),flags=1);g=max(1,int(3*q_));ch=cv2.dilate(al,np.ones((2*g+1,2*g+1)));w=max(0,(a-20)/3)*.85;im=im*(1-w)+w*np.array([.93,.91,.89],F)
+    if k==4 and a>=5:       # keyingi mashina qirqimi pastdan ko'tariladi
+        im=im*(1-.50*sil((a-5)/5));c,al=niqob();e=es((a-5)/9);sc=1+.55*(1-e);M=np.array([[sc,0,(1-sc)*W/2-.10*W*(1-e)],[0,sc,(1-sc)*H/2+.62*H*(1-e)]],F)
+        c=cv2.warpAffine(c,M,(W,H),flags=1);al=cv2.warpAffine(al,M,(W,H),flags=1);g=max(1,int(3*q_));ch=cv2.dilate(al,np.ones((2*g+1,2*g+1)));w=max(0,(a-16)/3)*.85;im=im*(1-w)+w*np.array([.93,.91,.89],F)
         im=im*(1-ch[...,None])+ch[...,None]*.95;im=im*(1-al[...,None])+c*al[...,None]
     if k==5 and a<4:
         c,al=niqob();al=cv2.GaussianBlur(al,(0,0),2*q_)[...,None];w=[.72,.42,.2,.07][a];im=im*(al+(1-al)*(1-w))+(1-al)*w*np.array([.93,.91,.89],F)
@@ -86,15 +90,15 @@ def mashina(i):
     if k==9 and b<4:im=im*[.03,.25,.6,.85][b]
     return im
 def panel(im,f):
-    s=es((f-27)/7)
+    s=es((f-36)/7)
     if s<=0:return im
     w,h=int(128*q_),int(590*q_);cx,cy=W//2,int(H*.50);S=3;h2=int(h*(.35+.65*s));x0,y0=cx-w//2,cy-h//2;x1,y1=x0+w,y0+h2
     m=Image.new('L',(W*S,H*S));ImageDraw.Draw(m).rounded_rectangle((x0*S,y0*S,x1*S,y1*S),w*S//2,fill=255);m=np.asarray(m.resize((W,H),Image.LANCZOS),F)/255*min(1,s*1.3)
     e=cv2.GaussianBlur(m,(0,0),5*q_);gx=cv2.Sobel(e,5,1,0)*.25;gy=cv2.Sobel(e,5,0,1)*.25
     bl=cv2.GaussianBlur(im,(0,0),9*q_);bl=cv2.remap(bl,(xx-gx*260*q_).astype(F),(yy-gy*260*q_).astype(F),1,borderMode=2);im=im*(1-m[...,None])+(bl*.80+.13)*m[...,None]
     ed=np.clip(m-cv2.erode(m,np.ones((3,3)),iterations=max(1,round(1.6*q_))),0,1);im=im+(ed*(.28+.35*np.clip(-(gx+gy)*40,0,1)))[...,None]
-    t=sil((f-43)/(FZ-43));ky=y0+w//2+(h-w)*t;st=1+.45*np.sin(np.pi*t);rk=.41*w
-    ov=Image.new('RGBA',(W*S,H*S));d=ImageDraw.Draw(ov);A=int(255*sil((f-31)/5))
+    t=sil((f-52)/(FZ-52));ky=y0+w//2+(h-w)*t;st=1+.45*np.sin(np.pi*t);rk=.41*w
+    ov=Image.new('RGBA',(W*S,H*S));d=ImageDraw.Draw(ov);A=int(255*sil((f-40)/5))
     fo=ImageFont.truetype('raq/pl.ttf',int(40*q_*S));d.text((cx*S,(y0-38*q_)*S),'Vaqtni boshqarish',font=fo,anchor='mm',fill=(255,255,255,A))
     def play(y,c,z):d.polygon([((cx-z*.42)*S,(y-z*.55)*S),((cx-z*.42)*S,(y+z*.55)*S),((cx+z*.58)*S,y*S)],fill=c)
     def pauza(y,c,z):
@@ -109,21 +113,21 @@ def panel(im,f):
         if u<1:dd=np.hypot(xx-cx,yy-ky);im=im+(np.exp(-((dd-(rk+230*q_*es(u)))/(7*q_))**2)*.5*(1-u))[...,None]
     return im
 def vaqt(f):
-    p=I+'/x223.jpg';p=p if os.path.exists(p) else I+'/223.jpg';b=oqi(p,W*5//4,H*5//4);r=np.random.default_rng(4);ox=oy=an=0
+    p=I+'/vaqt_00.jpg';b=oqi(p,W*5//4,H*5//4);r=np.random.default_rng(4);ox=oy=an=0
     for A,fr,ph in((5,.021,1),(3,.053,2),(1.6,.11,4)):ox+=A*np.sin(6.283*fr*f+ph);oy+=A*.9*np.sin(6.283*fr*1.13*f+ph*2);an+=.09*A*np.sin(6.283*fr*.8*f+ph*3)
-    en=(1-es(f/9));ox+=-150*en;oy+=90*en;an+=-5*en;z=1+.02*f/78+.55*max(0,(f-67)/10)**2.4
+    en=(1-es(f/9));ox+=-150*en;oy+=90*en;an+=-5*en;z=1+.02*f/TC+.55*max(0,(f-69)/10)**2.4
     M=cv2.getRotationMatrix2D((W*.625,H*.625),an,z);M[:,2]+=(-W*.125+ox*q_,-H*.125+oy*q_);im=cv2.warpAffine(b,M.astype(F),(W,H),flags=1,borderMode=cv2.BORDER_REFLECT_101)
     if f<8:im=xira(im,.09*(1-f/8)**1.5+.002,-30)
     im=rang(im,.75)
     # yomg'ir: yog'adi, FZ da tez sekinlashib tomchiga aylanadi
     M_=760;X=r.uniform(-1.7,1.7,M_);Y=r.uniform(0,1,M_);Z=r.uniform(.8,5,M_);R=r.uniform(.0095,.0185,M_);V=lambda g:np.where(g<FZ,1.,np.exp(-(g-FZ)*1.15));T=sum(V(g) for g in range(f)) if f else 0;v=float(V(f));P=[]
     for j in np.argsort(-Z):
-        sp=.62;span=3.8;yv=((Y[j]*span+sp*T)%span)-span/2;x=W*(.5+X[j]/Z[j]*1.1)+ox*q_*.5;y=H*.5+W*yv/Z[j]*1.1+oy*q_*.5;L=W*sp*v*.42/Z[j]*1.1;zz=1+.9*max(0,(f-67)/10)**2;x=W/2+(x-W/2)*zz;y=H/2+(y-H/2)*zz
+        sp=.62;span=3.8;yv=((Y[j]*span+sp*T)%span)-span/2;x=W*(.5+X[j]/Z[j]*1.1)+ox*q_*.5;y=H*.5+W*yv/Z[j]*1.1+oy*q_*.5;L=W*sp*v*.42/Z[j]*1.1;zz=1+.9*max(0,(f-69)/10)**2;x=W/2+(x-W/2)*zz;y=H/2+(y-H/2)*zz
         P.append((x,y-L,x+L*.04,y,W*R[j]/Z[j]*1.1*zz*(.26+.74*(1-v))))
     im=chiz(im,P,1.15+.9*v,.8-.35*v);im=panel(im,f)
-    if f>66:im=im*(1-.62*sil((f-66)/9))
+    if f>68:im=im*(1-.62*sil((f-68)/9))
     im=oxir(im,1000+f,.28)
-    return xira(im,.10,70) if f==77 else im
+    return xira(im,.10,70) if f==TC-1 else im
 def one(n):
     im=vaqt(n) if n<TC else mashina(n-TC);cv2.imwrite(f'{O}/{n:03d}.png',(np.clip(im,0,1)*255).astype('u1'))
 if __name__=='__main__':

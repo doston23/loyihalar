@@ -1,6 +1,6 @@
-# truba ichidagi tunnel: python3 tunel.py W H SPP OUT BOSHI ; 24 kadr, oxiri oppoq
+# truba ichidagi tunnel: python3 tunel.py W H SPP OUT BOSHI ; 18 kadr, oxiri oppoq
 import bpy,math,sys,random,os
-W,H,SP=map(int,sys.argv[1:4]);O=sys.argv[4];B=int(sys.argv[5]);N=24;os.makedirs(O,exist_ok=True)
+W,H,SP=map(int,sys.argv[1:4]);O=sys.argv[4];B=int(sys.argv[5]);N=18;os.makedirs(O,exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene
 def mat(n,c,r,m=0,e=0):
     a=bpy.data.materials.new(n);a.use_nodes=True;b=a.node_tree.nodes['Principled BSDF'];b.inputs['Base Color'].default_value=(*c,1);b.inputs['Roughness'].default_value=r;b.inputs['Metallic'].default_value=m;b.inputs['Emission Color'].default_value=(.80,.92,1,1);b.inputs['Emission Strength'].default_value=e;return a

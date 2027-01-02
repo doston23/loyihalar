@@ -153,33 +153,33 @@ c=bpy.data.cameras.new('c');co=bpy.data.objects.new('c',c);sc.collection.objects
 V3=Vector
 SH=[('yomgir',22,(6.3,-3.0,.75),(4.6,.6,.8),(.0,-.1,1.55),(.2,0,1.5),30,8,(0,0),(0,-24),0),
     ('orqa',21,(5.2,1.0,.55),(6.1,-.7,.8),(.6,0,.95),(.6,0,.95),33,8,(0,24),(24,4),0),
-    ('old34',21,(-4.9,-3.1,1.05),(-5.3,-1.5,.8),(-.9,-.15,.8),(-1.0,-.05,.78),33,8,(-24,0),(-24,6),4),
-    ('fara',22,)+((0,)*9),
-    ('kapot',24,(-3.1,.75,1.5),(-3.55,-.2,1.3),(-1.1,.05,.85),(-1.2,0,.78),30,5,(20,-8),(0,0),0),
-    ('spark',16,)+((0,)*9),
+    ('old34',22,(-4.9,-3.1,1.05),(-5.3,-1.5,.8),(-.9,-.15,.8),(-1.0,-.05,.78),33,8,(-24,0),(-24,6),4),
+    ('fara',22,(-2.75,-2.0,.42),(-2.6,-.95,.95),(-1.35,-.55,.62),(-1.5,-.42,.72),36,4,(0,-22),(28,0),0),
+    ('kapot',20,(-3.1,.75,1.5),(-3.55,-.2,1.3),(-1.1,.05,.85),(-1.2,0,.78),30,5,(20,-8),(0,0),0),
+    ('spark',22,(-6.3,-.55,.86),(-5.5,1.15,.62),(-1.25,0,.72),(-1.4,0,.7),34,8,(0,0),(0,22),0),
     ('qiya',22,(-4.3,2.5,.35),(-3.9,2.9,.45),(-1.0,.2,.85),(-.9,.25,.85),32,6,(0,-16),(26,0),-13),
-    ('chiroq',24,(0,0,0),(0,0,0),(0,0,0),(0,0,0),36,4,(0,0),(0,22),0),
-    ('yon',19,(1.2,-9.3,1.0),(-.6,-8.8,1.05),(.2,0,1.25),(-.1,0,1.2),39,11,(-20,0),(22,0),0),
-    ('truba',32,(4.0,-1.5,.95),(1.55,-.337,.311),(1.75,-.25,.5),(.8,-.337,.311),30,8,(-24,0),(0,0),0),
+    ('chiroq',43,(0,0,0),(0,0,0),(0,0,0),(0,0,0),36,4,(0,0),(0,22),0),
+    ('yon',22,(1.2,-9.3,1.0),(-.6,-8.8,1.05),(.2,0,1.25),(-.1,0,1.2),39,11,(-20,0),(22,0),0),
+    ('truba',24,(4.0,-1.5,.95),(1.55,-.337,.311),(1.75,-.25,.5),(.8,-.337,.311),30,8,(-24,0),(0,0),0),
     ('vaqt',1,(5.9,.35,1.5),(5.9,.35,1.5),(.5,.05,.62),(.5,.05,.62),29,16,(0,0),(0,0),0),
-    ('niqob',1,(-6.6,-1.5,.95),(-5.6,1.2,.62),(-1.2,0,.72),(-1.4,0,.7),34,64,(24,-5),(0,22),0)]
+    ('niqob',1,(-6.3,-.55,.86),(-5.5,1.15,.62),(-1.25,0,.72),(-1.4,0,.7),34,64,(0,0),(0,22),0)]
 NM=[x[0] for x in SH]
 def prof(u,a=.36,p=3.4):x=2*u-1;return .5+.5*(a*x+(1-a)*math.copysign(abs(x)**p,x))
 def hol(k,u):
     nom,n,p0,p1,q0,q1,l,f,i,o,ro=SH[k]
-    if nom in('fara','spark'):return V3((9,0,1)),V3((1,0,0)).to_track_quat('-Z','Y'),35,8,5
     p0,p1,q0,q1=map(V3,(p0,p1,q0,q1))
-    if nom=='niqob':u=5/20
+    if nom=='niqob':u=0
     if nom=='chiroq':   # old burchakdan orqa chiroqqa aylanib o'tish, so'ng sekin
-        e=1-(1-min(1,u/.42))**2.2;an=math.radians(128-106*e);R_=3.3-.25*e
-        s2=max(0,(u-.3)/.7);p=V3((R_*math.cos(an)*1.02,R_*math.sin(an),1.0+.06*e))-V3((.25*s2,.3*s2,0));q=V3((-1.0,.6,.8)).lerp(V3((1.6,.43,.97)),e)
+        e=1-(1-min(1,u/.5))**1.9;an=math.radians(205-183*e);R_=3.3-.25*e
+        s2=max(0,(u-.42)/.58);p=V3((R_*math.cos(an)*1.02,R_*math.sin(an),1.0+.06*e))-V3((.25*s2,.3*s2,0));q=V3((-1.0,.6,.8)).lerp(V3((1.6,.43,.97)),e)
+    elif nom in('spark','niqob'):e=.4*u+.6*u**4;p=p0.lerp(p1,e);q=q0.lerp(q1,e)
     elif nom!='truba':e=prof(u);p=p0.lerp(p1,e);q=q0.lerp(q1,e)
     else:   # trubaga kirish: tez-sekin-tez, avval truba o'qiga chiqadi
         e=.5*(1-(1-min(1,u/.4))**3) if u<.4 else .5+.13*(u-.4)/.28 if u<.68 else .63+.37*((u-.68)/.32)**1.9
         mid=V3((2.75,-.56,.44));p=p0.lerp(mid,min(1,e/.5)) if e<.5 else V3((mid.x+(p1.x-mid.x)*(e-.5)/.5,mid.y+(p1.y-mid.y)*(1-max(0,1-(e-.5)/.5)**2.6),mid.z+(p1.z-mid.z)*(1-max(0,1-(e-.5)/.5)**2.6)));q=q0.lerp(V3((1.75,-.337,.311)),min(1,e/.5)) if e<.5 else V3((1.75,-.337,.311)).lerp(q1,((e-.5)/.5)**2)
     d=q-p;R=d.to_track_quat('-Z','Y').to_matrix();a=max(0,1-u/.22)**2.2;b=max(0,(u-.78)/.22)**2.2
     yaw=math.radians(i[0]*a+o[0]*b);pit=math.radians(i[1]*a+o[1]*b);R=R@Matrix.Rotation(yaw,3,'Y')@Matrix.Rotation(pit,3,'X')@Matrix.Rotation(math.radians(ro),3,'Z')
-    return p,R.to_quaternion(),l*(1+.10*(a+b)*-1),f,max(.05,(V3((1.81,-.337,.311))-p).length if nom=='truba' else d.length-(.1 if nom=='chiroq' else .4 if nom=='kapot' else 1.0))
+    return p,R.to_quaternion(),l*(1+.10*(a+b)*-1),f,max(.05,(V3((1.81,-.337,.311))-p).length if nom=='truba' else d.length-(.1 if nom=='chiroq' else .4 if nom=='kapot' else .15 if nom=='fara' else 1.0))
 K=0
 ST=[]
 for k,s_ in enumerate(SH):
@@ -197,20 +197,18 @@ for ac in(co.animation_data.action,c.animation_data.action):
             for cb in st.channelbags:
                 for fc in cb.fcurves:
                     for kp in fc.keyframe_points:kp.interpolation='LINEAR'
-T=[(k,j) for k,s_ in enumerate(SH) for j in range(s_[1])]
 import os
-OUT=sys.argv[6];os.makedirs(OUT,exist_ok=True)
-fr=range(len(T)) if sys.argv[2]=='all' else [int(v) for v in sys.argv[2].split(',')]
-for i in fr:
-    o=f'{OUT}/{i:03d}.jpg' if i<223 else f'{OUT}/x{i}.jpg'
+OUT=sys.argv[6];os.makedirs(OUT,exist_ok=True)   # kadr nomi: yomgir_07 yoki oraliq kadr: yomgir_10.5
+fr=sys.argv[2].split(',')
+for i,nj in enumerate(fr):
+    o=f'{OUT}/{nj}.jpg'
     if os.path.exists(o):continue
-    k,j=T[i];nom=NM[k]
-    if nom in('fara','spark') or (nom=='niqob' and os.path.exists(f'{OUT}/x{i}.png')):continue   # sinovdan tayyor kadrlar olinadi
-    to.hide_render=True;tg.hide_render=tc_.hide_render=nom!='yomgir'
+    nom,j=nj.split('_');k=NM.index(nom);j=float(j)
+    if nom in('vaqt','niqob') and len(fr)>1:raise SystemExit('vaqt/niqob alohida ishga tushirilsin')
+    to.hide_render=nom!='spark';tg.hide_render=tc_.hide_render=nom!='yomgir'
     for z_ in sc.objects:
         if z_.name.startswith('orqa_nur'):z_.hide_render=nom not in('truba','chiroq')
     mx=nom in('vaqt','niqob');r.use_motion_blur=not mx
-    if nom=='vaqt' and len(fr)>2:raise SystemExit('vaqt/niqob alohida ishga tushirilsin')
     if nom=='vaqt':
         r.resolution_x,r.resolution_y=int(W_*1.25),int(H_*1.25);y.samples=SP*3
         for z_ in DROP:z_.hide_render=True
@@ -219,5 +217,5 @@ for i in fr:
         for z_ in sc.objects:
             if z_.type in('MESH','FONT') and z_ not in MASHINA:z_.hide_render=True
         o=o[:-4]+'.png'
-    sc.frame_set(k*100+10+j);t0=time.time();r.filepath=o;y.seed=i;bpy.ops.render.render(write_still=True);print('KADR',i,nom,round(time.time()-t0,1),flush=True)
+    sc.frame_set(k*100+10+int(j),subframe=j%1);t0=time.time();r.filepath=o;y.seed=k*100+int(j);bpy.ops.render.render(write_still=True);print('KADR',i,nom,round(time.time()-t0,1),flush=True)
     if nom=='niqob':break   # sahna o'zgardi: bundan keyin kadr chiqarilmaydi

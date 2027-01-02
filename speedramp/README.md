@@ -5,4 +5,4 @@ Mashina: "Chevrolet_spark_2013", Uzbek3D, Sketchfab, CC BY 4.0 - https://sketchf
 
 ## To'liq variant (10 kadr, 10,8 soniya, selfi qismisiz)
 `sp2.py` – 10 kadr + "Vaqtni boshqarish" foni + mashina qirqimi; `tunel.py` – truba ichi; `post2.py` – panel, yomg'ir, o'tishlar, rang; `snd2.py` – ovoz.
-Tartib: `r2.sh`, `tunel.py 720 1280 16 tu 223`, `snd2.py`, `yig.sh`. `fara` va `spark` kadrlari sinovdagi (`sp.py`) renderdan olinadi.
+Tartib: `r2.sh`, `tunel.py 720 1280 16 tu 223`, `yig.sh PAPKA REFERENS.mp4`. Kesimlar referens musiqasining zarblariga (81 zarb/daqiqa) tenglangan.
