@@ -39,10 +39,10 @@ for a,b,n,lo,hi,v in ((.2,1.5,26,90,180,.16),(1.2,2.0,26,120,240,.17),(1.8,2.7,4
 # poyezd: B yig'ilishida va oxirgi shotda
 def train(at,d,v,stop):
     n=int(d*SR); u=np.arange(n)/SR; x=rs.randn(n); k=np.clip(u/stop,0,1); r=bp(x,35,220)*1.5+bp(x,300,1400)*.35; r*=np.sin(np.pi*np.clip(k*.92+.04,0,1))**.8*(1-k)**.25
-    br=bp(x,2300,2700)*np.exp(-((u-stop*.85)/.35)**2)*.5+np.sin(2*np.pi*2450*u+3*np.sin(2*np.pi*6*u))*np.exp(-((u-stop*.9)/.25)**2)*.03; put(r*1.1+br,at,v,.35)
+    br=bp(x,2300,2700)*np.exp(-((u-stop*.85)/.35)**2)*.5+np.sin(2*np.pi*2450*u+3*np.sin(2*np.pi*6*u))*np.exp(-((u-stop*.9)/.25)**2)*.03; put(r*1.1+br,at,v,-.35)
     for q in np.cumsum(.20/np.maximum(.12,1-np.linspace(0,.95,14))): 
-        if q<stop: put(tok(95),at+q,.22*v,.3); put(tok(120),at+q+.07,.16*v,.3)
-    h=int(.9*SR); uu=np.arange(h)/SR; put(bp(rs.randn(h),3000,9000)*env(h,.01,.28),at+stop+.15,.16*v,.3)
+        if q<stop: put(tok(95),at+q,.22*v,-.3); put(tok(120),at+q+.07,.16*v,-.3)
+    h=int(.9*SR); uu=np.arange(h)/SR; put(bp(rs.randn(h),3000,9000)*env(h,.01,.28),at+stop+.15,.16*v,-.3)
 train(B+2.7,3.2,.35,1.9); C=R['shot'][3][1]/25; train(C-.15,4.2,.8,2.1)
 amb=bp(rs.randn(N),150,900)*.012*(1+.5*np.sin(2*np.pi*.21*t)); gate=np.clip((t-C)/.3,0,1)+.35*(t<2); m+= (amb*gate)[:,None]
 ir=rs.randn(int(2.4*SR),2)*np.exp(-np.arange(int(2.4*SR))/SR/.55)[:,None]; w=np.stack([fftconvolve(m[:,c],ir[:,c])[:N] for c in(0,1)],1); w/=np.abs(w).max(); m=m/np.abs(m).max()+w*.32

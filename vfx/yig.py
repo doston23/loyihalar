@@ -14,7 +14,7 @@ def fit(a): # kattalashtirish log fazoda: yorqin chiroqlar atrofida qora halqa c
 def L(n,part='c'):
     c=ch(f'{LAY}/{n}.exr'); ks=list(c)
     k=next((x for x in ks if ('Combined' in x if part!='alb' else 'Diffuse Color' in x or 'DiffCol' in x)),ks[0]); a=np.nan_to_num(c[k].pixels.astype(np.float32))
-    return fit(np.maximum(a,0))
+    return fit(np.maximum(a,0))[:,::-1].copy()   # ko'zgu: poyezd o'ng tomonlama harakatda yurishi uchun
 def rgb(n,part='c'): return L(n,part)[...,:3]
 def alpha(n): a=L(n); return a[...,3:4].clip(0,1) if a.shape[2]==4 else np.ones_like(a[...,:1])
 sm=lambda t:(lambda u:u*u*(3-2*u))(max(0.,min(1.,t)))
@@ -54,7 +54,7 @@ def zmap(s,d):
 def zoomc(im,f):
     M=np.float32([[f,0,W/2*(1-f)],[0,f,H/2*(1-f)]]); return cv2.warpAffine(im,M,(W,H),flags=1,borderMode=cv2.BORDER_REPLICATE)
 # --- holatlar: nom -> (kadrga bog'liq bo'lmagan rasm, geometriya turi) ---
-GW={'A':(1,.85,.9),'B':(.95,.8,1.3),'C':(1,1,1)}; HZ={'A':.38,'B':.75,'C':.62}; EX={'A':.80,'B':.86,'C':.74}
+GW={'A':(1,.85,.9),'B':(.95,.8,1.3),'C':(1,1,1)}; HZ={'A':.38,'B':.52,'C':.62}; EX={'A':.80,'B':.74,'C':.74}
 def skyin(x,al,k=1.): return x+(1-al)*SKY*1.5*k
 def lit(s,parts=(1,1,1),sky=True,haze=0):
     o=0
@@ -115,7 +115,7 @@ def tiles(k):
         y,x=divmod(i,4); o[y*H//2:(y+1)*H//2,x*W//4:(x+1)*W//4]=a
     return o.clip(0,1)
 def seq(s,f):
-    n=sorted(glob.glob(f'{LAY}/{s}anim/*.exr')); a=OpenEXR.File(n[min(f,len(n)-1)]).channels(); return fit(np.maximum(np.nan_to_num(list(a.values())[0].pixels.astype(np.float32)),0))
+    n=sorted(glob.glob(f'{LAY}/{s}anim/*.exr')); a=OpenEXR.File(n[min(f,len(n)-1)]).channels(); return fit(np.maximum(np.nan_to_num(list(a.values())[0].pixels.astype(np.float32)),0))[:,::-1].copy()
 # --- montaj rejasi: (holat, davomiylik[kadr], yozuv) ; '<' '>' wipe yo'nalishi navbatma-navbat ---
 PLAN=[
  ('A','anim',[('plate',62,'Syomka: yashil fon'),('roto',20,'Rotoskopiya'),('black',16,'Keying: fon olib tashlandi'),('live_clay',22,'3D model'),('live_id',14,'Obyekt ID'),('live_alb',16,'Teksturalar'),('live_lit',24,'Yorug\u2018lik va render'),('sum',20,'Yorug\u2018likni moslash'),('haze',16,'Havo va tuman'),('final',58,'Yakuniy rang')]),
@@ -138,9 +138,9 @@ def state(s,an,k,f,a,b):
     """f - shot ichidagi kadr"""
     A0={'A':46,'B':128}.get(s,0) if an else 0
     if k=='keldi':
-        x=seq('C',f); al=x[...,3:4].clip(0,1); h=sm((f-38)/26); x=skyin(x[...,:3],al)
+        x=seq('C',f); al=x[...,3:4].clip(0,1); h=sm((f-44)/14); x=skyin(x[...,:3],al)
         d=CFG['C'][0]*1.0*sm((f-58)/90) if f>58 else 0
-        if f<60: hz=cv2.GaussianBlur(rgb('C_hajm'),(0,0),3)*HZ['C']*(.35+.65*h)*(1 if f>40 else .8); return grade(x+hz,EX['C'])
+        if f<60: hz=cv2.GaussianBlur(rgb('C_hajm'),(0,0),3)*HZ['C']*(.25+.75*h); return grade(x+hz,EX['C'])
         m=sm((f-60)/14); z=cv2.remap(P('C','final'),*zmap('C',d),1,borderMode=cv2.BORDER_REPLICATE)
         if m<1: z=z*m+(1-m)*cv2.remap(grade(x+cv2.GaussianBlur(rgb('C_hajm'),(0,0),3)*HZ['C'],EX['C']),*zmap('C',d),1,borderMode=cv2.BORDER_REPLICATE)
         return z
@@ -157,7 +157,7 @@ def kadr(F):
         u=F-t0; base=state(s,an,'sumns',f,a,b); tgt=state(s,an,'sum',f,a,b); o=base.copy(); sk=flat(SKY,1.3)
         if u>=20: o=tgt*sm((u-20)/6)+base*(1-sm((u-20)/6))
         # osmon kartalari o'ngdan uchib kelib, portalga kichrayib kiradi
-        pz=np.array([.408,.437,.046,.058])
+        pz=np.array([.567,.445,.048,.05])
         for q,(x,y,w,h,dl) in enumerate(CARDS):
             e=eo((u-dl*.6)/9); g=sm((u-13-q)/8); r=np.array([x+(1-e)*1.1,y,w,h])*(1-g)+pz*g
             if e<=0 or g>=1: continue
