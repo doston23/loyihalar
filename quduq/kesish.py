@@ -2,7 +2,7 @@
 import cv2, numpy as np
 im = cv2.imread("qahramonlar.png")
 bg = cv2.GaussianBlur(im, (0, 0), 2)
-for nom, (x0, y0, x1, y1) in {"eshak": (45, 0, 560, 692), "botaloq": (840, 110, 1235, 690)}.items():
+for nom, (x0, y0, x1, y1) in {"eshak": (45, 0, 560, 692), "botaloq": (840, 110, 1235, 690), "tulki": (495, 0, 790, 690)}.items():
     c = im[y0:y1, x0:x1]; h, w = c.shape[:2]
     m = np.full((h, w), cv2.GC_PR_BGD, np.uint8)
     lab = cv2.cvtColor(c, cv2.COLOR_BGR2LAB).astype(int)
