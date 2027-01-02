@@ -6,7 +6,10 @@ cv2.setNumThreads(1)
 LAY,OUT=sys.argv[1:3]; W,H=1920,1080; FPS=25
 def ch(p):
     c=OpenEXR.File(p).channels(); return c
-def fit(a): return a if a.shape[1]==W else cv2.resize(a,(W,H),interpolation=cv2.INTER_CUBIC if a.shape[1]<W else cv2.INTER_AREA)
+def fit(a): # kattalashtirish log fazoda: yorqin chiroqlar atrofida qora halqa chiqmaydi
+    if a.shape[1]==W: return a
+    if a.shape[1]>W: return cv2.resize(a,(W,H),interpolation=cv2.INTER_AREA)
+    return np.maximum(np.expm1(cv2.resize(np.log1p(np.maximum(a,0)*8),(W,H),interpolation=cv2.INTER_CUBIC))/8,0)
 @functools.lru_cache(None)
 def L(n,part='c'):
     c=ch(f'{LAY}/{n}.exr'); ks=list(c)
