@@ -5,7 +5,9 @@ from PIL import Image,ImageDraw,ImageFont
 cv2.setNumThreads(1)
 LAY,OUT=sys.argv[1:3]; W,H=1920,1080; FPS=25
 def ch(p):
-    c=OpenEXR.File(p).channels(); return c
+    c={}
+    for q in OpenEXR.File(p).parts: c.update(q.channels)
+    return c
 def fit(a): # kattalashtirish log fazoda: yorqin chiroqlar atrofida qora halqa chiqmaydi
     if a.shape[1]==W: return a
     if a.shape[1]>W: return cv2.resize(a,(W,H),interpolation=cv2.INTER_AREA)
@@ -42,15 +44,14 @@ def osmon():
 SKY=osmon()
 RED=np.array([.78,.10,.10],np.float32)
 # --- naezd (parallaks) ---
-CFG={'A':(.34,4.9),'B':(1.25,18.),'C':(.42,9.)}
-@functools.lru_cache(None)
-def depth(s):
-    z=L(f'{s}_z')[...,0].copy(); z[z<.3]=150; z=cv2.erode(z,np.ones((7,7))); return cv2.GaussianBlur(z,(0,0),2.2)
+CFG={'A':(.34,4.9),'B':(1.25,18.),'C':(.36,9.)}
+# kamera: balandlik, fokus(px), ufq qatori, fon chuqurligi. Chuqurlik faqat qatorga bog'liq (pol tekisligi) - yuzlar hech qachon buzilmaydi
+KAM={'A':(1.56,1600,570,16.),'B':(3.7,1120,499,20.),'C':(2.35,1280,453,11.)}
 def zmap(s,d):
-    z=depth(s); cx,cy=W/2,H/2; mx,my=xx,yy
-    for _ in range(3):
-        q=cv2.remap(z,mx,my,1,borderMode=cv2.BORDER_REPLICATE); f=(q-d)/q; mx=cx+(xx-cx)*f; my=cy+(yy-cy)*f
-    return mx.astype(np.float32),my.astype(np.float32)
+    h,f,hor,far=KAM[s]; zf=h*f/np.maximum(np.arange(H,dtype=np.float32)-hor,1e-3); z=(zf**-4+far**-4)**-.25   # yumshoq min
+    y=np.arange(H,dtype=np.float32); my=y.copy()
+    for _ in range(12): q=np.interp(my,y,z); my=H/2+(y-H/2)*(q-d)/q
+    q=np.interp(my,y,z); k=((q-d)/q)[:,None]; return (W/2+(xx-W/2)*k).astype(np.float32),np.repeat(my[:,None],W,1).astype(np.float32)
 def zoomc(im,f):
     M=np.float32([[f,0,W/2*(1-f)],[0,f,H/2*(1-f)]]); return cv2.warpAffine(im,M,(W,H),flags=1,borderMode=cv2.BORDER_REPLICATE)
 # --- holatlar: nom -> (kadrga bog'liq bo'lmagan rasm, geometriya turi) ---
@@ -63,8 +64,9 @@ def lit(s,parts=(1,1,1),sky=True,haze=0):
     if sky: o=skyin(o,alpha(f'{s}_gumbaz'))
     if haze: o=o+cv2.GaussianBlur(rgb(f'{s}_hajm'),(0,0),3)*HZ[s]*haze
     return o
-def dof(x,s,foc,k,mx=9):
-    z=L(f'{s}_z')[...,0].copy(); z[z<.3]=150; c=(np.abs(z-foc)/z*k).clip(0,mx); c=cv2.GaussianBlur(c,(0,0),1.5); o=x; 
+FS=1.5
+def dof(x,s,foc,k,mx=9,z=None):
+    z=L(f'{s}_z')[...,0].copy() if z is None else z; z[z<.3]=150; c=(np.abs(z-foc)/z*k).clip(0,mx); c=cv2.GaussianBlur(c,(0,0),1.5); o=x; 
     for r in (1.5,3,6,9):
         if r>mx: break
         b=cv2.GaussianBlur(x,(0,0),r); a=((c-r*.5)/(r*.5)).clip(0,1)[...,None]; o=o*(1-a)+b*a
@@ -79,14 +81,14 @@ def P(s,k):
     if k=='bgclay': return A(gam(aces(rgb(f'{s}_bgclay')*.40)))
     if k=='bgalb': return A(gam(rgb(f'{s}_bghamma','alb'))*.92)
     if k=='alb': return A(gam(rgb(f'{s}_hamma','alb') if s=='A' else rgb(f'{s}_yolak','alb'))*.92)
-    if k=='bglit': return A(flat(skyin(rgb(f'{s}_bghamma'),alpha(f'{s}_bghamma')),.9))
+    if k=='bglit': return A(flat(skyin(rgb(f'{s}_bghamma'),alpha(f'{s}_bghamma')),FS))
     if k in('ao','id','normal','bgid'): return A(gam(rgb(f'{s}_{k}'))*(.95 if k=='ao' else .9))
     if k=='g1': return A(gam(aces(lit(s,(1,0,0),0)*e*.62)))
     if k=='g2': return A(gam(aces(lit(s,(0,1,0),0)*e*.62)))
     if k=='g3': return A(gam(aces(lit(s,(0,0,1),0)*e*.95)))
-    if k=='sumns': return A(flat(lit(s,sky=False),.85))
-    if k=='sum': return A(flat(lit(s),.85))
-    if k=='haze': return A(flat(lit(s,haze=1),.85))
+    if k=='sumns': return A(flat(lit(s,sky=False),FS))
+    if k=='sum': return A(flat(lit(s),FS))
+    if k=='haze': return A(flat(lit(s,haze=1),FS))
     if k=='final':
         x=lit(s,haze=1)
         if s=='A': m=live(s); x=x*(1+m*np.array([.12,.34,.52],np.float32))   # qahramonlar: yumshoq to'ldiruvchi nur, teri rangi neytral
@@ -103,7 +105,19 @@ def frame_state(s,k,d):
         b=0 if k=='black' else cv2.remap(P(s,BGK[k[5:]]),*zmap(s,d),1,borderMode=cv2.BORDER_REPLICATE)
         g=p.copy(); g[...,1]=np.minimum(g[...,1],np.maximum(g[...,0],g[...,2])*1.02); return (g*m+b*(1-m)).astype(np.float32)
     if k in('tiles','tilesk'): return tiles(k)
+    if s=='A' and k in('sum','haze','final') and d>0:
+        m=zoomc(live(s),f)[...,None]; return zoomc(P(s,k),f)*m+cv2.remap(toza(k),*zmap(s,d),1,borderMode=cv2.BORDER_REPLICATE)*(1-m)
     return cv2.remap(P(s,k),*zmap(s,d),1,borderMode=cv2.BORDER_REPLICATE)
+@functools.lru_cache(None)
+def toza(k):
+    """A kadri qahramonlarsiz: ularning o'rni toza fon renderi bilan yopiladi"""
+    m=cv2.dilate((live('A')[...,0]>.02).astype(np.float32),np.ones((9,9))); m=cv2.GaussianBlur(m,(0,0),2.5)[...,None].clip(0,1)
+    hz=0 if k=='sum' else cv2.GaussianBlur(rgb('A_hajm'),(0,0),3)*HZ['A']
+    b=skyin(rgb('A_bghamma')*np.array([1,.96,.93],np.float32),alpha('A_bghamma'))+hz
+    t=grade(dof(b,'A',5.0,3.4,z=toza_z()),EX['A']) if k=='final' else flat(b,FS)
+    return (P('A',k)*(1-m)+t.astype(np.float32).clip(0,1)*m).astype(np.float32)
+def toza_z():
+    z=L('A_z')[...,0].copy(); z[z<.3]=150; m=(cv2.dilate((live('A')[...,0]>.02).astype(np.uint8),np.ones((9,9)))>0); z[m]=15; return z
 @functools.lru_cache(None)
 def tiles(k):
     o=np.zeros((H,W,3),np.float32)
@@ -145,7 +159,7 @@ def state(s,an,k,f,a,b):
         if m<1: z=z*m+(1-m)*cv2.remap(grade(x+cv2.GaussianBlur(rgb('C_hajm'),(0,0),3)*HZ['C'],EX['C']),*zmap('C',d),1,borderMode=cv2.BORDER_REPLICATE)
         return z
     if an and f<A0 and k in('plate','clay'):
-        x=seq(s,f)[...,:3]; return flat(x).astype(np.float32) if s=='A' else gam(aces(x*.34)).clip(0,1).astype(np.float32)
+        x=seq(s,f)[...,:3]; return flat(x,2.6).astype(np.float32) if s=='A' else gam(aces(x*.34)).clip(0,1).astype(np.float32)
     N=b-a; d=CFG[s][0]*sm((f-A0)/(N-A0)*.92) if f>A0 else 0
     if k=='roto2': return frame_state(s,'roto',d)
     if k!='sum!': return frame_state(s,k,d)
