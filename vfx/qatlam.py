@@ -151,7 +151,7 @@ for tk in tasks:
     elif kind=='tile':    # qo'shimcha odamlar yashil fonda, 8 ta kichik syomka
         plate('B'); only('B',lambda o,t:False); pool=[o for o in peep if TAG[id(o)]=='olomon']; random.Random(3).shuffle(pool); S.kamera((0,7.5,1.5),(0,15,1.05),34)
         for k in range(8):
-            for j in range(5):
-                o=pool[k*5+j]; o.hide_render=False; o.location=(-2+j+.15*((k*7+j*3)%3-1),14.5+.25*((j+k)%2),.014); o.rotation_euler=(0,0,.25*((j*5+k)%5-2))
-            go(f'tile{k}',w=640,spp=12)
-            for j in range(5): pool[k*5+j].hide_render=True
+            for j in range(3):
+                o=pool[k*3+j]; o.hide_render=False; o.location=(-1.02+1.02*j+.06*((k*7+j*3)%3-1),14.5+.25*((j+k)%2),.014); o.rotation_euler=(0,0,.25*((j*5+k)%5-2))
+            go(f'tile{k}',w=960,spp=16)
+            for j in range(3): pool[k*3+j].hide_render=True

@@ -122,7 +122,7 @@ def toza_z():
 def tiles(k):
     o=np.zeros((H,W,3),np.float32)
     for i in range(8):
-        a=OpenEXR.File(f'{LAY}/tile{i}.exr').channels(); a=np.maximum(list(a.values())[0].pixels.astype(np.float32)[...,:3],0); a=flat(a,1.15); a=cv2.resize(a[:, :],(W//4,W//4*9//16))
+        a=OpenEXR.File(f'{LAY}/tile{i}.exr').channels(); a=np.maximum(list(a.values())[0].pixels.astype(np.float32)[...,:3],0); a=flat(a,1.9)
         a=cv2.resize(a,(int(W/4*2),int(H/4*2))); x0=(a.shape[1]-W//4)//2; a=a[:,x0:x0+W//4]
         if k=='tilesk':
             g=(a[...,1]-np.maximum(a[...,0],a[...,2])); m=(1-(g-.015)*40).clip(0,1); fl=np.arange(a.shape[0])/a.shape[0]; m=m*(((.955-fl)*60).clip(0,1))[:,None]; m=m*(abs(a-np.array([.33,.33,.31])).sum(-1)>-1); a=a*m[...,None]
