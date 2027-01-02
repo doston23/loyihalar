@@ -70,7 +70,7 @@ def dof(x,s,foc,k,mx=9):
 def P(s,k):
     """tayyor (display) rasm"""
     e=EX[s]; A=lambda x:x.astype(np.float32).clip(0,1)
-    if k=='plate': return A(flat(rgb(f'{s}_plate'),1.0))
+    if k=='plate': return A(flat(rgb(f'{s}_plate'),2.6))
     if k=='roto': p=P(s,'plate'); m=live(s); return A(p*(1-.72*m)+RED*.72*m+m*(p-.3)*.25)
     if k=='clay': return A(gam(aces(rgb(f'{s}_clay')*(.34 if s=='B' else .40))))
     if k=='bgclay': return A(gam(aces(rgb(f'{s}_bgclay')*.40)))
