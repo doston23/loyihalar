@@ -2,8 +2,8 @@
 import sys,time,os,math,random; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import bpy, sahna as S; from kadrlar import K; from mathutils import Vector
 a=sys.argv[1:]; opt={}
-while '--w' in a or '--spp' in a or '--step' in a:
-    for k in ('--w','--spp','--step'):
+while '--w' in a or '--spp' in a or '--step' in a or '--dan' in a:
+    for k in ('--w','--spp','--step','--dan'):
         if k in a: i=a.index(k); opt[k]=int(a[i+1]); del a[i:i+2]
 mo,pe,out,*tasks=a; W=opt.get('--w',2112); SPP=opt.get('--spp',32); STEP=opt.get('--step',1); os.makedirs(out,exist_ok=True)
 parts=S.quril(mo,pe); sc=bpy.context.scene; vl=sc.view_layers[0]
@@ -131,7 +131,7 @@ for tk in tasks:
         for f in (22,48,66,90): yig(f); go(f'{nm}{f}',w=640,spp=6,b=1)
     elif kind=='anim' and shot=='B':
         claylight()
-        for f in range(0,NB,STEP): yig(f); go(f'Banim/{f:04d}',w=1600,spp=5,b=1)
+        for f in range(opt.get('--dan',0),NB,STEP): yig(f); go(f'Banim/{f:04d}',w=1600,spp=5,b=1)
     elif kind=='anim' and shot=='A':
         plate('A'); p,l,z=map(lambda v:Vector(v) if isinstance(v,tuple) else v,K['A'])
         for f in range(0,NA,STEP):
@@ -141,13 +141,13 @@ for tk in tasks:
             go(f'Aanim/{f:04d}',w=1600,spp=10)
     elif kind=='keldi':   # poyezd kirib keladi: to'liq yorug'lik bilan haqiqiy kadrlar
         tr=[o for o,t,_ in parts if t=='poyezd']+[o for o in lights if o['guruh']=='poyezd' and o.name[:6]!='portal']; L0={o.name:o.location.copy() for o in tr}; N=60
-        for f in range(0,N,STEP):
+        for f in range(opt.get('--dan',0),N,STEP):
             u=min(1,f/(N-10)); d=46*(1-u)**2.2
             for o in tr: o.location=L0[o.name]+Vector((0,d,0))
             p,l,z=K['C']; e=1-smooth(f/(N-1)); S.kamera(Vector(p)+Vector((-.25*e,-.5*e,.12*e)),l,z)
             for o in peep:
                 r=random.Random(o.name); R=base[o.name][1]; o.rotation_euler=(R[0]+.01*math.sin(f*.09+r.random()*6),.01*math.sin(f*.07+r.random()*6),R[2]+.04*math.sin(f*.05+r.random()*6))
-            go(f'Canim/{f:04d}',w=1600,spp=12)
+            go(f'Canim/{f:04d}',w=opt.get('--w',1600),spp=12)
     elif kind=='tile':    # qo'shimcha odamlar yashil fonda, 8 ta kichik syomka
         plate('B'); only('B',lambda o,t:False); pool=[o for o in peep if TAG[id(o)]=='olomon']; random.Random(3).shuffle(pool); S.kamera((0,7.5,1.5),(0,15,1.05),34)
         for k in range(8):

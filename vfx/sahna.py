@@ -221,6 +221,8 @@ def quril(models, people):
     # odamlar
     pal=[(.55,.50,.42),(.26,.33,.46),(.62,.58,.5),(.20,.20,.22),(.45,.27,.18),(.72,.7,.66),(.26,.38,.33),(.52,.16,.13),(.75,.62,.30)]
     P=sorted(m.name for m in bpy.data.meshes if m.name.startswith('P_')); wts=[2.2 if 'eric' in p else (4 if 'dennis' in p else (2 if 'claudia' in p or 'carla' in p else 3.5)) for p in P]
+    # mashinist kabinada
+    m=bpy.data.objects.new('mashinist',bpy.data.meshes['P_eric_qol']); sc.collection.objects.link(m); m.color=(.16,.2,.3,.9); m.location=(TX+.35,TY+1.0,-.08); add(m,'poyezd',0)
     def person(x,y,yaw,name=None,tag='olomon'):
         o=bpy.data.objects.new('odam',bpy.data.meshes[name or random.choices(P,wts)[0]]); sc.collection.objects.link(o)
         c=random.choice(pal); j=random.uniform(.75,1.3); o.color=(*[v*j for v in c],.9 if tag=='olomon' else 0); k=random.uniform(.94,1.04)
@@ -246,7 +248,7 @@ def poyezd(models,add,far,sal):
     c0=ms[0].matrix_world@Vector(ms[0].bound_box[0]); R=Matrix.Translation(-c0); V=[]
     for o in ms: o.data=o.data.copy(); o.data.transform(R@o.matrix_world); V+=[v.co.copy() for v in o.data.vertices]
     lo=Vector(map(min,zip(*V))); hi=Vector(map(max,zip(*V))); s=38.6/(hi.x-lo.x)
-    T=Matrix.Translation((TX,TY,-1.06))@Matrix.Rotation(-math.pi/2,4,'Z')@Matrix.Scale(s,4)@Matrix.Translation((-hi.x,-(lo.y+hi.y)/2,-lo.z))
+    T=Matrix.Translation((TX,TY,-1.06))@Matrix.Rotation(math.pi/2,4,'Z')@Matrix.Scale(s,4)@Matrix.Translation((-lo.x,-(lo.y+hi.y)/2,-lo.z))
     for o in new:
         if o.type!='MESH': bpy.data.objects.remove(o)
     for o in ms:
@@ -254,10 +256,13 @@ def poyezd(models,add,far,sal):
         for m in o.data.materials:
             b=next((n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED'),None) if m else None
             if b: b.inputs['Roughness'].default_value=.22
-        o2=bpy.data.objects.new(o.name+'_2',o.data); o2.location=(0,38.8,0); bpy.context.scene.collection.objects.link(o2); add(o2,'poyezd',0)
+        o2=bpy.data.objects.new(o.name+'_2',o.data); o2.location=(2*TX,2*TY+77.5,0); o2.rotation_euler=(0,0,math.pi);   # ikkinchi bosh vagon orqada
+        bpy.context.scene.collection.objects.link(o2); add(o2,'poyezd',0)
     G=Geo()
-    for dx in (-.86,.86): G.bar((TX+dx,TY+.02,.02),(TX+dx,TY-.07,.02),.105,20)
-    for dx in (-.3,.3): G.bar((TX+dx,TY+.12,2.42),(TX+dx,TY+.02,2.42),.05,12)
+    def disk(x,z,r,y=.175,n=24):
+        i=len(G.v); G.v+=[(x+r*math.cos(2*math.pi*k/n),TY+y,z+r*math.sin(2*math.pi*k/n)) for k in range(n)]; G.f.append(tuple(range(i,i+n)))
+    for a in (-1,1):
+        disk(TX+a*.87,.69,.085); disk(TX+a*1.11,.69,.085,.20); disk(TX+a*.97,2.24,.045,.24); disk(TX+a*.09,2.25,.05)
     add(G.obj('fara',far),'poyezd',0)
     G=Geo()
     for k in range(4): 
@@ -271,7 +276,8 @@ def chiroqlar(ys):
         o=bpy.data.objects.new(n,d); o.location=loc; o.rotation_euler=rot; o['guruh']=grp; sc.collection.objects.link(o); return o
     for y in ys[:-1]: L('qandil','POINT',(0,y+BAY/2,4.85),(0,0,0),330,(1,.70,.40),'gumbaz',shadow_soft_size=.45); L('gumbazich','POINT',(0,y+BAY/2,6.5),(0,0,0),75,(1,.62,.30),'gumbaz',shadow_soft_size=.3)
     for s in (-1,1): L('yolak','AREA',(s*8.5,(ys[0]+ys[-1])/2,ZC-.27),(0,0,0),3600,(.78,.90,1),'yolak',shape='RECTANGLE',size=.25,size_y=ys[-1]-ys[0]).visible_camera=False
-    for dx in (-.86,.86): L('faranur','SPOT',(TX+dx,TY-.15,.05),(math.radians(-88),math.radians(0),math.radians(6)),5200,(1,.92,.76),'poyezd',spot_size=math.radians(46),spot_blend=.7,shadow_soft_size=.09)
+    L('kabina','POINT',(TX,TY+.95,2.0),(0,0,0),14,(1,.86,.66),'poyezd',shadow_soft_size=.15)
+    for dx in (-.99,.99): L('faranur','SPOT',(TX+dx,TY-.05,.69),(math.radians(-85),math.radians(0),math.radians(6)),5200,(1,.92,.76),'poyezd',spot_size=math.radians(46),spot_blend=.7,shadow_soft_size=.09)
     for k in range(4): L('salonnur','AREA',(TX,TY+9.6+k*19.4,2.25),(0,0,0),260,(1,.88,.68),'poyezd',shape='RECTANGLE',size=1.4,size_y=17).visible_camera=False
     o=L('portal','AREA',(0,ys[-1]+1.2,3.2),(-math.pi/2,0,0),2600,(1,.74,.5),'poyezd',shape='RECTANGLE',size=7,size_y=5); o.visible_camera=False
 def kamera(pos,look,lens):
