@@ -94,7 +94,7 @@ def panel(im,f):
     if s<=0:return im
     w,h=int(128*q_),int(590*q_);cx,cy=W//2,int(H*.50);S=3;h2=int(h*(.35+.65*s));x0,y0=cx-w//2,cy-h//2;x1,y1=x0+w,y0+h2
     m=Image.new('L',(W*S,H*S));ImageDraw.Draw(m).rounded_rectangle((x0*S,y0*S,x1*S,y1*S),w*S//2,fill=255);m=np.asarray(m.resize((W,H),Image.LANCZOS),F)/255*min(1,s*1.3)
-    e=cv2.GaussianBlur(m,(0,0),5*q_);gx=cv2.Sobel(e,5,1,0)*.25;gy=cv2.Sobel(e,5,0,1)*.25
+    m=m.astype(F);e=cv2.GaussianBlur(m,(0,0),5*q_);gx=cv2.Sobel(e,5,1,0)*.25;gy=cv2.Sobel(e,5,0,1)*.25
     bl=cv2.GaussianBlur(im,(0,0),9*q_);bl=cv2.remap(bl,(xx-gx*260*q_).astype(F),(yy-gy*260*q_).astype(F),1,borderMode=2);im=im*(1-m[...,None])+(bl*.80+.13)*m[...,None]
     ed=np.clip(m-cv2.erode(m,np.ones((3,3)),iterations=max(1,round(1.6*q_))),0,1);im=im+(ed*(.28+.35*np.clip(-(gx+gy)*40,0,1)))[...,None]
     t=sil((f-52)/(FZ-52));ky=y0+w//2+(h-w)*t;st=1+.45*np.sin(np.pi*t);rk=.41*w
