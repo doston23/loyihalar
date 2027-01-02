@@ -28,8 +28,8 @@ def bloom(x,k=.10,th=1.1):
     return x+k*cv2.resize(o,(W,H))*3+k*.55*cv2.resize(st,(W,H))
 yy,xx=np.mgrid[0:H,0:W].astype(np.float32); R2=((xx-W/2)/(W/2))**2+((yy-H/2)/(H/2))**2
 def grade(x,e=1.,warm=1.):
-    x=bloom(x*e); x=x*np.array([1.05*warm,.99,.93/warm],np.float32); y=gam(aces(x*.62)).astype(np.float32); l=y.mean(-1,keepdims=True)
-    y=y+(1-l)**2*np.array([-.018,.006,.026],np.float32)+l**2*np.array([.022,.004,-.03],np.float32); y=l+(y-l)*1.10
+    x=bloom(x*e); x=x*np.array([1.0*warm,.99,.99/warm],np.float32); y=gam(aces(x*.62)).astype(np.float32); l=y.mean(-1,keepdims=True)
+    y=y+(1-l)**2*np.array([-.018,.006,.026],np.float32)+l**2*np.array([.022,.004,-.03],np.float32); y=l+(y-l)*1.02
     y=y*y*(3-2*y)*.38+y*.62; return (y*(1-.20*R2[...,None]**1.3*.5)).clip(0,1).astype(np.float32)
 def osmon():
     rs=np.random.RandomState(5); n=0
@@ -51,7 +51,7 @@ def zmap(s,d):
 def zoomc(im,f):
     M=np.float32([[f,0,W/2*(1-f)],[0,f,H/2*(1-f)]]); return cv2.warpAffine(im,M,(W,H),flags=1,borderMode=cv2.BORDER_REPLICATE)
 # --- holatlar: nom -> (kadrga bog'liq bo'lmagan rasm, geometriya turi) ---
-GW={'A':(1,.85,.9),'B':(.95,.8,1.3),'C':(1,1,1)}; HZ={'A':.55,'B':.75,'C':.62}; EX={'A':.80,'B':.86,'C':.74}
+GW={'A':(1,.85,.9),'B':(.95,.8,1.3),'C':(1,1,1)}; HZ={'A':.38,'B':.75,'C':.62}; EX={'A':.80,'B':.86,'C':.74}
 def skyin(x,al,k=1.): return x+(1-al)*SKY*1.5*k
 def lit(s,parts=(1,1,1),sky=True,haze=0):
     o=0
@@ -85,7 +85,9 @@ def P(s,k):
     if k=='sum': return A(flat(lit(s),.85))
     if k=='haze': return A(flat(lit(s,haze=1),.85))
     if k=='final':
-        x=lit(s,haze=1); x=dof(x,s,*{'A':(5.0,7),'B':(17,1.6),'C':(9.5,2.6)}[s]); return A(grade(x,e))
+        x=lit(s,haze=1)
+        if s=='A': m=live(s); x=x*(1+m*np.array([.12,.34,.52],np.float32))   # qahramonlar: yumshoq to'ldiruvchi nur, teri rangi neytral
+        x=dof(x,s,*{'A':(5.0,3.4),'B':(17,1.6),'C':(9.5,2.6)}[s]); return A(grade(x,e))
     raise KeyError(k)
 def live(s): return cv2.GaussianBlur((L(f'{s}_live')[...,:1]*1.0).clip(0,1),(0,0),.8)[...,None]
 BGK={'clay':'bgclay','alb':'bgalb','lit':'bglit','id':'id'}
