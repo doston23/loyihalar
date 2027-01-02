@@ -205,11 +205,12 @@ for i in fr:
     o=f'{OUT}/{i:03d}.jpg' if i<223 else f'{OUT}/x{i}.jpg'
     if os.path.exists(o):continue
     k,j=T[i];nom=NM[k]
-    if nom in('fara','spark'):continue   # sinovdan tayyor kadrlar olinadi
+    if nom in('fara','spark') or (nom=='niqob' and os.path.exists(f'{OUT}/x{i}.png')):continue   # sinovdan tayyor kadrlar olinadi
     to.hide_render=True;tg.hide_render=tc_.hide_render=nom!='yomgir'
     for z_ in sc.objects:
         if z_.name.startswith('orqa_nur'):z_.hide_render=nom not in('truba','chiroq')
     mx=nom in('vaqt','niqob');r.use_motion_blur=not mx
+    if nom=='vaqt' and len(fr)>2:raise SystemExit('vaqt/niqob alohida ishga tushirilsin')
     if nom=='vaqt':
         r.resolution_x,r.resolution_y=int(W_*1.25),int(H_*1.25);y.samples=SP*3
         for z_ in DROP:z_.hide_render=True
@@ -219,3 +220,4 @@ for i in fr:
             if z_.type in('MESH','FONT') and z_ not in MASHINA:z_.hide_render=True
         o=o[:-4]+'.png'
     sc.frame_set(k*100+10+j);t0=time.time();r.filepath=o;y.seed=i;bpy.ops.render.render(write_still=True);print('KADR',i,nom,round(time.time()-t0,1),flush=True)
+    if nom=='niqob':break   # sahna o'zgardi: bundan keyin kadr chiqarilmaydi
